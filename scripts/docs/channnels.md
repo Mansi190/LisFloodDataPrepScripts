@@ -1,16 +1,16 @@
 # `pipeline/channnels.py`
 
-**353 lines. Step 5.** (Yes, three n's. It's the filename.) Builds the river-channel geometry
+**Step 5.** (Yes, three n's. It's the filename.) Builds the river-channel geometry
 LISFLOOD routes water through.
 
-Outputs (in `inputs/maps/`): `chan`, `changrad`, `chanman`, `chanleng`, `chanbw`, `chans`,
-`chanbnkf` — plus `inputs/raw/facc_snapped.tif`, which `make_outlets.py` depends on.
+Outputs (in `inputs_to_lisflood/maps/`): `chan`, `changrad`, `chanman`, `chanleng`, `chanbw`, `chans`,
+`chanbnkf`, and `river_mask` — plus `inputs_to_lisflood/raw/facc_snapped.tif`, which `make_outlets.py` depends on.
 
 ## Two-track design
 
 | computed **in GEE** | computed **locally** |
 |---|---|
-| `changrad` — channel gradient | `chan` — channel mask (from flow accumulation) |
+| `changrad` — channel gradient | `chan` — routing mask (all active model cells) |
 | `chanman` — Manning's n from land cover | `chanbw` — bottom width |
 | `chanleng` — meander length *(overridden)* | `chanbnkf` — bankfull depth |
 | `chans` — side slope (constant 1.0) | flow accumulation on the LDD graph |
@@ -120,15 +120,17 @@ highest-accumulation nearby cell — and it must use the *same* graph.
 ```python
 area_km2 = acc_arr * (300**2 / 1_000_000)          # cells upstream → km²
 UPSTREAM_AREA_THRESHOLD_KM2 = 5.0
-chan = np.where((area_km2 >= 5.0) & (mask_arr > 0), 1, 0)
+active = np.isfinite(mask_arr) & (mask_arr > 0)
+chan = active.astype(np.uint8)
+river_mask = ((area_km2 >= 5.0) & active).astype(np.uint8)
 ```
 
-**The single most consequential parameter in this file.** A cell is a river if enough land
-drains through it. Lower the threshold → a denser network, more cells routed, slower runs,
-possibly spurious streams. Raise it → a sparse skeleton that may disconnect tributaries.
-5 km² at 300 m ≈ 55 upstream cells.
-
-(The log message says "10 km2" while the constant is 5.0 — the message is stale.)
+`chan` must cover every active model cell for the installed LISFLOOD routing
+implementation. A thresholded channel mask can exclude groundwater contributions
+from the intervening cells. See the official
+[channel geometry guidance](https://ec-jrc.github.io/lisflood-code/4_Static-Maps_channel-geometry/).
+`river_mask` retains the 5 km² threshold for visualization or explicit gauge
+screening; it must not be supplied as LISFLOOD's `Channels` input.
 
 ### Hydraulic geometry — width and depth from drainage area
 
@@ -145,24 +147,23 @@ linear width will over-predict width in large catchments and under-predict in sm
 
 `chanbnkf` is the depth at which the channel overflows — LISFLOOD's flood threshold.
 
-### Final masking — note it's stricter than elsewhere
+### Geometry coverage and validation
 
 ```python
 final = np.where((chan == 1) & (mask_arr > 0), arr, -9999)
 ```
 
-Channel properties exist **only on channel cells**. Everywhere else is nodata. That's different
-from the soil/LULC maps, which are valid across the whole basin.
-
-Floors are applied first: the five flow-related maps get `1e-5` where they'd be ≤0 or NaN
-(they end up in denominators); `chans` gets `0.0`.
+Channel properties exist on every active model cell, like the soil/LULC maps.
+Outside the model domain is nodata. Nonfinite or nonpositive geometry inside the
+domain stops preparation with an error; side slope may be zero. Missing geometry
+must be repaired from its source rather than replaced silently with tiny values.
 
 ---
 
 ## Gotchas
 
 - `validate_alignment` here adds a pixel-size check the other copies lack.
-- `_write_convert_script` overwrites `inputs/maps/manual_convert.sh` — the topography script
+- `_write_convert_script` overwrites `inputs_to_lisflood/maps/manual_convert.sh` — the topography script
   writes to the same path, so only the last writer's lines survive.
 - The GEE-computed `chanleng` band is downloaded and then discarded every run; skipping it
   would save a band's worth of download.

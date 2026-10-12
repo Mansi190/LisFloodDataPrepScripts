@@ -97,7 +97,7 @@ moved into the LISVAP Docker image).
 
 1. Get a shapefile (see [get_hydrobasins_roi.md](get_hydrobasins_roi.md)).
 2. Set `ROI_SHAPEFILE`.
-3. Delete `inputs/raw/` (it caches downloads keyed by name, not by ROI).
+3. Delete `inputs_to_lisflood/raw/` (it caches downloads keyed by name, not by ROI).
 4. `python pipeline.py`.
 
 Leave `TARGET_CRS = None` unless the basin straddles two UTM zones.

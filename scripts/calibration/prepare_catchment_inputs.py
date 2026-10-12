@@ -56,20 +56,20 @@ def crop_nc(source, target, ys, xs, full_x, full_y):
 def main():
     stations = pd.read_csv(CAL/'stations_data.csv').set_index('ObsID')
     links = pd.read_csv(CAL/'stations_links.csv', index_col=0)
-    with xr.open_dataset(ROOT/'inputs/maps/area.nc') as ds:
+    with xr.open_dataset(ROOT/'inputs_to_lisflood/maps/area.nc') as ds:
         full_x, full_y = ds.x.values, ds.y.values
-    pcr.setclone(str(ROOT/'inputs/maps/ldd.map'))
-    ldd = pcr.readmap(str(ROOT/'inputs/maps/ldd.map'))
+    pcr.setclone(str(ROOT/'inputs_to_lisflood/maps/ldd.map'))
+    ldd = pcr.readmap(str(ROOT/'inputs_to_lisflood/maps/ldd.map'))
     ldd_arr = pcr.pcr2numpy(ldd, 255)
     uparea = pcr.pcr2numpy(pcr.accuflux(ldd, pcr.scalar(90000)), np.nan)
-    files = [p for p in (ROOT/'inputs/maps').rglob('*.nc') if p.name not in ('dem_30m.nc', 'ldd.nc')]
-    files += list((ROOT/'inputs/lai').rglob('*.nc'))
-    files += [ROOT/'inputs/meteo'/f'{v}.nc' for v in ['pr', 'ta', 'e0', 'es', 'et']]
+    files = [p for p in (ROOT/'inputs_to_lisflood/maps').rglob('*.nc') if p.name not in ('dem_30m.nc', 'ldd.nc')]
+    files += list((ROOT/'inputs_to_lisflood/lai').rglob('*.nc'))
+    files += [ROOT/'inputs_to_lisflood/meteo'/f'{v}.nc' for v in ['pr', 'ta', 'e0', 'es', 'et']]
     manifest = []
     for sid in stations.index:
         folder = CAL/'catchments'/str(sid)
         maps = folder/'maps'
-        pcr.setclone(str(ROOT/'inputs/maps/ldd.map'))
+        pcr.setclone(str(ROOT/'inputs_to_lisflood/maps/ldd.map'))
         mask = pcr.pcr2numpy(pcr.readmap(str(maps/'mask.map')), 0).astype(bool)
         rr, cc = np.where(mask)
         ys, xs = slice(rr.min(), rr.max()+1), slice(cc.min(), cc.max()+1)
@@ -92,7 +92,7 @@ def main():
         # Preserve upstream ObsIDs: LISFLOOD reads those IDs from the TSS header
         # and maps them to column positions internally (inflow.py).
         upstream = [int(v) for v in links.loc[sid].dropna()]
-        pcr.setclone(str(ROOT/'inputs/maps/ldd.map'))
+        pcr.setclone(str(ROOT/'inputs_to_lisflood/maps/ldd.map'))
         original = pcr.pcr2numpy(pcr.readmap(str(CAL/'catchments/inlets.map')), 0)
         original = np.where(mask, original, 0)
         remapped = np.zeros(original.shape, dtype=np.int32)

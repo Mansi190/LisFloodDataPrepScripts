@@ -3,7 +3,7 @@
 **315 lines. Step 4.** Turns SoilGrids texture/density measurements into the 15 soil hydraulic
 parameter maps LISFLOOD needs, using **pedotransfer functions (PTFs)**.
 
-Outputs (in `inputs/maps/soilhyd/`): `{thetas,thetar,alpha,lambda,ksat}` × `{1_forest, 1_other, 2}`.
+Outputs (in `inputs_to_lisflood/maps/soilhyd/`): `{thetas,thetar,alpha,lambda,ksat}` × `{1_forest, 1_other, 2}`.
 
 ---
 
@@ -38,7 +38,7 @@ so the same numbers define `SOIL_DEPTH_L1_MM = 600` — see
 [lisflood_lulc_cover.md](lisflood_lulc_cover.md) for why that coupling matters.
 
 Eight downloads total: `clay`, `silt`, `bdod`, `soc` × 2 layers. Each is cached by filename in
-`inputs/raw/`, so a re-run is free.
+`inputs_to_lisflood/raw/`, so a re-run is free.
 
 `GEE_SCALE = 60` — extracted at 60 m even though SoilGrids is natively 250 m and the target is
 300 m. Over-sampling gives the local bilinear reprojection more to work with at basin edges.

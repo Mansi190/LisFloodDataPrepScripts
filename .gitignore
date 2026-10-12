@@ -5,6 +5,7 @@ __pycache__/
 .DS_Store
 
 # Generated calibration inputs, runs, diagnostics, and caches
+/Calibration/calibration_*/
 /Calibration/catchments/
 /Calibration/logs/
 /Calibration/temp/
@@ -33,5 +34,43 @@ __pycache__/
 *.prj
 *.fix
 
+# Generated boundary-inflow network caches and review artifacts
+/inputs_to_lisflood/inflow/
+
 # Archived model data; source files can be added explicitly when needed
 /archive/
+
+# Reproducible display products and local rendering caches
+/display/*/generated/
+/display/cache/
+/display/manifest.js
+
+# Regenerated datasets, experiments, and simulation outputs
+/inputs/
+/inputs_to_lisflood/
+/outputs/
+/shapefiles/
+/Calibration/experiments/
+/Calibration/observed_discharges.csv
+/Calibration/stations_data.csv
+/Calibration/stations_links.csv
+/streamflow/**/*.csv
+*.nc4
+*.asc
+*.aux.xml
+*.ovr
+*.gpkg
+*.zarr/
+*.gif
+*.mp4
+/display/pipeline_graph.*
+/display/migration_paths.json
+
+# Local environments, credentials, and scratch notes
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+.pytest_cache/
+/Notes

@@ -3,7 +3,7 @@
 **258 lines. Step 7.** Downloads 22 years of daily precipitation and temperature and writes
 them as NetCDF time stacks.
 
-Outputs: `inputs/meteo/pr.nc` (CHIRPS precipitation, mm/day) and `inputs/meteo/ta.nc`
+Outputs: `inputs_to_lisflood/meteo/pr.nc` (CHIRPS precipitation, mm/day) and `inputs_to_lisflood/meteo/ta.nc`
 (ERA5-Land mean air temperature, °C). Each is `8036 × 865 × 642` float32.
 
 This script is where the pipeline stops being a raster-alignment problem and becomes a
@@ -73,7 +73,7 @@ for yr in years:
 
 The `if not os.path.exists(f)` is the resume mechanism: ~1500 files per run, and a run takes
 hours. A crash at file 1400 costs you file 1400, not 1400 files. This is why
-`inputs/raw/` is full of `pr_raw_2011_319.tif`-style names.
+`inputs_to_lisflood/raw/` is full of `pr_raw_2011_319.tif`-style names.
 
 ### Retry with exponential backoff
 

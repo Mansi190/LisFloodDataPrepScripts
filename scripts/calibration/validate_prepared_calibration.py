@@ -13,7 +13,7 @@ import xarray as xr
 from liscal import config, templates
 
 ROOT = Path(__file__).resolve().parents[2]
-CAL = ROOT/'Calibration'
+CAL = ROOT / "Calibration"
 
 
 def main():

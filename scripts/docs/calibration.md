@@ -74,7 +74,7 @@ not gauge observations** — the figure says so in its own title, which is the r
 when a plot could be mistaken for ground truth.
 
 ```bash
-python scripts/calibration/plot_grrr_discharge.py \
+python display/inputs/scripts/plot_grrr_discharge.py \
     --input shapefiles/grrr_discharge_roi_lev6_4060027940.csv --roll 30
 ```
 

@@ -13,15 +13,15 @@ Rather than reimplement it, the pipeline feeds LISVAP its inputs and runs the of
 image.
 
 ```
-generate_lat_nc.py  ──► inputs/maps/lat.nc
+generate_lat_nc.py  ──► inputs_to_lisflood/maps/lat.nc
                                   │
-lisflood_meteo_lisvap_inputs.py ──┼──► inputs/meteo/{tn,tx,rg,ws,pd}.nc
+lisflood_meteo_lisvap_inputs.py ──┼──► inputs_to_lisflood/meteo/{tn,tx,rg,ws,pd}.nc
                                   │
                                   ▼
                        run_lisvap.py (docker run jrce1/lisvap)
                                   │
                                   ▼
-                       inputs/meteo/{et,e,es}.nc
+                       inputs_to_lisflood/meteo/{et,e,es}.nc
 ```
 
 All three add the parent directory to `sys.path` so they can import the shared modules from a
@@ -108,7 +108,7 @@ term. Constants 17.27 and 237.3 are the standard Tetens/Magnus coefficients over
 
 Note `assemble_netcdf` here also writes a `units` attribute per variable — LISVAP reads it.
 
-⚠️ The raw tiles go to `inputs/meteo/raw/`, not `inputs/raw/` like every other script.
+⚠️ The raw tiles go to `inputs_to_lisflood/meteo/raw/`, not `inputs_to_lisflood/raw/` like every other script.
 `lisflood_meteo_lisvap_inputs.py.bak` preserves the pre-streaming version for reference.
 
 ---
@@ -137,7 +137,7 @@ a container path — which is exactly what `os.path.relpath(settings, REPO_ROOT)
 The inline comment records a real regression: the mount used to be derived from `__file__`'s
 parent. When the 2026-07 reorg moved `LisVap/` down into `scripts/pipeline/`, the mount
 silently repointed at `scripts/pipeline`, and the container could no longer see
-`/input/inputs/maps`. **Anchor mounts to a known root, never to a script's own location.**
+`/input/inputs_to_lisflood/maps`. **Anchor mounts to a known root, never to a script's own location.**
 
 `--rm` deletes the container on exit. A non-zero exit code propagates via `sys.exit(r.returncode)`;
 the usual cause is Docker not running.

@@ -23,8 +23,8 @@
     <textvar name="DtSecChannel"     value="3600"/>    <!-- sub-daily channel routing -->
 
     <textvar name="PathRoot"         value="."/>
-    <textvar name="PathMaps"         value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps"/>
-    <textvar name="PathMeteo"        value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/meteo"/>
+    <textvar name="PathMaps"         value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps"/>
+    <textvar name="PathMeteo"        value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/meteo"/>
     <textvar name="PathOut"          value="./lisflood_run_output"/>
 
     <!-- ── Model switches ──────────────────────────────────────────── -->
@@ -38,86 +38,86 @@
   <!-- ══════════════════════════════════════════════════════════════
        SPATIAL MAPS — TOPOGRAPHY
   ═══════════════════════════════════════════════════════════════ -->
-  <textvar name="MaskMap"    value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/area.nc"/>
-  <textvar name="Dem"        value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/dem.nc"/>
-  <textvar name="Ldd"        value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/ldd.nc"/>
-  <textvar name="Grad"       value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/gradient.nc"/>
-  <textvar name="ElevStdev"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/elvstd.nc"/>
+  <textvar name="MaskMap"    value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/area.nc"/>
+  <textvar name="Dem"        value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/dem.nc"/>
+  <textvar name="Ldd"        value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/ldd.nc"/>
+  <textvar name="Grad"       value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/gradient.nc"/>
+  <textvar name="ElevStdev"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/elvstd.nc"/>
 
   <!-- ══════════════════════════════════════════════════════════════
        SPATIAL MAPS — LAND USE / LAND COVER
   ═══════════════════════════════════════════════════════════════ -->
-  <textvar name="FracWater"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/fraction/fracwater.nc"/>
-  <textvar name="FracSealed" value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/fraction/fracsealed.nc"/>
-  <textvar name="FracForest" value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/fraction/fracforest.nc"/>
-  <textvar name="FracOther"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/fraction/fracother.nc"/>
+  <textvar name="FracWater"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/fraction/fracwater.nc"/>
+  <textvar name="FracSealed" value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/fraction/fracsealed.nc"/>
+  <textvar name="FracForest" value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/fraction/fracforest.nc"/>
+  <textvar name="FracOther"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/fraction/fracother.nc"/>
 
-  <textvar name="CropCoefForest"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/table2map/cropcoef_forest.nc"/>
-  <textvar name="CropCoefOther"   value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/table2map/cropcoef_other.nc"/>
-  <textvar name="CropGroupForest" value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/table2map/crgrnum_forest.nc"/>
-  <textvar name="CropGroupOther"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/table2map/crgrnum_other.nc"/>
+  <textvar name="CropCoefForest"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/table2map/cropcoef_forest.nc"/>
+  <textvar name="CropCoefOther"   value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/table2map/cropcoef_other.nc"/>
+  <textvar name="CropGroupForest" value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/table2map/crgrnum_forest.nc"/>
+  <textvar name="CropGroupOther"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/table2map/crgrnum_other.nc"/>
 
-  <textvar name="Manning"        value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/table2map/mannings_forest.nc"/>  <!-- forest -->
-  <textvar name="ManningSoil"    value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/table2map/mannings_other.nc"/>   <!-- other  -->
+  <textvar name="Manning"        value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/table2map/mannings_forest.nc"/>  <!-- forest -->
+  <textvar name="ManningSoil"    value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/table2map/mannings_other.nc"/>   <!-- other  -->
 
-  <textvar name="SoilDepth1a"    value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/table2map/soildep1_forest.nc"/>
-  <textvar name="SoilDepth1b"    value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/table2map/soildep1_other.nc"/>
-  <textvar name="SoilDepth2a"    value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/table2map/soildep2_forest.nc"/>
-  <textvar name="SoilDepth2b"    value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/table2map/soildep2_other.nc"/>
+  <textvar name="SoilDepth1a"    value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/table2map/soildep1_forest.nc"/>
+  <textvar name="SoilDepth1b"    value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/table2map/soildep1_other.nc"/>
+  <textvar name="SoilDepth2a"    value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/table2map/soildep2_forest.nc"/>
+  <textvar name="SoilDepth2b"    value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/table2map/soildep2_other.nc"/>
 
   <!-- ══════════════════════════════════════════════════════════════
        SPATIAL MAPS — SOIL HYDRAULIC PROPERTIES
   ═══════════════════════════════════════════════════════════════ -->
-  <textvar name="ThetaSat1a"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/soilhyd/thetas1_forest.nc"/>
-  <textvar name="ThetaSat1b"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/soilhyd/thetas1_other.nc"/>
-  <textvar name="ThetaSat2"   value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/soilhyd/thetas2.nc"/>
+  <textvar name="ThetaSat1a"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/soilhyd/thetas1_forest.nc"/>
+  <textvar name="ThetaSat1b"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/soilhyd/thetas1_other.nc"/>
+  <textvar name="ThetaSat2"   value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/soilhyd/thetas2.nc"/>
 
-  <textvar name="ThetaRes1a"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/soilhyd/thetar1_forest.nc"/>
-  <textvar name="ThetaRes1b"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/soilhyd/thetar1_other.nc"/>
-  <textvar name="ThetaRes2"   value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/soilhyd/thetar2.nc"/>
+  <textvar name="ThetaRes1a"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/soilhyd/thetar1_forest.nc"/>
+  <textvar name="ThetaRes1b"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/soilhyd/thetar1_other.nc"/>
+  <textvar name="ThetaRes2"   value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/soilhyd/thetar2.nc"/>
 
-  <textvar name="GenuAlpha1a" value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/soilhyd/alpha1_forest.nc"/>
-  <textvar name="GenuAlpha1b" value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/soilhyd/alpha1_other.nc"/>
-  <textvar name="GenuAlpha2"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/soilhyd/alpha2.nc"/>
+  <textvar name="GenuAlpha1a" value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/soilhyd/alpha1_forest.nc"/>
+  <textvar name="GenuAlpha1b" value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/soilhyd/alpha1_other.nc"/>
+  <textvar name="GenuAlpha2"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/soilhyd/alpha2.nc"/>
 
-  <textvar name="GenuLambda1a" value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/soilhyd/lambda1_forest.nc"/>
-  <textvar name="GenuLambda1b" value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/soilhyd/lambda1_other.nc"/>
-  <textvar name="GenuLambda2"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/soilhyd/lambda2.nc"/>
+  <textvar name="GenuLambda1a" value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/soilhyd/lambda1_forest.nc"/>
+  <textvar name="GenuLambda1b" value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/soilhyd/lambda1_other.nc"/>
+  <textvar name="GenuLambda2"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/soilhyd/lambda2.nc"/>
 
-  <textvar name="KSat1a"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/soilhyd/ksat1_forest.nc"/>
-  <textvar name="KSat1b"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/soilhyd/ksat1_other.nc"/>
-  <textvar name="KSat2"   value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/soilhyd/ksat2.nc"/>
+  <textvar name="KSat1a"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/soilhyd/ksat1_forest.nc"/>
+  <textvar name="KSat1b"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/soilhyd/ksat1_other.nc"/>
+  <textvar name="KSat2"   value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/soilhyd/ksat2.nc"/>
 
   <!-- ══════════════════════════════════════════════════════════════
        SPATIAL MAPS — CHANNEL GEOMETRY
   ═══════════════════════════════════════════════════════════════ -->
-  <textvar name="Channels"           value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/chan.nc"/>
-  <textvar name="ChanGrad"           value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/changrad.nc"/>
-  <textvar name="ChanMan"            value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/chanman.nc"/>
-  <textvar name="ChanLength"         value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/chanleng.nc"/>
-  <textvar name="ChanBottomWidth"    value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/chanbw.nc"/>
-  <textvar name="ChanSdXdY"          value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/chans.nc"/>
-  <textvar name="ChanDepthThreshold" value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/maps/chanbnkf.nc"/>
+  <textvar name="Channels"           value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/chan.nc"/>
+  <textvar name="ChanGrad"           value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/changrad.nc"/>
+  <textvar name="ChanMan"            value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/chanman.nc"/>
+  <textvar name="ChanLength"         value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/chanleng.nc"/>
+  <textvar name="ChanBottomWidth"    value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/chanbw.nc"/>
+  <textvar name="ChanSdXdY"          value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/chans.nc"/>
+  <textvar name="ChanDepthThreshold" value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/chanbnkf.nc"/>
 
   <!-- ══════════════════════════════════════════════════════════════
        SPATIAL MAPS — LAI
   ═══════════════════════════════════════════════════════════════ -->
-  <textvar name="LAIForest" value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/lai/forest/lai_forest.nc"/>
-  <textvar name="LAIOther"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/lai/other/lai_other.nc"/>
+  <textvar name="LAIForest" value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/lai/forest/lai_forest.nc"/>
+  <textvar name="LAIOther"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/lai/other/lai_other.nc"/>
 
   <!-- ══════════════════════════════════════════════════════════════
        GAUGES AND MONITORING SITES
   ═══════════════════════════════════════════════════════════════ -->
-  <textvar name="Gauges"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/reportingStations/outlets.nc"/>
+  <textvar name="Gauges"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/reportingStations/outlets.nc"/>
 
   <!-- ══════════════════════════════════════════════════════════════
        METEOROLOGICAL FORCING (NetCDF stacks)
   ═══════════════════════════════════════════════════════════════ -->
-  <textvar name="PrecipitationMaps"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/meteo/pr.nc"/>
-  <textvar name="TavgMaps"           value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/meteo/ta.nc"/>
-  <textvar name="ETRefMaps"          value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/meteo/et.nc"/>
-  <textvar name="E0Maps"             value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/meteo/e.nc"/>
-  <textvar name="ES0Maps"            value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs/meteo/es.nc"/>
+  <textvar name="PrecipitationMaps"  value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/meteo/pr.nc"/>
+  <textvar name="TavgMaps"           value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/meteo/ta.nc"/>
+  <textvar name="ETRefMaps"          value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/meteo/et.nc"/>
+  <textvar name="E0Maps"             value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/meteo/e.nc"/>
+  <textvar name="ES0Maps"            value="/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/meteo/es.nc"/>
 
   <!-- ══════════════════════════════════════════════════════════════
        INITIAL CONDITIONS  (Cold Start = 0)

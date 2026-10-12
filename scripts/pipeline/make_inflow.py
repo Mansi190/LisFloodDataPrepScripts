@@ -6,7 +6,7 @@ downstream until its water leaves the unit. That exit cell is the gauge's OUTFLO
 
     python scripts/pipeline/make_inflow.py --point 79.7255,12.7089
 
-Outputs in --out-dir (default inputs/inflow/):
+Outputs in --out-dir (default inputs_to_lisflood/inflow/):
     basin_<HYBAS_ID>.shp     the area
     gauges_in_basin.csv      gauges found inside it
     outflow_points.csv       gauge -> outflow point (lon/lat), path length, status
@@ -131,25 +131,11 @@ def trace_out(row, col, fdir, inside):
 
 
 def plot(basin, gauges, points, png, hid):
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
-    ax = basin.plot(figsize=(9, 9), facecolor="#e8f1fb", edgecolor="#1f6feb", linewidth=1.3)
-    ax.scatter(gauges.longitude, gauges.latitude, s=55, c="#1d4f75", zorder=4, label="gauge")
-    if len(points):
-        ax.scatter(points.outflow_lon, points.outflow_lat, s=90, marker="*", c="#c1121f",
-                   edgecolor="white", linewidth=0.6, zorder=5, label="outflow point")
-        for _, r in points.iterrows():
-            ax.annotate(r.gauge_id.replace("hybas_", ""),
-                        (r.outflow_lon, r.outflow_lat), fontsize=7,
-                        xytext=(4, 4), textcoords="offset points")
-    ax.set_title(f"Gauge outflow points — HydroBASINS {hid}", fontweight="bold")
-    ax.set_xlabel("Longitude"); ax.set_ylabel("Latitude")
-    ax.grid(True, ls=":", lw=0.4, alpha=0.5)
-    ax.legend(loc="best", fontsize=8)
-    plt.savefig(png, dpi=140, bbox_inches="tight")
-    plt.close()
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from display.inputs.scripts.plot_inflow import plot as render
+    return render(basin, gauges, points, png, hid)
 
 
 def main():

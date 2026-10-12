@@ -7,13 +7,13 @@ Two scripts. Neither touches the pipeline; both read what LISFLOOD produced and 
 # 1. `generate_html_plots.py` (692 lines)
 
 The reporting layer. Scans `outputs/cold`, `outputs/warm`, and the pipeline inputs; writes one
-PNG (or GIF) per file into `display/inputs/<category>/` and `display/outputs/<category>/`;
+PNG (or GIF) per file into `display/inputs/generated/<category>/` and `display/outputs/generated/<category>/`;
 writes `display/manifest.js`, which `lisflood_outputs_reference.html` reads to build the page.
 
 ```bash
-python scripts/display/generate_html_plots.py            # one pass
-python scripts/display/generate_html_plots.py --force    # redraw everything
-python scripts/display/generate_html_plots.py --watch    # regenerate on change
+python display/shared/generate_html_plots.py            # one pass
+python display/shared/generate_html_plots.py --force    # redraw everything
+python display/shared/generate_html_plots.py --watch    # regenerate on change
 ```
 
 ## Architecture: a make-like incremental build
@@ -163,8 +163,8 @@ resolution is coarse.
 Turns one per-timestep `.nc` stack into an MP4 or GIF.
 
 ```bash
-python scripts/display/animate_output.py outputs/warm/dis.nc
-python scripts/display/animate_output.py outputs/warm/srun.nc --fps 4 --out runoff.gif
+python display/outputs/scripts/animate_output.py outputs/warm/dis.nc
+python display/outputs/scripts/animate_output.py outputs/warm/srun.nc --fps 4 --out runoff.gif
 ```
 
 ```python

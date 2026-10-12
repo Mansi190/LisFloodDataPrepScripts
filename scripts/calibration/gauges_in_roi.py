@@ -83,23 +83,11 @@ def main():
         print("\n" + inside[cols + [args.lat, args.lon]].to_string(index=False))
 
     if args.plot:
-        import matplotlib
-        matplotlib.use("Agg")
-        import matplotlib.pyplot as plt
-        ax = roi.plot(figsize=(8, 8), facecolor="#cfe3ff", edgecolor="#1f6feb", linewidth=1.2)
-        ax.scatter(pts[args.lon], pts[args.lat], s=10, c="0.75", zorder=3, label="all gauges")
-        ax.scatter(inside[args.lon], inside[args.lat], s=55, c="red", edgecolor="k",
-                   linewidth=0.5, zorder=4, label=f"inside ROI ({len(inside)})")
-        b = roi.total_bounds
-        pad = 0.15 * max(b[2] - b[0], b[3] - b[1])
-        ax.set_xlim(b[0] - pad, b[2] + pad); ax.set_ylim(b[1] - pad, b[3] + pad)
-        ax.set_title(f"Gauges inside {stem_r}", fontweight="bold")
-        ax.set_xlabel("Longitude"); ax.set_ylabel("Latitude")
-        ax.legend(loc="best", fontsize=8)
-        ax.grid(True, ls=":", lw=0.4, alpha=0.5)
-        png = os.path.splitext(out)[0] + ".png"
-        plt.savefig(png, dpi=140, bbox_inches="tight"); plt.close()
-        print(f"map    : {png}")
+        import sys
+        from pathlib import Path
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+        from display.inputs.scripts.plot_gauges_in_roi import plot_gauges
+        plot_gauges(roi, pts, inside, args.lon, args.lat, stem_r, out)
 
 
 if __name__ == "__main__":

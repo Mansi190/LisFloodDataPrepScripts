@@ -66,20 +66,20 @@ You can use $(SettingsDir) or $(SettingsPath) to refer directory containing the 
                 **************************************************************
             </comment>
 
-            <textvar name="PathOut" value="/input/inputs/meteo">
+            <textvar name="PathOut" value="/input/inputs_to_lisflood/meteo">
                 <comment>
                     Output path: e0/es/et land next to the raw meteo, where the
                     LISFLOOD settings read them from ($(PathRoot)/meteo).
                 </comment>
             </textvar>
 
-            <textvar name="PathBaseMapsIn" value="/input/inputs/maps">
+            <textvar name="PathBaseMapsIn" value="/input/inputs_to_lisflood/maps">
                 <comment>
                     Path to input base maps (area.nc, dem_300m.nc, lat.nc)
                 </comment>
             </textvar>
 
-            <textvar name="PathMeteoIn" value="/input/inputs/meteo">
+            <textvar name="PathMeteoIn" value="/input/inputs_to_lisflood/meteo">
                 <comment>
                     Path to input raw meteo maps (tx, tn, pd, ws, rg)
                 </comment>

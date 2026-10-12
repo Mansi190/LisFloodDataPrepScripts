@@ -112,4 +112,4 @@ the repo.
 - Filenames are built from the **resolved** id (`hydrobasins_roi_lev6_4060027940.shp`), so
   point-selection and id-selection land on the same file.
 - Large rivers at level 12 can time out server-side in `union()`. Use a coarser level.
-- After generating: set `ROI_SHAPEFILE`, delete `inputs/raw/`, re-run the pipeline.
+- After generating: set `ROI_SHAPEFILE`, delete `inputs_to_lisflood/raw/`, re-run the pipeline.

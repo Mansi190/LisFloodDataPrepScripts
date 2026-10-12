@@ -4,7 +4,7 @@
 master grid every other script aligns to, and derives the terrain maps that define how water
 flows.
 
-Outputs (in `inputs/maps/`): `area`, `dem_30m`, `dem_300m`, `gradient`, `elvstd`, `ldd`,
+Outputs (in `inputs_to_lisflood/maps/`): `area`, `dem_30m`, `dem_300m`, `gradient`, `elvstd`, `ldd`,
 `chanleng_300m` — each as `.tif` **and** `.nc`.
 
 ---
@@ -34,7 +34,7 @@ slightly over-estimates the domain, which is the safe direction — a channel th
 boundary cell stays connected.
 
 `reproject_shapefile()` runs first, converting the ROI to the target UTM CRS (see
-`pipeline_config.resolve_crs()`) and caching the result as `inputs/raw/watershed_projected.shp`.
+`pipeline_config.resolve_crs()`) and caching the result as `inputs_to_lisflood/raw/watershed_projected.shp`.
 
 ---
 
@@ -68,7 +68,7 @@ total_mb = (width_m/30) * (height_m/30) * 4 / 1e6     # this ROI: 6549×8780 px 
 n = ceil(sqrt(total_mb / 25))                         # ~25 MB per tile
 ```
 
-The result is cached as `inputs/raw/topo_raw_gee_30m.tif` — delete it to force a re-download.
+The result is cached as `inputs_to_lisflood/raw/topo_raw_gee_30m.tif` — delete it to force a re-download.
 
 ---
 

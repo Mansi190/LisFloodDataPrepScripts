@@ -3,7 +3,7 @@
 **271 lines. Step 2.** Converts a 10 m land-cover classification into the four land-cover
 *fractions* LISFLOOD partitions each cell by.
 
-Outputs (in `inputs/maps/fraction/`): `lulc`, `fracsealed`, `fracwater`, `fracforest`,
+Outputs (in `inputs_to_lisflood/maps/fraction/`): `lulc`, `fracsealed`, `fracwater`, `fracforest`,
 `fracother` — `.tif` + `.nc`.
 
 ## The concept: fractional land cover

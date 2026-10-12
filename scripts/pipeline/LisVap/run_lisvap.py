@@ -9,7 +9,7 @@ from lisflood_utils import log
 def main():
     log("STEP 3 - Running LISVAP via Docker", "STEP")
     # Mount the REPO ROOT, not this script's parent, so the container sees the same
-    # /input tree as the LISFLOOD runs (/input/inputs/maps, /input/inputs/meteo).
+    # /input tree as the LISFLOOD runs (/input/inputs_to_lisflood/maps, /input/inputs_to_lisflood/meteo).
     # Deriving the mount from __file__ is what broke at the 2026-07 reorg: moving
     # LisVap/ down to scripts/pipeline/ silently repointed it at scripts/pipeline.
     settings = os.path.join(os.path.dirname(os.path.abspath(__file__)),

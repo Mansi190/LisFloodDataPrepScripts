@@ -1,3 +1,5 @@
+# Shared preparation settings. The launcher creates a run-specific settings file
+# with isolated catchments/output paths; do not run CAL_6/7 against this file.
 # lisflood-calibration settings -- targets liscal 1.1.0 (tag 141e176).
 # Key names taken from liscal/config.py, bin/CAL_*.py and docs/3_data/index.md at
 # that tag. NOT from the repo README or the published docs site: both still
@@ -6,7 +8,7 @@
 # Dates are day-first: %d/%m/%Y %H:%M
 
 [Main]
-# Span of the meteo forcing in inputs/meteo (pipeline_config.FORCING_START/END).
+# Span of the meteo forcing in inputs_to_lisflood/meteo (pipeline_config.FORCING_START/END).
 forcing_start = 01/01/2003 00:00
 forcing_end = 31/12/2020 00:00
 # minutes; liscal accepts only 360 (6-hourly) or 1440 (daily). Our runs are daily.

@@ -165,7 +165,7 @@
                 **************************************************************
             </comment>
 
-            <textvar name="PathRoot" value="/input/inputs">
+            <textvar name="PathRoot" value="/input/inputs_to_lisflood">
                 <comment>
                     Root directory
                 </comment>
@@ -189,7 +189,7 @@
                 </comment>
             </textvar>
 
-            <textvar name="Gauges" value="/input/inputs/reportingStations/outlets.nc">
+            <textvar name="Gauges" value="/input/inputs_to_lisflood/reportingStations/outlets.nc">
                 <comment>
                     -7.85 41.15 -7.75 41.15 -7.35 41.15 -7.25 41.15 -7.15 41.15 -7.05 41.15 -5.85 41.75 # Duoro
                     6.15 51.85

@@ -3,7 +3,7 @@
 **140 lines. Step 3. The simplest script in the pipeline** — a good one to read early, because
 it shows the write-and-validate skeleton with none of the download complexity.
 
-Outputs (in `inputs/maps/table2map/`): 10 maps × `.tif` + `.nc` —
+Outputs (in `inputs_to_lisflood/maps/table2map/`): 10 maps × `.tif` + `.nc` —
 `cropcoef_{forest,other}`, `crgrnum_{forest,other}`, `mannings_{forest,other}`,
 `soildep1_{forest,other}`, `soildep2_{forest,other}`.
 

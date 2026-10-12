@@ -55,7 +55,7 @@ TARGET_CRS       = None         # auto-detect (derive the zone from the restored
 # ── Output directories ────────────────────────────────────────────────────────
 # BASE_DIR = the LISFLOOD *input* tree (what the pipeline generates).
 # LISFLOOD *run outputs* live separately under outputs/ (DIR_OUT).
-BASE_DIR         = os.path.join(REPO_ROOT, "inputs")
+BASE_DIR         = os.path.join(REPO_ROOT, "inputs_to_lisflood")
 DIR_MAPS         = os.path.join(BASE_DIR, "maps")
 DIR_FRACTION     = os.path.join(DIR_MAPS, "fraction")
 DIR_SOILHYD      = os.path.join(DIR_MAPS, "soilhyd")
@@ -110,7 +110,7 @@ FORCING_START    = "2003-01-01"
 FORCING_END      = "2020-12-31"
 
 # ── GEE project ───────────────────────────────────────────────────────────────
-GEE_PROJECT      = "gssha-480613"
+GEE_PROJECT      = os.environ.get("GEE_PROJECT", "gssha-480613")
 
 # =============================================================================
 #  SOIL DEPTH CONFIGURATION

@@ -2,7 +2,7 @@
 
 **356 lines. Step 8.** Builds Leaf Area Index forcing for the forest and "other" fractions.
 
-Outputs: `inputs/lai/forest/laif.nc` and `inputs/lai/other/laio.nc` — each `36 × 865 × 642`.
+Outputs: `inputs_to_lisflood/lai/forest/laif.nc` and `inputs_to_lisflood/lai/other/laio.nc` — each `36 × 865 × 642`.
 
 **LAI** = leaf area per unit ground area (m²/m²). It drives how much rain the canopy
 intercepts and how much water the vegetation transpires.

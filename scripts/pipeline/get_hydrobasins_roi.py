@@ -27,7 +27,7 @@ import ee
 import geemap
 
 # ----------------------------- CONFIG -----------------------------
-GEE_PROJECT = "gssha-480613"            # same project as get_watershed.py
+GEE_PROJECT = os.environ.get("GEE_PROJECT", "gssha-480613")
 LEVEL       = 6                         # 1..12
 EXTENT      = "single"                # "single" or "catchment"
 
@@ -92,36 +92,28 @@ def upstream_ids(basins, target_id, main_bas):
 
 
 def visualize(shp_path, level, mode):
-    """Plot the extracted shapefile (+ outlet point + area) and save a PNG beside it."""
-    import geopandas as gpd
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
-    g = gpd.read_file(shp_path)
-    # area in km^2 via the local UTM zone (accurate near the basin)
-    c = g.geometry.union_all().centroid
-    zone = int((c.x + 180) // 6) + 1
-    epsg = (32600 if c.y >= 0 else 32700) + zone
-    area = g.to_crs(epsg).area.sum() / 1e6
-
-    ax = g.plot(figsize=(8, 8), facecolor="#cfe3ff", edgecolor="#1f6feb", linewidth=1.2)
-    if POINT_LONLAT is not None:
-        ax.scatter([POINT_LONLAT[0]], [POINT_LONLAT[1]], c="red", s=80, marker="*",
-                   zorder=5, label="outlet point")
-        ax.legend(loc="best")
-    ax.set_title(f"HydroBASINS ROI — level {level}, {mode}\n"
-                 f"{len(g)} feature(s), {area:,.0f} km²", fontweight="bold")
-    ax.set_xlabel("Longitude"); ax.set_ylabel("Latitude")
-    ax.grid(True, ls=":", lw=0.4, alpha=0.5)
-
-    png = shp_path.rsplit(".", 1)[0] + ".png"
-    plt.savefig(png, dpi=140, bbox_inches="tight")
-    plt.close()
-    print(f"Map -> {png}   ({len(g)} feature(s), {area:,.0f} km^2)")
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from display.inputs.scripts.plot_roi import visualize as render
+    return render(shp_path, level, mode, POINT_LONLAT)
 
 
 def main():
+    import argparse
+    global LEVEL, EXTENT, HYBAS_ID, POINT_LONLAT, OUTPUT_DIR, GEE_PROJECT
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--hybas-id', type=int, default=HYBAS_ID)
+    parser.add_argument('--level', type=int, choices=range(1, 13), default=LEVEL)
+    parser.add_argument('--extent', choices=['single', 'catchment'], default=EXTENT)
+    parser.add_argument('--project', default=GEE_PROJECT)
+    parser.add_argument('--output-dir', default=OUTPUT_DIR)
+    args = parser.parse_args()
+    LEVEL, EXTENT, HYBAS_ID = args.level, args.extent, args.hybas_id
+    GEE_PROJECT, OUTPUT_DIR = args.project, args.output_dir
+    if HYBAS_ID is not None:
+        POINT_LONLAT = None
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
     ee.Initialize(project=GEE_PROJECT)
     basins = basins_fc(LEVEL)
 

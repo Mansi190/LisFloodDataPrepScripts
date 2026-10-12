@@ -24,7 +24,7 @@ def main():
            4120992110: 4, 4121001150: 5}
     selected["ObsID"] = selected.HYBAS_ID.map(ids)
     selected = selected.sort_values("ObsID")
-    reporting = ROOT / "inputs/reportingStations"
+    reporting = ROOT / "inputs_to_lisflood/reportingStations"
     lines = ["# Original catalogue lon lat ObsID upstream_area_km2; provisional area-based snapping"]
     for g in selected.itertuples():
         lines.append(f"{g.longitude:.12f} {g.latitude:.12f} {g.ObsID} {g.UP_AREA} # {g.gauge_id}")
@@ -32,11 +32,11 @@ def main():
     subprocess.run([sys.executable, str(ROOT / "scripts/pipeline/make_outlets.py")], check=True)
     with xr.open_dataset(reporting / "outlets.nc") as ds:
         outlets = next(ds[v].values for v in ds.data_vars if ds[v].ndim == 2)
-    with rasterio.open(ROOT / "inputs/maps/area.tif") as src:
+    with rasterio.open(ROOT / "inputs_to_lisflood/maps/area.tif") as src:
         transform, crs = src.transform, src.crs
     to_model = Transformer.from_crs(4326, crs, always_xy=True)
     to_geo = Transformer.from_crs(crs, 4326, always_xy=True)
-    with rasterio.open(ROOT / "inputs/raw/facc_snapped.tif") as src:
+    with rasterio.open(ROOT / "inputs_to_lisflood/raw/facc_snapped.tif") as src:
         acc = src.read(1)
     rows, audit = [], []
     for g in selected.itertuples():

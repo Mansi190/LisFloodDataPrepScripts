@@ -76,10 +76,10 @@ EXPECTED_OUTPUTS = {
                  "chanbw", "chans", "chanbnkf"),
     "outlets": [os.path.join(cfg.BASE_DIR, "reportingStations", "outlets.nc")],
     "meteo": _nc(cfg.DIR_METEO, "pr", "ta"),
-    "lai": [os.path.join(cfg.DIR_LAI_FOREST, "lai_forest.nc"), os.path.join(cfg.DIR_LAI_OTHER, "lai_other.nc")],
+    "lai": [os.path.join(cfg.DIR_LAI_FOREST, "laif.nc"), os.path.join(cfg.DIR_LAI_OTHER, "laio.nc")],
     "lisvap_lat": _nc(cfg.DIR_MAPS, "lat"),
     "lisvap_in": _nc(cfg.DIR_METEO, "tn", "tx", "rg", "ws", "pd"),
-    "lisvap_run": _nc(cfg.DIR_METEO, "et", "e", "es"),
+    "lisvap_run": _nc(cfg.DIR_METEO, "et", "e0", "es"),
 }
 
 # ─────────────────────────────────────────────────────────────────────────────

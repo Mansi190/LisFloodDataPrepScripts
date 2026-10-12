@@ -3,7 +3,7 @@
 **133 lines. Step 6.** Converts a list of gauge coordinates into `outlets.nc` — the raster that
 tells LISFLOOD where to report discharge.
 
-Input: `inputs/reportingStations/stations.csv`. Output: `inputs/reportingStations/outlets.nc`.
+Input: `inputs_to_lisflood/reportingStations/stations.csv`. Output: `inputs_to_lisflood/reportingStations/outlets.nc`.
 
 ## Why a raster and not a coordinate list
 

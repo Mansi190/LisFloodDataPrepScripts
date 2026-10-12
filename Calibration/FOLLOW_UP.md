@@ -11,7 +11,7 @@ it does not resolve the placement questions below.
 - Review `scripts/pipeline/make_outlets.py`: `round` versus pixel-centre indexing,
   square search window versus a true distance radius, upstream-area matching,
   distance tie-breaking, 20% area tolerance, channel membership and duplicate cells.
-- Compare cached `inputs/raw/facc_snapped.tif`, `ldd.tif`, `ldd.nc` and the repaired
+- Compare cached `inputs_to_lisflood/raw/facc_snapped.tif`, `ldd.tif`, `ldd.nc` and the repaired
   `ldd.map` actually used by calibration. Check accumulation and network consistency.
 - Review `scripts/pipeline/make_inflow.py`, `align_station`, and all other places
   that move coordinates. Catalogue coordinates must remain recorded unchanged.

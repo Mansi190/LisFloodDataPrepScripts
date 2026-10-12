@@ -306,10 +306,15 @@ def process_local_channels(raw_tif, mask_arr, info):
     aligned_bands['chanbw'] = chanbw
     # ------------------------------------------------
 
-    # The chan variable is dynamically defined using a 10 km2 upstream area threshold
+    # Keep the thresholded river network for display/placement only. LISFLOOD's
+    # routing mask must include every active cell, including minor flow paths.
     UPSTREAM_AREA_THRESHOLD_KM2 = 5.0
-    log(f"  Defining channels using upstream area threshold >= {UPSTREAM_AREA_THRESHOLD_KM2} km2...")
-    chan = np.where((area_km2 >= UPSTREAM_AREA_THRESHOLD_KM2) & (mask_arr > 0), 1, 0).astype(np.uint8)
+    active = np.isfinite(mask_arr) & (mask_arr > 0)
+    river_mask = ((area_km2 >= UPSTREAM_AREA_THRESHOLD_KM2) & active).astype(np.uint8)
+    tif_paths['river_mask'] = os.path.join(maps_dir, 'river_mask.tif')
+    save_aligned(river_mask, tif_paths['river_mask'], 'uint8', 0, like=AREA_TIF)
+    log("  Including every active model cell in channel routing...")
+    chan = active.astype(np.uint8)
     
     tif_paths['chan'] = os.path.join(maps_dir, "chan.tif")
     save_aligned(chan, tif_paths['chan'], "uint8", 0, like=AREA_TIF)
@@ -318,10 +323,9 @@ def process_local_channels(raw_tif, mask_arr, info):
     for name in ['changrad', 'chanman', 'chanleng', 'chanbw', 'chans', 'chanbnkf']:
         arr = aligned_bands[name]
         
-        if name in ['changrad', 'chanman', 'chanleng', 'chanbw', 'chanbnkf']:
-            arr = np.where((arr <= 0) | np.isnan(arr), 1e-5, arr)
-        elif name == 'chans':
-            arr = np.where((arr < 0) | np.isnan(arr), 0.0, arr)
+        invalid = ~np.isfinite(arr) | (arr < 0 if name == 'chans' else arr <= 0)
+        if np.any(invalid & active):
+            raise ValueError(f"{name}: {np.count_nonzero(invalid & active)} active cells lack valid geometry; repair the source data before running LISFLOOD")
             
         final = np.where((chan == 1) & (mask_arr > 0), arr, -9999).astype(np.float32)
         tif_paths[name] = os.path.join(maps_dir, f"{name}.tif")

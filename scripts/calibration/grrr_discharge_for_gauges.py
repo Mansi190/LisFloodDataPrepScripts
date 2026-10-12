@@ -51,7 +51,10 @@ def fetch_discharge(gauge_ids, start=None, end=None):
     _require_deps()
     import xarray as xr
 
-    ds = xr.open_zarr(STORE, storage_options={"token": "anon"}, consolidated=True)
+    ds = xr.open_zarr(STORE, storage_options={"token": "anon"}, consolidated=True,
+                      chunks=None)
+    # Select before reading series so a short experiment need not load every year.
+    ds = ds.sel(time=slice(start, end))
     ids = ds["gauge_id"].values.astype(str)
     cols = {}
     for g in gauge_ids:

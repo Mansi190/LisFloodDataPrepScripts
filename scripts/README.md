@@ -20,7 +20,7 @@ You do not need hydrology to read this code. You need to understand three things
 
 ### Idea 1 — `area.tif` is the "master grid"
 
-One file, `inputs/maps/area.tif`, is generated first and *defines the coordinate system for
+One file, `inputs_to_lisflood/maps/area.tif`, is generated first and *defines the coordinate system for
 everything else*. Every later script opens it, reads its header, and forces its own output
 onto that exact header. In `lisflood_utils.py` you'll see this parameter everywhere:
 
@@ -114,7 +114,7 @@ Nearly every script ends with a `convert_to_netcdf()` step: write `.tif` → con
                     settings/*.xml  →  LISFLOOD (Docker)  →  outputs/cold, outputs/warm
                                                                   │
                                                                   ▼
-                                                 scripts/display/generate_html_plots.py
+                                                 display/shared/generate_html_plots.py
 ```
 
 `pipeline.py` is the orchestrator that runs those boxes in order and verifies the outputs.
@@ -128,7 +128,7 @@ Nearly every script ends with a `convert_to_netcdf()` step: write `.tif` → con
 | `pipeline/` | the 12 scripts that build LISFLOOD inputs. **Start here.** |
 | `pipeline/LisVap/` | 3 scripts + XML that produce evaporation forcing via the LISVAP Docker image |
 | `calibration/` | gauge selection & GRRR discharge plotting (model-evaluation side) |
-| `display/` | turns run outputs into PNGs/GIFs for the HTML report |
+| `../display/` | turns run outputs into PNGs/GIFs for the HTML report |
 | `docs/` | **one explainer per script — the detailed walkthroughs** |
 
 ---
@@ -166,8 +166,8 @@ Read them in this order.
 **Downstream**
 | doc | script |
 |---|---|
-| [calibration.md](docs/calibration.md) | `calibration/gauges_in_roi.py`, `calibration/plot_grrr_discharge.py` |
-| [display.md](docs/display.md) | `display/generate_html_plots.py`, `display/animate_output.py` |
+| [calibration.md](docs/calibration.md) | `calibration/gauges_in_roi.py`, `../display/inputs/scripts/plot_grrr_discharge.py` |
+| [display.md](docs/display.md) | `../display/inputs/scripts/generate_html_plots.py`, `../display/outputs/scripts/animate_output.py` |
 
 ---
 
@@ -336,7 +336,7 @@ GDAL command-line tools on `PATH`, and Docker running (for the LISVAP step).
 
 Everything is **resumable**: each script checks `os.path.exists()` before downloading, so a
 re-run after a crash picks up where it stopped. To force a re-download, delete the relevant
-file from `inputs/raw/`.
+file from `inputs_to_lisflood/raw/`.
 
 ---
 

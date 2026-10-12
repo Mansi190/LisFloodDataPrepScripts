@@ -1,31 +1,39 @@
 #!/usr/bin/env python3
-"""Start run_full_calibration.sh fully detached on POSIX systems.
-
-Double-fork + setsid so the job gets its own session and process group. A plain
-background job stays in the caller's process group and dies when that group is
-signalled.
-"""
-import os, sys
+"""Allocate a new calibration workspace and start its runner in a POSIX session."""
+import argparse
+import os
 from pathlib import Path
+import subprocess
+import sys
 
-CAL = str(Path(__file__).resolve().parent)
-SCRIPT = os.path.join(CAL, "run_full_calibration.sh")
-LOGDIR = os.path.join(CAL, "logs")
-LOG = os.path.join(LOGDIR, "full_calibration.log")
-PIDFILE = os.path.join(LOGDIR, "calibration.pid")
+from run_workspace import CAL, create_run, resolve_run
 
-if os.fork() > 0:
-    sys.exit(0)
-os.setsid()
-if os.fork() > 0:
-    os._exit(0)
 
-os.chdir(CAL)
-os.makedirs(LOGDIR, exist_ok=True)
-os.environ.setdefault("LISFLOOD_PYTHON", sys.executable)
-fd = os.open(LOG, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
-os.dup2(fd, 1); os.dup2(fd, 2)
-os.close(os.open("/dev/null", os.O_RDONLY))
-with open(PIDFILE, "w") as f:
-    f.write(str(os.getpid()))
-os.execv("/bin/bash", ["bash", SCRIPT])
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--hybas-id')
+    parser.add_argument('--prepared-dir')
+    parser.add_argument('--run-dir', help='Start an already allocated prepared workspace once')
+    args = parser.parse_args()
+    python = os.environ.get('LISFLOOD_PYTHON', sys.executable)
+    liscal = Path(os.environ.get('LISCAL', CAL.parent.parent/'lisflood-calibration')).resolve()
+    for name in ('CAL_6_CALIBRATION.py', 'CAL_7_LONGTERM_RUN.py'):
+        if not (liscal/'bin'/name).is_file():
+            parser.error(f'Missing LisCal script: {liscal}/bin/{name}')
+    subprocess.run([python, '-c', 'pass'], check=True)
+    if int(os.environ.get('NCPUS', '6')) < 1:
+        parser.error('NCPUS must be positive')
+    run = resolve_run(args.run_dir) if args.run_dir else create_run(
+        args.hybas_id, source=args.prepared_dir, python=python)
+    if (run/'.started').exists():
+        parser.error('This workspace has already been started; allocate a new run')
+    with (run/'logs/launcher.log').open('a') as output:
+        child = subprocess.Popen([python, '-u', str(CAL/'run_calibration.py'),
+                                  '--run-dir', str(run)], stdin=subprocess.DEVNULL,
+                                 stdout=output, stderr=subprocess.STDOUT,
+                                 start_new_session=True)
+    print(f'Calibration workspace: {run}\nLauncher PID: {child.pid}\nLog: {run}/logs/full_calibration.log')
+
+
+if __name__ == '__main__':
+    main()
