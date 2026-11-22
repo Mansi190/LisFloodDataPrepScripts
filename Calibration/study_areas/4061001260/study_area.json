@@ -1,0 +1,11 @@
+{
+  "name": "Sankh",
+  "study_area_hybas_id": "4061001260",
+  "calibration_gauge_ids": [
+    "4120998630"
+  ],
+  "discharge_file": "grrr_selected_2003_2020.csv",
+  "discharge_type": "GRRR modelled discharge, not in-situ observations",
+  "settings_file": "settings_calibration.txt",
+  "experiments_directory": "experiments"
+}

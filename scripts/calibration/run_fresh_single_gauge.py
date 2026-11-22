@@ -13,6 +13,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -27,6 +28,10 @@ def write_status(run, **values):
 
 
 def check_inputs(run, manifest):
+    for relative, expected in manifest.get('liscal_sha256', {}).items():
+        path = Path(manifest['liscal_path'])/relative
+        if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            raise ValueError(f'Private calibration code changed: {relative}')
     for relative, expected in manifest['input_sha256'].items():
         path = run/relative
         if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
@@ -75,12 +80,19 @@ def execute(command, cwd, env, log):
         write_status(cwd, child_pid=None)
 
 
-def diagnostic(run, case, env):
+def diagnostic(run, case, env, adopt_running=False):
     script = ROOT/'scripts/calibration/run_channel_diagnostic.py'
     for stage in ['prerun', 'run']:
         state = case/f'{stage}_status.json'
         if state.exists():
             saved = json.loads(state.read_text())
+            if adopt_running and stage == 'run' and saved['status'] == 'running':
+                write_status(run, phase='preflight_run', child_pid=saved['pid'],
+                             log=str(run/'logs/preflight_run.log'))
+                while saved['status'] == 'running':
+                    os.kill(saved['pid'], 0)  # Fail if the adopted simulation disappears.
+                    time.sleep(5)
+                    saved = json.loads(state.read_text())
             if saved['status'] == 'completed' and saved['lisflood_source_unchanged']:
                 continue
             raise RuntimeError(f'{case.name}/{stage} already attempted; inspect it before restarting')
@@ -131,7 +143,15 @@ def main():
     parser.add_argument('run', type=Path)
     parser.add_argument('action', choices=['check', 'preflight', 'calibrate', 'validate', 'start'])
     parser.add_argument('--workers', type=int, help='Parallel calibration workers (one computation thread each)')
+    parser.add_argument('--adopt-preflight-run', action='store_true',
+                        help='Continue a running preflight after its previous controller has been stopped')
     args = parser.parse_args()
+    # Keep the whole workflow awake, including preflight and optimizer children.
+    # The assertion ends automatically when this controller exits.
+    if sys.platform == 'darwin' and args.action != 'check':
+        subprocess.Popen(['/usr/bin/caffeinate', '-is', '-w', str(os.getpid())],
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL)
     run = args.run.resolve()
     manifest = json.loads((run/'manifest.json').read_text())
     check_inputs(run, manifest)
@@ -142,7 +162,20 @@ def main():
         parser.error('--workers must be positive')
     if args.action in ['start', 'calibrate']:
         # Claim before changing metadata or starting any expensive subprocess.
-        with (run/'.workflow_started').open('x'):
+        claim = run/'.workflow_started'
+        if args.adopt_preflight_run:
+            assert args.action == 'start' and claim.exists()
+            assert not (run/'.calibration_started').exists(), 'Optimizer already started'
+            previous = json.loads((run/'workflow_status.json').read_text())
+            assert previous['phase'] == 'preflight_run'
+            try:
+                os.kill(previous['pid'], 0)
+            except ProcessLookupError:
+                pass
+            else:
+                raise RuntimeError('Previous workflow controller is still alive')
+            claim = run/'.workflow_adopted'
+        with claim.open('x'):
             pass
         if cfg.getint('DEAP', 'numCPUs') != workers:
             cfg.set('DEAP', 'numCPUs', str(workers))
@@ -155,7 +188,7 @@ def main():
         (run/'manifest.json').write_text(json.dumps(manifest, indent=2)+'\n')
     write_status(run, status='running', action=args.action, pid=os.getpid(), workers=workers,
                  started_at=datetime.now(timezone.utc).isoformat(), phase='checking_inputs')
-    liscal = Path(os.environ.get('LISCAL', ROOT.parent/'lisflood-calibration'))
+    liscal = Path(manifest.get('liscal_path') or os.environ.get('LISCAL', ROOT.parent/'lisflood-calibration'))
     # macOS AF_UNIX socket paths are limited to roughly 104 bytes. Python's
     # multiprocessing manager places its socket under TMPDIR, so a deeply
     # nested experiment directory cannot serve as the process temporary root.
@@ -165,6 +198,7 @@ def main():
     env = os.environ.copy()
     env.update(PYTHONPATH=str(liscal), PYTHONDONTWRITEBYTECODE='1',
                MPLCONFIGDIR=str(run/'cache/matplotlib'), NUMBA_CACHE_DIR=str(run/'cache/numba'),
+               EARTHKIT_DATA_CONFIG_FILE=str(run/'cache/config/earthkit-data.yaml'),
                XDG_CACHE_HOME=str(run/'cache/xdg'), TMPDIR=str(process_temp), TMP=str(process_temp), TEMP=str(process_temp),
                OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1', NUMBA_NUM_THREADS='1',
                VECLIB_MAXIMUM_THREADS='1', NUMEXPR_NUM_THREADS='1')
@@ -173,7 +207,7 @@ def main():
     os.environ.update(env)
     preflight = run/'preflight'
     if args.action in ['preflight', 'start']:
-        diagnostic(run, preflight, env)
+        diagnostic(run, preflight, env, adopt_running=args.adopt_preflight_run)
     if args.action in ['check', 'preflight', 'calibrate', 'start']:
         if not (preflight/'run_status.json').exists():
             raise SystemExit('Full-period water-balance preflight is pending. Run the preflight action before calibration.')

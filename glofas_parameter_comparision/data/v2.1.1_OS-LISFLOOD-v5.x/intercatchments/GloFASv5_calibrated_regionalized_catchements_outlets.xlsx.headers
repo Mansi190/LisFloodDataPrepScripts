@@ -1,0 +1,10 @@
+HTTP/2 200 
+date: Tue, 03 Nov 2026 18:05:37 GMT
+last-modified: Tue, 30 Jun 2026 07:00:35 GMT
+etag: "5a4c9-6557321ba1022"
+accept-ranges: bytes
+content-length: 369865
+content-type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+via: 2.0 cidportal.jrc.ec.europa.eu
+server: Apache
+

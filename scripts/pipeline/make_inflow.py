@@ -13,7 +13,7 @@ Outputs in --out-dir (default inputs_to_lisflood/inflow/):
     outflow_points.png       map: area, gauges, outflow points
 
 Reuses the pipeline's own parts: gauges_in_roi.py for the point-in-polygon, ee_export_tiled
-for the DEM, lisflood_utils.condition_dem for pysheds conditioning + D8 (same steps as
+for the DEM, utils.condition_dem for pysheds conditioning + D8 (same steps as
 topographyMapsScript.py), make_outlets.align_station to put a gauge on the channel.
 """
 import argparse
@@ -27,7 +27,7 @@ import rasterio
 from pyproj import Transformer
 
 import pipeline_config as _cfg
-from lisflood_utils import (log, make_dirs, check_imports, init_ee,
+from utils import (log, make_dirs, check_imports, init_ee,
                             ee_export_tiled, condition_dem)
 from make_outlets import align_station
 
@@ -134,7 +134,7 @@ def plot(basin, gauges, points, png, hid):
     import sys
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from display.inputs.scripts.plot_inflow import plot as render
+    from reports.inputs.scripts.plot_inflow import plot as render
     return render(basin, gauges, points, png, hid)
 
 

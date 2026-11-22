@@ -12,6 +12,13 @@ import sys
 CAL = Path(__file__).resolve().parent
 
 
+def study_area_directory(basin=None):
+    basin = str(basin or hybas_id())
+    if not basin.isdigit():
+        raise ValueError('Study area HYBAS ID must contain digits only')
+    return CAL/'study_areas'/basin
+
+
 def hybas_id():
     """Read the configured ROI filename without importing GIS dependencies."""
     override = os.environ.get('CALIBRATION_HYBAS_ID')
@@ -42,9 +49,10 @@ def resolve_run(path=None):
     if supplied:
         result = Path(supplied).expanduser().resolve()
     else:
-        available = runs(CAL, hybas_id())
+        base = study_area_directory()/'experiments'
+        available = runs(base, hybas_id()) if base.exists() else []
         if not available:
-            raise ValueError('No run exists. Start Calibration/run_full_calibration.sh first')
+            raise ValueError('No run workspace exists in this study area; supply --run-dir explicitly')
         result = available[-1][1]
     if not (result/'run_manifest.json').is_file():
         raise ValueError(f'Not a calibration run workspace: {result}')
@@ -91,12 +99,14 @@ def write_settings(run, source, python):
         cfg.write(stream)
 
 
-def create_run(basin=None, base=CAL, source=None, python=None):
+def create_run(basin=None, base=None, source=None, python=None):
     basin = str(basin or hybas_id())
     if not basin.isdigit():
         raise ValueError('HYBAS ID must contain digits only')
-    base = Path(base).resolve()
-    source = Path(source).resolve() if source else base
+    area = study_area_directory(basin)
+    explicit_base = base is not None
+    base = Path(base).resolve() if explicit_base else area/'experiments'
+    source = Path(source).resolve() if source else (base if explicit_base else area)
     order = (source/'CatchmentsToProcess.txt').read_text().split()
     if not order or any(not station.isdigit() for station in order) or len(set(order)) != len(order):
         raise ValueError('Station order must contain unique numeric IDs')
@@ -113,6 +123,7 @@ def create_run(basin=None, base=CAL, source=None, python=None):
         for name in ('maps', 'station', 'inflow/inflow.map'):
             if not (source/'catchments'/station/name).exists():
                 raise ValueError(f'Missing prepared input: station {station}/{name}')
+    base.mkdir(parents=True, exist_ok=True)
     available = runs(base, basin)
     number = available[-1][0]+1 if available else 1
     while True:

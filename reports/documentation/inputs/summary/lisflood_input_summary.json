@@ -1,0 +1,680 @@
+{
+  "checked": "2026-11-16 (soil hydraulics); other sections reviewed 2026-11-04",
+  "source_sheet": "https://docs.google.com/spreadsheets/d/1_mAJCwS6bIqZ40fLVZ5DYe9VFDwu74FFSYaM1-4Z3AM/edit?gid=0",
+  "sheet_usage": "Input names and group labels only; generation methods from current executable code.",
+  "groups": {
+    "Mask": "Mask Map",
+    "Topography": "1. TOPOGRAPHY MAPS",
+    "Land-use fractions": "2. LAND USE - fraction maps",
+    "Cover-dependent maps": "3. LULC COVER depending maps",
+    "Channels": "4. CHANNELS MAPS",
+    "Meteorology": "5. METEOROLOGICAL VARIABLES",
+    "Soil hydraulics": "6. SOIL HYDRAULIC PROPERTIES",
+    "LAI": "7. LEAF AREA INDEX (LAI)",
+    "Reporting stations": "8. REPORTING STATIONS"
+  },
+  "reviewed_source_files": [
+    {
+      "path": "scripts/pipeline/LisVap/meteo_lisvap_inputs.py",
+      "sha256": "c2147c4c376725726d15194729c1a26abbe939fe1524601c98cac2f31b136150"
+    },
+    {
+      "path": "scripts/pipeline/LisVap/run_lisvap.py",
+      "sha256": "c8530a8fd71d5f69574d73d60edac58c4507af1cfed513e5a9e39c5e0dd4555b"
+    },
+    {
+      "path": "scripts/pipeline/LisVap/settings_lisvap.xml",
+      "sha256": "54d96f9613f88d4530551bd8f624f841c44f8daf5dd4e66705617ab55f37aeaf"
+    },
+    {
+      "path": "scripts/pipeline/channnels.py",
+      "sha256": "aa35fc7e35fdaecc6de63627cc2a196989a19c6c9f01a97622ac2bfd4aa9269b"
+    },
+    {
+      "path": "scripts/pipeline/corestack_classes.py",
+      "sha256": "31035f612dec2be391cfb3f3aee577dad2e501de7c98576b9aaa7a65e11fe4a7"
+    },
+    {
+      "path": "scripts/pipeline/frac_lulc_preprocessing.py",
+      "sha256": "bf038cb88ef036f30894531903e01fb3eebd90bd3a3d127870646ce6a5228384"
+    },
+    {
+      "path": "scripts/pipeline/lai_forcing.py",
+      "sha256": "649d89fc60c78afafc87812e98972570d80a974a45a90fa6dc014e9a28b1bc7d"
+    },
+    {
+      "path": "scripts/pipeline/lulc_cover.py",
+      "sha256": "50d29eab026680f3c6c74d4f6cd2a456a9ff53fd8c0ce44be7ebf80407889220"
+    },
+    {
+      "path": "scripts/pipeline/meteo_forcing.py",
+      "sha256": "969f3683b7b6680845cbb8cd6ecfbf58fa3327a73e9b44a19ec2427c11b54746"
+    },
+    {
+      "path": "scripts/pipeline/soil_preprocessing.py",
+      "sha256": "7e06dc56e757acd06526d3a8ccdae57a544fe4c4db913757bbb648349e94c2f1"
+    },
+    {
+      "path": "scripts/pipeline/utils.py",
+      "sha256": "57d0e9e1b9e155b450a4c5d6369a60fc88606921ddedd0a276374f163c542bfb"
+    },
+    {
+      "path": "scripts/pipeline/make_outlets.py",
+      "sha256": "73265970e1713f6b4e2419f2c591ed70e5ddc164171ea00b406187ef5fdef31c"
+    },
+    {
+      "path": "scripts/pipeline/pipeline.py",
+      "sha256": "20cdfda7f2ecfc2cbaab9b71c846cb804cfed4f55c7e6981c759e675fab10819"
+    },
+    {
+      "path": "scripts/pipeline/pipeline_config.py",
+      "sha256": "aa58a1a53ba012f2a0b17ea97dc31a29d55150ae6190c77a4c5b4b8467e5dbdd"
+    },
+    {
+      "path": "scripts/pipeline/soil_depth.py",
+      "sha256": "2db501cab4d0e0fc5e1616e4b161a44aa8974691a2136e7714acc3b964a8a901"
+    },
+    {
+      "path": "scripts/pipeline/topographyMapsScript.py",
+      "sha256": "82992cf3bb5c7b2ade3ba47ae9e554b5913e15649e1b9f0457730485b8db1154"
+    },
+    {
+      "path": "scripts/pipeline/soil_hydraulics.py",
+      "sha256": "956ac0ac714025605cf08427cd4d141ce3f51f31bc401c06e7d315fe2b633e85"
+    },
+    {
+      "path": "Calibration/study_areas/4061001260/templates/settings_lisflood.xml",
+      "sha256": "2a7b09669be840aea43fc669a5084342e6bc41f28a8fbc4cda0c3b6f534ea837"
+    }
+  ],
+  "inputs": [
+    {
+      "family": "Mask",
+      "input": "Mask Map",
+      "source": "Configured basin polygon (currently HydroBASINS)",
+      "method": "Rasterize at 30 m; average to 300 m; retain cells with positive coverage. Boundary caveat: see note 1.",
+      "output": "area.nc",
+      "script": "scripts/pipeline/topographyMapsScript.py"
+    },
+    {
+      "family": "Topography",
+      "input": "Local drain direction",
+      "source": "SRTM 30 m DEM",
+      "method": "Fill pits/depressions and resolve flats; compute D8; trace dominant fine-grid flow into the next coarse block; encode PCRaster directions. See note 2.",
+      "output": "ldd.nc",
+      "script": "scripts/pipeline/topographyMapsScript.py"
+    },
+    {
+      "family": "Topography",
+      "input": "Grad",
+      "source": "SRTM-derived 300 m mean DEM",
+      "method": "Take steepest downhill slope to the eight neighbours; replace nonpositive/NaN values with 0.00001.",
+      "output": "gradient.nc",
+      "script": "scripts/pipeline/topographyMapsScript.py"
+    },
+    {
+      "family": "Topography",
+      "input": "Elevation stdev",
+      "source": "Conditioned SRTM 30 m DEM",
+      "method": "Align the fine DEM to the master grid; calculate elevation standard deviation within each 10 × 10 block.",
+      "output": "elvstd.nc",
+      "script": "scripts/pipeline/topographyMapsScript.py"
+    },
+    {
+      "family": "Land-use fractions",
+      "input": "Fraction of water",
+      "source": "CoreStack LULC v3, 2024–2025 (10 m)",
+      "method": "Average binary masks for classes 2, 3, 4 (static water all year); align to 300 m; divide by recognized-class coverage.",
+      "output": "fracwater.nc",
+      "script": "scripts/pipeline/frac_lulc_preprocessing.py"
+    },
+    {
+      "family": "Land-use fractions",
+      "input": "Fraction of sealed surface",
+      "source": "CoreStack LULC v3, 2024–2025 (10 m)",
+      "method": "Average binary masks for classes 1 (built-up); align to 300 m; divide by recognized-class coverage.",
+      "output": "fracsealed.nc",
+      "script": "scripts/pipeline/frac_lulc_preprocessing.py"
+    },
+    {
+      "family": "Land-use fractions",
+      "input": "Fraction of forest",
+      "source": "CoreStack LULC v3, 2024–2025 (10 m)",
+      "method": "Average binary masks for classes 6 (trees as forest proxy); align to 300 m; divide by recognized-class coverage.",
+      "output": "fracforest.nc",
+      "script": "scripts/pipeline/frac_lulc_preprocessing.py"
+    },
+    {
+      "family": "Land-use fractions",
+      "input": "Fraction of other land cover",
+      "source": "CoreStack LULC v3, 2024–2025 (10 m)",
+      "method": "Average binary masks for classes 5, 7, 8, 9, 10, 11, 12 (crops, barren, shrubs/scrubs); align to 300 m; divide by recognized-class coverage.",
+      "output": "fracother.nc",
+      "script": "scripts/pipeline/frac_lulc_preprocessing.py"
+    },
+    {
+      "family": "Cover-dependent maps",
+      "input": "Crop coef for forest",
+      "source": "Direct value source: Dataset_hydro.pdf, JRC, A Pan-European Data Set for Hydrological Modelling, printed p. 14 (PDF p. 21), Crop coefficient; uniform forest value 1.0. https://european-flood.emergency.copernicus.eu/sites/default/files/Manuals/Dataset_hydro.pdf#page=21",
+      "method": "Documented baseline: 1.0, transferred from the published LISFLOOD dataset; not an India-specific measurement or an FAO mid-season forest value. Implemented in the generator as 1.0 (Float32); existing outputs require regeneration. LISFLOOD scales canopy demand with LAI and models soil evaporation separately. A constant coefficient does not imply constant full-canopy demand. Check seasonal LAI before interpreting fallow/barren transpiration.",
+      "output": "cropcoef_forest.nc",
+      "script": "scripts/pipeline/lulc_cover.py"
+    },
+    {
+      "family": "Cover-dependent maps",
+      "input": "Crop coef. for other",
+      "source": "Direct value source: Dataset_hydro.pdf, JRC, A Pan-European Data Set for Hydrological Modelling, Annex 3 lookup table, printed p. 48 (PDF p. 55), Crop coef. column. https://european-flood.emergency.copernicus.eu/sites/default/files/Manuals/Dataset_hydro.pdf#page=55",
+      "method": "Documented baseline: uniform 1.0, following non-irrigated arable land, annual crops, pastures, natural grasslands and transitional woodland-shrub. Applying it to all CoreStack other classes is a simplifying assumption. Table exceptions include permanently irrigated land=1.1 and rice=1.2. Implemented in the generator as 1.0 (Float32); existing outputs require regeneration. Do not describe this baseline as a maize Kc mid value or a basal Kcb value; FAO Table 12 and Table 17 coefficients are not interchangeable. See crop_parameter_sources.md for formulation and LAI qualifications.",
+      "output": "cropcoef_other.nc",
+      "script": "scripts/pipeline/lulc_cover.py"
+    },
+    {
+      "family": "Cover-dependent maps",
+      "input": "Crop group number for forest",
+      "source": "Direct value source: Dataset_hydro.pdf. JRC, A Pan-European Data Set for Hydrological Modelling, printed p. 14 (PDF p. 21), Crop group number. https://european-flood.emergency.copernicus.eu/sites/default/files/Manuals/Dataset_hydro.pdf#page=21 Underlying crop-group framework: Supit, I., Hooijer, A. A., and Van Diepen, C. A. (1994), System description of the WOFOST 6.0 crop simulation model implemented in CGMS, Volume 1: Theory and Algorithms, EUR 15956 EN, Tables 6.1-6.2. https://op.europa.eu/en/publication-detail/-/publication/a99325a7-c776-11e6-a6db-01aa75ed71a1 . Dataset_hydro is the immediate source of the adopted land-cover values; WOFOST provides the underlying framework.",
+      "method": "Baseline: 3.5, using the report's uniform forest value. Transferred European LISFLOOD assumption, not an India-specific measurement. Implemented in the generator as Float32 to avoid truncation to 3; existing outputs require regeneration. Applied to the forest fraction.",
+      "output": "crgrnum_forest.nc",
+      "script": "scripts/pipeline/lulc_cover.py"
+    },
+    {
+      "family": "Cover-dependent maps",
+      "input": "Crop group number for other",
+      "source": "Direct value source: Dataset_hydro.pdf. JRC, A Pan-European Data Set for Hydrological Modelling, Annex 3, printed p. 48 (PDF p. 55), Crop group no. column. https://european-flood.emergency.copernicus.eu/sites/default/files/Manuals/Dataset_hydro.pdf#page=55 Underlying crop-group framework: Supit, I., Hooijer, A. A., and Van Diepen, C. A. (1994), System description of the WOFOST 6.0 crop simulation model implemented in CGMS, Volume 1: Theory and Algorithms, EUR 15956 EN, Tables 6.1-6.2. https://op.europa.eu/en/publication-detail/-/publication/a99325a7-c776-11e6-a6db-01aa75ed71a1 . Dataset_hydro is the immediate source of the adopted land-cover values; WOFOST provides the underlying framework.",
+      "method": "Agreed baseline: uniform 3, following non-irrigated arable land, annual crops, complex cultivation patterns, pastures, natural grasslands and transitional woodland-shrub. Applying 3 to all CoreStack other classes (5, 7, 8, 9, 10, 11, 12) is a simplification, not an India-specific measurement. Table exceptions include rice=1, permanently irrigated land=2, bare rocks=2 and sclerophyllous vegetation=4. Implemented in the generator as uniform 3.0 with Float32 storage; existing outputs require regeneration. Applied to the other fraction.",
+      "output": "crgrnum_other.nc",
+      "script": "scripts/pipeline/lulc_cover.py"
+    },
+    {
+      "family": "Cover-dependent maps",
+      "input": "Manning for forest",
+      "source": "Burek, Bianchi & Gentile (2014), Dataset_hydro.pdf, Annex 3, Mixed forest (row 25), printed p.48 / PDF p.55. https://ec-jrc.github.io/lisflood/pdfs/Dataset_hydro.pdf#page=55",
+      "method": "Assign 0.30 throughout the valid basin, matching the Mixed forest lookup value. Forest/other fractions determine its model contribution.",
+      "output": "mannings_forest.nc",
+      "script": "scripts/pipeline/lulc_cover.py"
+    },
+    {
+      "family": "Cover-dependent maps",
+      "input": "Manning for other",
+      "source": "Burek, Bianchi & Gentile (2014), Dataset_hydro.pdf, Annex 3, Annual crops (row 19), printed p.48 / PDF p.55. https://ec-jrc.github.io/lisflood/pdfs/Dataset_hydro.pdf#page=55",
+      "method": "Assign 0.10 throughout the valid basin as the user-approved approximation (2026-11-22) based on Annual crops. The table lists 0.08; 0.10 is an intentional modelling choice, not an exact quoted value. Apply this common proxy to all other classes; forest/other fractions determine its model contribution.",
+      "output": "mannings_other.nc",
+      "script": "scripts/pipeline/lulc_cover.py"
+    },
+    {
+      "family": "Cover-dependent maps",
+      "input": "Soil depth for forest for layer 1",
+      "source": "Fixed surface-layer thickness",
+      "method": "Assign 50 mm on the source grid; average to 300 m and fill missing values.",
+      "output": "soildep1_forest.nc",
+      "script": "scripts/pipeline/soil_depth.py"
+    },
+    {
+      "family": "Cover-dependent maps",
+      "input": "Soil depth for other for layer 1",
+      "source": "Fixed surface-layer thickness",
+      "method": "Assign 50 mm on the source grid; average to 300 m and fill missing values.",
+      "output": "soildep1_other.nc",
+      "script": "scripts/pipeline/soil_depth.py"
+    },
+    {
+      "family": "Cover-dependent maps",
+      "input": "Soil depth for forest for layer 2",
+      "source": "Bedrock depth + Fan 2017 water-table depth + rooting proxy",
+      "method": "Use D = min(bedrock, water-table depth), R = 1500 mm. If D ≤ 300: max(50, (D−50)/2); otherwise max(50, min(R, D−350)); average to 300 m. Units: mm.",
+      "output": "soildep2_forest.nc",
+      "script": "scripts/pipeline/soil_depth.py"
+    },
+    {
+      "family": "Cover-dependent maps",
+      "input": "Soil depth for other for layer 2",
+      "source": "Bedrock depth + Fan 2017 water-table depth + rooting proxy",
+      "method": "Use D = min(bedrock, water-table depth), R = fraction-weighted crop/barren/shrub roots. If D ≤ 300: max(50, (D−50)/2); otherwise max(50, min(R, D−350)); average to 300 m. Units: mm.",
+      "output": "soildep2_other.nc",
+      "script": "scripts/pipeline/soil_depth.py"
+    },
+    {
+      "family": "Channels",
+      "input": "Channels",
+      "source": "Master basin mask",
+      "method": "Set channel routing to 1 in every active basin cell. The separate river display mask uses upstream area ≥ 5 km².",
+      "output": "chan.nc",
+      "script": "scripts/pipeline/channnels.py"
+    },
+    {
+      "family": "Channels",
+      "input": "ChanGrad",
+      "source": "SRTM elevations on CoreStack drainage lines",
+      "method": "Calculate (90th−10th percentile elevation) / 330 m within coarse cells; fill missing with 0.0001; clamp to 0.0001–0.05; align bilinearly.",
+      "output": "changrad.nc",
+      "script": "scripts/pipeline/channnels.py"
+    },
+    {
+      "family": "Channels",
+      "input": "ChanMan",
+      "source": "CoreStack LULC v3, 2024–2025 (10 m)",
+      "method": "Assign class roughness: built-up 0.080; water 0.035; trees 0.100; class 5 crops 0.040; classes 7–12 0.045; align bilinearly.",
+      "output": "chanman.nc",
+      "script": "scripts/pipeline/channnels.py"
+    },
+    {
+      "family": "Channels",
+      "input": "ChanLength",
+      "source": "SRTM-derived 30 m flow paths",
+      "method": "Use chanleng_300m.tif: sum fine-grid flow-path steps within each coarse block; raise lengths below 300 m to 300 m. See note 2.",
+      "output": "chanleng.nc",
+      "script": "scripts/pipeline/channnels.py"
+    },
+    {
+      "family": "Channels",
+      "input": "ChanBottomWidth",
+      "source": "Flow accumulation on the upscaled LDD",
+      "method": "Convert accumulated cell count to upstream area A (km²); calculate width = 0.0032 × A (m).",
+      "output": "chanbw.nc",
+      "script": "scripts/pipeline/channnels.py"
+    },
+    {
+      "family": "Channels",
+      "input": "ChanSdXdY",
+      "source": "Script constant",
+      "method": "Assign channel side slope dx/dy = 1.",
+      "output": "chans.nc",
+      "script": "scripts/pipeline/channnels.py"
+    },
+    {
+      "family": "Channels",
+      "input": "ChanDepthThreshold",
+      "source": "Flow accumulation on the upscaled LDD",
+      "method": "Convert accumulated cell count to upstream area A (km²); calculate bankfull depth = 0.27 × A^0.33 (m).",
+      "output": "chanbnkf.nc",
+      "script": "scripts/pipeline/channnels.py"
+    },
+    {
+      "family": "Meteorology",
+      "input": "Precipitation Maps",
+      "source": "CHIRPS daily rainfall",
+      "method": "Download native-grid daily rainfall; nearest-neighbour resample to 300 m; mask basin; save time series (mm/day).",
+      "output": "pr.nc",
+      "script": "scripts/pipeline/meteo_forcing.py"
+    },
+    {
+      "family": "Meteorology",
+      "input": "TavgMaps",
+      "source": "ERA5-Land daily mean 2 m temperature",
+      "method": "Convert kelvin to °C; nearest-neighbour resample to 300 m; mask basin; save daily time series.",
+      "output": "ta.nc",
+      "script": "scripts/pipeline/meteo_forcing.py"
+    },
+    {
+      "family": "Meteorology",
+      "input": "E0Maps",
+      "source": "ERA5-Land weather + DEM + latitude, processed by LISVAP",
+      "method": "Prepare daily min/max temperature, vapour pressure, wind and solar radiation; run LISVAP to calculate potential open-water evaporation (mm/day).",
+      "output": "e0.nc",
+      "script": "scripts/pipeline/LisVap/run_lisvap.py"
+    },
+    {
+      "family": "Meteorology",
+      "input": "ES0Maps",
+      "source": "ERA5-Land weather + DEM + latitude, processed by LISVAP",
+      "method": "Prepare daily min/max temperature, vapour pressure, wind and solar radiation; run LISVAP to calculate potential bare-soil evaporation (mm/day).",
+      "output": "es.nc",
+      "script": "scripts/pipeline/LisVap/run_lisvap.py"
+    },
+    {
+      "family": "Meteorology",
+      "input": "ET0Maps",
+      "source": "ERA5-Land weather + DEM + latitude, processed by LISVAP",
+      "method": "Prepare daily min/max temperature, vapour pressure, wind and solar radiation; run LISVAP to calculate potential reference-crop evapotranspiration (mm/day).",
+      "output": "et.nc",
+      "script": "scripts/pipeline/LisVap/run_lisvap.py"
+    },
+    {
+      "family": "Soil hydraulics",
+      "input": "ThetaSat1 for forest",
+      "source": "SoilGrids v2 means (250 m); six bands via GEE GeoTIFF export",
+      "method": "Apply the JRC/Tóth equation at source 0–5 cm using clay %, silt % and bulk density; cover-weighted area resampling to the model grid. Surface depth is 50 mm. Physical checks and missing-data policy: see note 4 and soil_hydraulics.md. Direct-GeoTIFF re-export and regeneration pending.",
+      "output": "thetas1_forest.nc",
+      "script": "scripts/pipeline/soil_preprocessing.py"
+    },
+    {
+      "family": "Soil hydraulics",
+      "input": "ThetaSat1 for other",
+      "source": "SoilGrids v2 means (250 m); six bands via GEE GeoTIFF export",
+      "method": "Apply the JRC/Tóth equation at source 0–5 cm using clay %, silt % and bulk density; cover-weighted area resampling to the model grid. Surface depth is 50 mm. Physical checks and missing-data policy: see note 4 and soil_hydraulics.md. Direct-GeoTIFF re-export and regeneration pending.",
+      "output": "thetas1_other.nc",
+      "script": "scripts/pipeline/soil_preprocessing.py"
+    },
+    {
+      "family": "Soil hydraulics",
+      "input": "ThetaSat2 for forest",
+      "source": "SoilGrids v2 means (250 m); six bands via GEE GeoTIFF export",
+      "method": "Apply JRC/Tóth at each source depth using clay %, silt % and bulk density; average hydraulic values by overlap with this cover’s actual middle-layer interval from the soil-depth maps, then cover-weighted area resampling. Physical checks and missing-data policy: see note 4 and soil_hydraulics.md. Direct-GeoTIFF re-export and regeneration pending.",
+      "output": "thetas2_forest.nc",
+      "script": "scripts/pipeline/soil_preprocessing.py"
+    },
+    {
+      "family": "Soil hydraulics",
+      "input": "ThetaSat2 for other",
+      "source": "SoilGrids v2 means (250 m); six bands via GEE GeoTIFF export",
+      "method": "Apply JRC/Tóth at each source depth using clay %, silt % and bulk density; average hydraulic values by overlap with this cover’s actual middle-layer interval from the soil-depth maps, then cover-weighted area resampling. Physical checks and missing-data policy: see note 4 and soil_hydraulics.md. Direct-GeoTIFF re-export and regeneration pending.",
+      "output": "thetas2_other.nc",
+      "script": "scripts/pipeline/soil_preprocessing.py"
+    },
+    {
+      "family": "Soil hydraulics",
+      "input": "ThetaSat3 for forest and other",
+      "source": "SoilGrids v2 means (250 m); six bands via GEE GeoTIFF export",
+      "method": "Apply JRC/Tóth at each source depth using clay %, silt % and bulk density; overlap-average separately over forest and other bottom-layer intervals, combine by vegetated area fractions, and area-resample to one shared layer-3 map. Extend deepest values below 2 m. Physical checks and missing-data policy: see note 4 and soil_hydraulics.md. Direct-GeoTIFF re-export and regeneration pending.",
+      "output": "thetas3.nc",
+      "script": "scripts/pipeline/soil_preprocessing.py"
+    },
+    {
+      "family": "Soil hydraulics",
+      "input": "ThetaRes1 for forest",
+      "source": "SoilGrids v2 means (250 m); six bands via GEE GeoTIFF export",
+      "method": "Apply the JRC/Tóth equation at source 0–5 cm using sand = 100−clay%−silt%; 0.179 if sand<2%, otherwise 0.041; cover-weighted area resampling to the model grid. Surface depth is 50 mm. Physical checks and missing-data policy: see note 4 and soil_hydraulics.md. Direct-GeoTIFF re-export and regeneration pending.",
+      "output": "thetar1_forest.nc",
+      "script": "scripts/pipeline/soil_preprocessing.py"
+    },
+    {
+      "family": "Soil hydraulics",
+      "input": "ThetaRes1 for other",
+      "source": "SoilGrids v2 means (250 m); six bands via GEE GeoTIFF export",
+      "method": "Apply the JRC/Tóth equation at source 0–5 cm using sand = 100−clay%−silt%; 0.179 if sand<2%, otherwise 0.041; cover-weighted area resampling to the model grid. Surface depth is 50 mm. Physical checks and missing-data policy: see note 4 and soil_hydraulics.md. Direct-GeoTIFF re-export and regeneration pending.",
+      "output": "thetar1_other.nc",
+      "script": "scripts/pipeline/soil_preprocessing.py"
+    },
+    {
+      "family": "Soil hydraulics",
+      "input": "ThetaRes2 for forest",
+      "source": "SoilGrids v2 means (250 m); six bands via GEE GeoTIFF export",
+      "method": "Apply JRC/Tóth at each source depth using sand = 100−clay%−silt%; 0.179 if sand<2%, otherwise 0.041; average hydraulic values by overlap with this cover’s actual middle-layer interval from the soil-depth maps, then cover-weighted area resampling. Physical checks and missing-data policy: see note 4 and soil_hydraulics.md. Direct-GeoTIFF re-export and regeneration pending.",
+      "output": "thetar2_forest.nc",
+      "script": "scripts/pipeline/soil_preprocessing.py"
+    },
+    {
+      "family": "Soil hydraulics",
+      "input": "ThetaRes2 for other",
+      "source": "SoilGrids v2 means (250 m); six bands via GEE GeoTIFF export",
+      "method": "Apply JRC/Tóth at each source depth using sand = 100−clay%−silt%; 0.179 if sand<2%, otherwise 0.041; average hydraulic values by overlap with this cover’s actual middle-layer interval from the soil-depth maps, then cover-weighted area resampling. Physical checks and missing-data policy: see note 4 and soil_hydraulics.md. Direct-GeoTIFF re-export and regeneration pending.",
+      "output": "thetar2_other.nc",
+      "script": "scripts/pipeline/soil_preprocessing.py"
+    },
+    {
+      "family": "Soil hydraulics",
+      "input": "ThetaRes3 for forest and other",
+      "source": "SoilGrids v2 means (250 m); six bands via GEE GeoTIFF export",
+      "method": "Apply JRC/Tóth at each source depth using sand = 100−clay%−silt%; 0.179 if sand<2%, otherwise 0.041; overlap-average separately over forest and other bottom-layer intervals, combine by vegetated area fractions, and area-resample to one shared layer-3 map. Extend deepest values below 2 m. Physical checks and missing-data policy: see note 4 and soil_hydraulics.md. Direct-GeoTIFF re-export and regeneration pending.",
+      "output": "thetar3.nc",
+      "script": "scripts/pipeline/soil_preprocessing.py"
+    },
+    {
+      "family": "Soil hydraulics",
+      "input": "Lambda1 for forest",
+      "source": "SoilGrids v2 means (250 m); six bands via GEE GeoTIFF export",
+      "method": "Apply the JRC/Tóth equation at source 0–5 cm using clay %, silt %, bulk density, OC % and source-depth topsoil indicator; base-10 regression; cover-weighted area resampling to the model grid. Surface depth is 50 mm. Physical checks and missing-data policy: see note 4 and soil_hydraulics.md. Direct-GeoTIFF re-export and regeneration pending.",
+      "output": "lambda1_forest.nc",
+      "script": "scripts/pipeline/soil_preprocessing.py"
+    },
+    {
+      "family": "Soil hydraulics",
+      "input": "Lambda1 for other",
+      "source": "SoilGrids v2 means (250 m); six bands via GEE GeoTIFF export",
+      "method": "Apply the JRC/Tóth equation at source 0–5 cm using clay %, silt %, bulk density, OC % and source-depth topsoil indicator; base-10 regression; cover-weighted area resampling to the model grid. Surface depth is 50 mm. Physical checks and missing-data policy: see note 4 and soil_hydraulics.md. Direct-GeoTIFF re-export and regeneration pending.",
+      "output": "lambda1_other.nc",
+      "script": "scripts/pipeline/soil_preprocessing.py"
+    },
+    {
+      "family": "Soil hydraulics",
+      "input": "Lambda2 for forest",
+      "source": "SoilGrids v2 means (250 m); six bands via GEE GeoTIFF export",
+      "method": "Apply JRC/Tóth at each source depth using clay %, silt %, bulk density, OC % and source-depth topsoil indicator; base-10 regression; average hydraulic values by overlap with this cover’s actual middle-layer interval from the soil-depth maps, then cover-weighted area resampling. Physical checks and missing-data policy: see note 4 and soil_hydraulics.md. Direct-GeoTIFF re-export and regeneration pending.",
+      "output": "lambda2_forest.nc",
+      "script": "scripts/pipeline/soil_preprocessing.py"
+    },
+    {
+      "family": "Soil hydraulics",
+      "input": "Lambda2 for other",
+      "source": "SoilGrids v2 means (250 m); six bands via GEE GeoTIFF export",
+      "method": "Apply JRC/Tóth at each source depth using clay %, silt %, bulk density, OC % and source-depth topsoil indicator; base-10 regression; average hydraulic values by overlap with this cover’s actual middle-layer interval from the soil-depth maps, then cover-weighted area resampling. Physical checks and missing-data policy: see note 4 and soil_hydraulics.md. Direct-GeoTIFF re-export and regeneration pending.",
+      "output": "lambda2_other.nc",
+      "script": "scripts/pipeline/soil_preprocessing.py"
+    },
+    {
+      "family": "Soil hydraulics",
+      "input": "Lambda3 for forest and other",
+      "source": "SoilGrids v2 means (250 m); six bands via GEE GeoTIFF export",
+      "method": "Apply JRC/Tóth at each source depth using clay %, silt %, bulk density, OC % and source-depth topsoil indicator; base-10 regression; overlap-average separately over forest and other bottom-layer intervals, combine by vegetated area fractions, and area-resample to one shared layer-3 map. Extend deepest values below 2 m. Physical checks and missing-data policy: see note 4 and soil_hydraulics.md. Direct-GeoTIFF re-export and regeneration pending.",
+      "output": "lambda3.nc",
+      "script": "scripts/pipeline/soil_preprocessing.py"
+    },
+    {
+      "family": "Soil hydraulics",
+      "input": "GenuAlpha1 for forest",
+      "source": "SoilGrids v2 means (250 m); six bands via GEE GeoTIFF export",
+      "method": "Apply the JRC/Tóth equation at source 0–5 cm using clay %, silt %, bulk density, OC % and source-depth topsoil indicator; base-10 regression; cover-weighted area resampling to the model grid. Surface depth is 50 mm. Physical checks and missing-data policy: see note 4 and soil_hydraulics.md. Direct-GeoTIFF re-export and regeneration pending.",
+      "output": "alpha1_forest.nc",
+      "script": "scripts/pipeline/soil_preprocessing.py"
+    },
+    {
+      "family": "Soil hydraulics",
+      "input": "GenuAlpha1 for other",
+      "source": "SoilGrids v2 means (250 m); six bands via GEE GeoTIFF export",
+      "method": "Apply the JRC/Tóth equation at source 0–5 cm using clay %, silt %, bulk density, OC % and source-depth topsoil indicator; base-10 regression; cover-weighted area resampling to the model grid. Surface depth is 50 mm. Physical checks and missing-data policy: see note 4 and soil_hydraulics.md. Direct-GeoTIFF re-export and regeneration pending.",
+      "output": "alpha1_other.nc",
+      "script": "scripts/pipeline/soil_preprocessing.py"
+    },
+    {
+      "family": "Soil hydraulics",
+      "input": "GenuAlpha2 for forest",
+      "source": "SoilGrids v2 means (250 m); six bands via GEE GeoTIFF export",
+      "method": "Apply JRC/Tóth at each source depth using clay %, silt %, bulk density, OC % and source-depth topsoil indicator; base-10 regression; average hydraulic values by overlap with this cover’s actual middle-layer interval from the soil-depth maps, then cover-weighted area resampling. Physical checks and missing-data policy: see note 4 and soil_hydraulics.md. Direct-GeoTIFF re-export and regeneration pending.",
+      "output": "alpha2_forest.nc",
+      "script": "scripts/pipeline/soil_preprocessing.py"
+    },
+    {
+      "family": "Soil hydraulics",
+      "input": "GenuAlpha2 for other",
+      "source": "SoilGrids v2 means (250 m); six bands via GEE GeoTIFF export",
+      "method": "Apply JRC/Tóth at each source depth using clay %, silt %, bulk density, OC % and source-depth topsoil indicator; base-10 regression; average hydraulic values by overlap with this cover’s actual middle-layer interval from the soil-depth maps, then cover-weighted area resampling. Physical checks and missing-data policy: see note 4 and soil_hydraulics.md. Direct-GeoTIFF re-export and regeneration pending.",
+      "output": "alpha2_other.nc",
+      "script": "scripts/pipeline/soil_preprocessing.py"
+    },
+    {
+      "family": "Soil hydraulics",
+      "input": "GenuAlpha3 for forest and other",
+      "source": "SoilGrids v2 means (250 m); six bands via GEE GeoTIFF export",
+      "method": "Apply JRC/Tóth at each source depth using clay %, silt %, bulk density, OC % and source-depth topsoil indicator; base-10 regression; overlap-average separately over forest and other bottom-layer intervals, combine by vegetated area fractions, and area-resample to one shared layer-3 map. Extend deepest values below 2 m. Physical checks and missing-data policy: see note 4 and soil_hydraulics.md. Direct-GeoTIFF re-export and regeneration pending.",
+      "output": "alpha3.nc",
+      "script": "scripts/pipeline/soil_preprocessing.py"
+    },
+    {
+      "family": "Soil hydraulics",
+      "input": "Ksat1 for forest",
+      "source": "SoilGrids v2 means (250 m); six bands via GEE GeoTIFF export",
+      "method": "Apply the JRC/Tóth equation at source 0–5 cm using clay %, silt %, pH, CEC and source-depth topsoil indicator; base-10 regression and ×10 to mm/day; cover-weighted area resampling to the model grid. Surface depth is 50 mm. Physical checks and missing-data policy: see note 4 and soil_hydraulics.md. Direct-GeoTIFF re-export and regeneration pending.",
+      "output": "ksat1_forest.nc",
+      "script": "scripts/pipeline/soil_preprocessing.py"
+    },
+    {
+      "family": "Soil hydraulics",
+      "input": "Ksat1 for other",
+      "source": "SoilGrids v2 means (250 m); six bands via GEE GeoTIFF export",
+      "method": "Apply the JRC/Tóth equation at source 0–5 cm using clay %, silt %, pH, CEC and source-depth topsoil indicator; base-10 regression and ×10 to mm/day; cover-weighted area resampling to the model grid. Surface depth is 50 mm. Physical checks and missing-data policy: see note 4 and soil_hydraulics.md. Direct-GeoTIFF re-export and regeneration pending.",
+      "output": "ksat1_other.nc",
+      "script": "scripts/pipeline/soil_preprocessing.py"
+    },
+    {
+      "family": "Soil hydraulics",
+      "input": "Ksat2 for forest",
+      "source": "SoilGrids v2 means (250 m); six bands via GEE GeoTIFF export",
+      "method": "Apply JRC/Tóth at each source depth using clay %, silt %, pH, CEC and source-depth topsoil indicator; base-10 regression and ×10 to mm/day; average hydraulic values by overlap with this cover’s actual middle-layer interval from the soil-depth maps, then cover-weighted area resampling. Physical checks and missing-data policy: see note 4 and soil_hydraulics.md. Direct-GeoTIFF re-export and regeneration pending.",
+      "output": "ksat2_forest.nc",
+      "script": "scripts/pipeline/soil_preprocessing.py"
+    },
+    {
+      "family": "Soil hydraulics",
+      "input": "Ksat2 for other",
+      "source": "SoilGrids v2 means (250 m); six bands via GEE GeoTIFF export",
+      "method": "Apply JRC/Tóth at each source depth using clay %, silt %, pH, CEC and source-depth topsoil indicator; base-10 regression and ×10 to mm/day; average hydraulic values by overlap with this cover’s actual middle-layer interval from the soil-depth maps, then cover-weighted area resampling. Physical checks and missing-data policy: see note 4 and soil_hydraulics.md. Direct-GeoTIFF re-export and regeneration pending.",
+      "output": "ksat2_other.nc",
+      "script": "scripts/pipeline/soil_preprocessing.py"
+    },
+    {
+      "family": "Soil hydraulics",
+      "input": "Ksat3 for forest and other",
+      "source": "SoilGrids v2 means (250 m); six bands via GEE GeoTIFF export",
+      "method": "Apply JRC/Tóth at each source depth using clay %, silt %, pH, CEC and source-depth topsoil indicator; base-10 regression and ×10 to mm/day; overlap-average separately over forest and other bottom-layer intervals, combine by vegetated area fractions, and area-resample to one shared layer-3 map. Extend deepest values below 2 m. Physical checks and missing-data policy: see note 4 and soil_hydraulics.md. Direct-GeoTIFF re-export and regeneration pending.",
+      "output": "ksat3.nc",
+      "script": "scripts/pipeline/soil_preprocessing.py"
+    },
+    {
+      "family": "LAI",
+      "input": "LAI Maps for forest",
+      "source": "MODIS MCD15A3H v061 (4-day, 500 m) + CoreStack fractions",
+      "method": "Scale valid LAI by 0.1; align to 300 m; average into 36 seasonal slots; select forest fraction ≥ 0.70 anchors; interpolate by IDW (5 neighbours). See note 5.",
+      "output": "laif.nc",
+      "script": "scripts/pipeline/lai_forcing.py"
+    },
+    {
+      "family": "LAI",
+      "input": "LAI Maps for other",
+      "source": "MODIS MCD15A3H v061 (4-day, 500 m) + CoreStack fractions",
+      "method": "Scale valid LAI by 0.1; align to 300 m; average into 36 seasonal slots; select other fraction ≥ 0.80 anchors; interpolate by IDW (5 neighbours). See note 5.",
+      "output": "laio.nc",
+      "script": "scripts/pipeline/lai_forcing.py"
+    },
+    {
+      "family": "Reporting stations",
+      "input": "Outlets Maps",
+      "source": "Station coordinates and optional upstream areas in stations.csv",
+      "method": "Project coordinates; snap to an LDD cell by upstream-area match (or nearby maximum accumulation); write station IDs.",
+      "output": "outlets.nc",
+      "script": "scripts/pipeline/make_outlets.py"
+    },
+    {
+      "family": "Reporting stations",
+      "input": "Sites Maps",
+      "source": "No separate generator in the current pipeline",
+      "method": "Not generated by make_outlets.py; that script produces outlets.nc only.",
+      "output": "Not generated",
+      "script": "scripts/pipeline/make_outlets.py"
+    }
+  ],
+  "additional_inputs": [
+    {
+      "input": "Soil depth for forest for layer 3",
+      "source": "Bedrock and Fan 2017 depth, after layers 1 and 2",
+      "method": "Calculate D−L1−L2 on the source grid; average to 300 m; fill gaps; raise final values below 50 mm to 50 mm.",
+      "output": "soildep3_forest.nc",
+      "script": "scripts/pipeline/soil_depth.py",
+      "family": "Cover-dependent maps"
+    },
+    {
+      "input": "Soil depth for other for layer 3",
+      "source": "Bedrock and Fan 2017 depth, after layers 1 and 2",
+      "method": "Calculate D−L1−L2 on the source grid; average to 300 m; fill gaps; raise final values below 50 mm to 50 mm.",
+      "output": "soildep3_other.nc",
+      "script": "scripts/pipeline/soil_depth.py",
+      "family": "Cover-dependent maps"
+    },
+    {
+      "input": "Fraction of irrigated",
+      "source": "Agreed static baseline",
+      "method": "Assign zero throughout the active basin; these processes are not separately represented.",
+      "output": "fracirrigated.nc",
+      "script": "scripts/pipeline/frac_lulc_preprocessing.py",
+      "family": "Land-use fractions"
+    },
+    {
+      "input": "Fraction of rice",
+      "source": "Agreed static baseline",
+      "method": "Assign zero throughout the active basin; these processes are not separately represented.",
+      "output": "fracrice.nc",
+      "script": "scripts/pipeline/frac_lulc_preprocessing.py",
+      "family": "Land-use fractions"
+    }
+  ],
+  "notes": [
+    "Scope: non-soil sections retain their 2026-11-04 review. Soil hydraulic code and documentation updated 2026-11-16 for the actual three model layers and the shared GEE GeoTIFF downloader. The table describes the revised generator; basin maps still reflect the preceding download method until a new online run succeeds. The remote spreadsheet has not been edited. Source files records current hashes for the changed code.",
+    "1. Basin boundary: the 30 m mask marks outside pixels as NoData=0, so averaging excludes outside pixels. Positive output defines the mask; do not interpret the intermediate values as exact fractional coverage or a guaranteed any-touch rule.",
+    "2. LDD/channel length: current tracing slices fine arrays into blocks without accounting for the buffered DEM origin offset. The Input Atlas flags alignment/topology for review. Calibration preparation also repairs the routing graph; this table describes pipeline generation. Channel generation used the traced chanleng_300m.tif; the alternate drainage-line area approximation is a code fallback, not the method described for the existing traced product.",
+    "3. Soil depth: D is min(BDTICM 2017 bedrock depth, Fan 2017 annual-mean water-table depth), converted to mm (Fan negative-up depths have their sign reversed). Other rooting proxy is the within-other weighted mean of crop classes 5/8/9/10/11 = 1000 mm, barren 7 = 0 mm, shrub/scrub 12 = 900 mm. Compute layers on the native bedrock grid before averaging. Gaps use available source-bin means, then zero fallback. The final third-layer floor is 50 mm because the user approved the indicative minimum in LISFLOOD input-map documentation; it can increase the final total above source D.",
+    "4. Soil hydraulics: Tóth et al. (2015), specifically the equation table at https://ec-jrc.github.io/lisflood-code/4_Static-Maps_soil-hydraulic-properties/. Download six source-depth bands per predictor as GEE-created GeoTIFFs at 250 m in the model CRS, through utils.ee_export_tiled. GEE uses nearest sampling; no predictor depth/area averaging precedes the PTFs. Stored clay/silt /10 = %, bdod /100 = g/cm³, soc /100 = OC %, phh2o /10 = pH, cec /10 = cmol(c)/kg. T=1 at 0–30 cm, otherwise 0. Weight calculated properties over actual three-layer intervals, then cover-weighted area resampling; shared bottom combines forest/other profiles. Extend deepest values below 2 m. Write 25 maps with documented physical checks and gap-fill counts. Source statistics are means; model-grid depth/fraction sampling is an approximation. No array reconstruction or DNS override is used. Fresh GeoTIFF download/regeneration remains pending because normal DNS fails in this command session; existing maps are from the preceding workflow.",
+    "5. LAI: fallback anchors are the top 5% of cells with positive relevant cover; absent cover gets unused LAI=0. The 36-slot climatology repeats annually. Slots use floor((day-of-year−1)/10), capped at 35; they are not exact calendar dekads. IDW uses inverse-distance squared weights.",
+    "6. Implementation details retained: forest crop-group constant 3.5 is stored as integer 3 (confirmed in the generated TIFF); other is 1. Channel roughness still distinguishes generic crops (0.040) from cropping subclasses (0.045). The current evaporation output is e0.nc; the generic settings file still has an e.nc binding, whereas the active calibration template uses the e0 prefix."
+  ],
+  "soil_hydraulics_guide": [
+    [
+      "Equation source",
+      "Tóth et al. (2015), DOI 10.1111/ejss.12192; use the specific equation table in the JRC static-map guide: https://ec-jrc.github.io/lisflood-code/4_Static-Maps_soil-hydraulic-properties/"
+    ],
+    [
+      "1. Get soil data",
+      "Download clay, silt, bdod, soc, phh2o and cec as six-band GEE-created GeoTIFFs using the same ee_export_tiled/geemap helper as the other preparation scripts. Export at 250 m in the projected model CRS, with nearest sampling. No NumPy download or local source-TIFF reconstruction."
+    ],
+    [
+      "2. Convert units",
+      "C=clay/10 (%), S=silt/10 (%), B=bdod/100 (g/cm³), O=soc/100 (%), H=phh2o/10, E=cec/10 (cmol(c)/kg)."
+    ],
+    [
+      "3. Compute each source depth",
+      "Apply all five JRC/Tóth equations before averaging. T=1 for 0–30 cm source bands, otherwise 0. Lambda=n−1; exponentiate logarithmic regressions with base 10; convert Ksat from cm/day to mm/day."
+    ],
+    [
+      "4. Match actual soil layers",
+      "Read all six soildep{1,2,3}_{forest,other} maps in mm. Use actual overlap thicknesses, including partial source bands. Surface layer is 50 mm. Extend 100–200 cm properties below 2 m."
+    ],
+    [
+      "5. Spatial averaging",
+      "GEE exports all predictors onto a common 250 m working grid in the model CRS with nearest sampling. Nearest-sample model-grid depth/fraction maps onto that working grid; apply PTFs per source depth and actual layer-overlap weighting, then cover-weighted area resampling to the model grid."
+    ],
+    [
+      "6. Shared bottom layer",
+      "Compute forest and other bottom profiles over their own intervals, then combine by vegetated area fractions. Absent surfaces receive finite unused profile placeholders."
+    ],
+    [
+      "7. Validate and fill",
+      "Require 0<ThetaRes<ThetaSat<1 and positive finite conductivity/shape parameters. Apply recommended Alpha<=0.055 and Lambda<=0.42 caps. Fill remaining gaps with nearest valid in-basin five-parameter tuples; fail if no valid profile exists. Record all counts."
+    ],
+    [
+      "8. Save 25 maps",
+      "Each parameter has 1_forest, 1_other, 2_forest, 2_other and shared 3 products in TIFF/NetCDF, with units/method metadata. Stage outputs; archive obsolete products outside the maps tree."
+    ],
+    [
+      "Source statistic",
+      "All six predictors use Earth Engine mean assets; JRC’s source-data example lists median bulk density. This deliberate source-statistic choice is recorded in provenance."
+    ],
+    [
+      "Generation status",
+      "Direct GEE GeoTIFF downloads configured at 250 m in the model CRS, using the shared ee_export_tiled helper. Array-based TIFF reconstruction and DNS overrides removed at user request. A fresh download was attempted, but normal hostname lookup for oauth2.googleapis.com still fails in this command session. Existing basin maps are from the previous native-grid array-download run; they have not been regenerated with this revised source workflow. Historical calibration inputs/results and the remote spreadsheet are unchanged."
+    ],
+    [
+      "Full method",
+      "See soil_hydraulics.md for sources, equations, overlap example, assumptions, regeneration command and current generation status."
+    ]
+  ],
+  "soil_hydraulics_equations": {
+    "ThetaSat": [
+      "thetas",
+      "0.83080 − 0.28217B + 0.0002728C + 0.000187S"
+    ],
+    "ThetaRes": [
+      "thetar",
+      "Sand=100−C−S; 0.179 if Sand<2%, otherwise 0.041"
+    ],
+    "Lambda": [
+      "lambda",
+      "min(10^(0.22236 − 0.30189B − 0.05558T − 0.005306C − 0.003084S − 0.01072O), 0.42)"
+    ],
+    "GenuAlpha": [
+      "alpha",
+      "min(10^(−0.43348 − 0.41729B − 0.04762O + 0.21810T − 0.01581C − 0.01207S), 0.055) [cm⁻¹]"
+    ],
+    "Ksat": [
+      "ksat",
+      "10 × 10^(0.40220 + 0.26122H + 0.44565T − 0.02329C − 0.01265S − 0.01038E) [mm/day]"
+    ]
+  },
+  "soil_hydraulic_generation_status": "Direct GEE GeoTIFF downloads configured at 250 m in the model CRS, using the shared ee_export_tiled helper. Array-based TIFF reconstruction and DNS overrides removed at user request. A fresh download was attempted, but normal hostname lookup for oauth2.googleapis.com still fails in this command session. Existing basin maps are from the previous native-grid array-download run; they have not been regenerated with this revised source workflow. Historical calibration inputs/results and the remote spreadsheet are unchanged."
+}

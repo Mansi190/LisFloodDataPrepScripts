@@ -1,0 +1,232 @@
+================================================================================
+v2.1.1 (2026-09-03) 
+--------------------------------------------------------------------------------
+- Removing 600 Latitude lines containing NaN that would lead to latitude
+  inconsistency mismach.
+  Updated file: 20250307_reservoirs_Global_03min.nc
+
+================================================================================
+v2.1.0 (2026-06-30) 
+--------------------------------------------------------------------------------
+- This dataset should be used with OS-LISFLOOD v5.x.x and represents the same
+  hydrological model set up as used for GloFAS v5.x
+
+- Expansion of the dataset to include: 
+   - OS LISFLOOD settings .xml files for GloFAS v5: 3 text files
+   - 1 surface field representing GloFAS v5 intercatchments (calibrated and regionalized)
+   - 1 text file including the list of GloFAS v5 outlet points for calibrated and regionalized catchments
+
+
+================================================================================
+v2.0.0 (2026-06-10)
+--------------------------------------------------------------------------------
+- This dataset should be used with OS-LISFLOOD v5.x.x and represents the same
+  hydrological model set up as used for GloFAS v5.x
+
+- Change of horizontal coverage: minimum latitude value limited to -60.
+  The former coverage extended to -90 but no information was included between
+  from -60 to -90 (Antartica not included in the dataset). This change was
+  implemented to all maps in .nc format.
+
+- Update of the dataset: 
+   - Update of the temporal coverage of 4 surface fields:
+      - 2 surface fields with intra and inter-annual variability, coverage from
+        1975-01-01 to 2023-12-31: dom_Global2_03min.nc (replacing dom.nc of v1.1.1),
+        ene_Global2_03min.nc (replacing ene.nc of v1.1.1)
+      - 2 surface fields with inter-annual variability, coverage from
+        1975-01-01 to 2023-12-31: ind_Global2_03min.nc (replacing ind.nc of v1.1.1),
+        liv_Global2_03min.nc (replacing liv.nc of v1.1.1)
+   
+   - Folder "Catchments_morphology_and_river_network"
+      - 2 updated surface fields: 
+         - changrad_Global_03min_0001targetededits.nc (Channel longitudinal
+           gradient, m/m. Changrad values were set equal to 0.0001 in the footprint
+           of Lakes ID 2, 116, 117, 118, 119, 120 and Reservoir GDW_ID 2.
+           This change had the purpose to mitigate the overestimation of evaporation
+           from open water. The overestimation issue will be properly fixed in a
+           future OS LISFLOOD release).  
+         - outlets_calibratedstations.nc (identifiers of outlet points, -. This map
+           includes the identifiers of the stations used for GloFASv5 calibration)
+      - 1 new surface field:
+         - chanmct_slope0001_area500_nloops5_Global_03min.nc (Boolean map
+           indicating channel pixels where Muskingum-Cunge-Todini diffusive
+           routing is applied, -)
+   
+   - Folder "Land_use"
+      - 2 updated surface fields: 
+         - fracirrigated_Global2_03min.nc (fraction of irrigated crops
+           [except rice] for each grid-cell, -.
+           Details: https://ec-jrc.github.io/lisflood-code/4_Static-Maps_land-use/ )
+         - fracother_Global2_03min.nc (fraction of other land cover for each
+           grid-cell, -. Updated for consistency with fracirrigated_Global2_03min.nc)
+   
+   - Folder "Vegetation_properties"
+      - 1 updated surface field: 
+         - laii_Global2_03min.nc (10-day average Leaf Area Index for land cover
+           irrigated, where irrigated fraction per grid-cell is larger or equal
+           to 0.7, m2/m2. Updated for consistency with fracirrigated_Global2_03min.nc)
+   
+   - Folder "Soil_properties"
+      - 25 updated surface fields: 
+         - genuaD_LC_Global2_03min.nc (Van Genuchten parameter alpha for soil
+           layer D and land cover LC, cm^-1. Details:
+           https://ec-jrc.github.io/lisflood-code/4_Static-Maps_soil-hydraulic-properties/)
+         - ksatD_LC_Global2_03min.nc (saturated hydraulic conductivity for soil
+           layer D and land cover LC, mm/day. Details:
+           https://ec-jrc.github.io/lisflood-code/4_Static-Maps_soil-hydraulic-properties/)
+         - lambdaD_LC_Global2_03min.nc (pore size index for soil layer D and
+           land cover LC, -. Details:
+           https://ec-jrc.github.io/lisflood-code/4_Static-Maps_soil-hydraulic-properties/)
+         - soildepth2_LC_Global_03min.nc (thickness of soil layer 2 for land
+           cover LC, mm. Details:
+           https://ec-jrc.github.io/lisflood-code/4_Static-Maps_land-use-depending/)
+         - soildepth2_LC_Global_03min.nc (thickness of soil layer 3 for land
+           cover LC, mm. Details:
+           https://ec-jrc.github.io/lisflood-code/4_Static-Maps_land-use-depending/)
+         - thetasD_LC_Global2_03min.nc (saturated volumetric soil moisture content
+           of soil layer D for land cover LC, m3/m3. Details:
+           https://ec-jrc.github.io/lisflood-code/4_Static-Maps_soil-hydraulic-properties/)           
+      - 4 new surface fields: 
+         - thetarD_LC_Global2_03min.nc (residual volumetric soil moisture content
+           of soil layer D, m3/m3). D=1,2. LC = f,o. Details:
+           https://ec-jrc.github.io/lisflood-code/4_Static-Maps_soil-hydraulic-properties/)
+           ACRONYMS:
+             LC (land cover) = f (forest), i (irrigated), o (other).
+             D (soil layer) = 1 (superficial), 2(upper), 3 (lower).
+   
+   - Folder "Lakes_Reservoirs_ID_tables" 
+      - 2 updated surface fields:
+         - 20250307_lakes_Global_03min.nc (lakes outflow location: lakes ID number
+           as shown in the lookup table)
+         - 20250307_reservoirs_Global_03min.nc (reservoirs outflow location:
+           reservoirs ID number as shown in the lookup table)
+      - 1 new surface field:
+         - 20260306_reservoirs_glofas5_03min_longtermrun_thresholdscomputation.nc
+           (reservoirs outflow location: reservoirs ID number as shown in the
+           lookup table)
+      - 5 updated text files:
+         - glofas5_lakes_20250228.xlsx (lakes lookup table, including metadata)
+         - glofas5_reservoirs_20250228+parameters.xlsx (reservoirs lookup table,
+           metadata)
+         - lakes_glofas5_alpha_20250228.txt (lakes parameter)
+         - lakes_glofas5_area_20250228.txt (lakes surface area, m2)
+         - lakes_glofas5_avg_inflow_20250228.txt (lakes average inflow, m3/s)
+         - reservoirs_glofas5_100yr_inflow_20250228.txt (reservoir flood outflow,
+           approximated as the 100-y return period inflow, m3/s)
+         - reservoirs_glofas5_avg_inflow_20250228.txt (reservoir normal outflow,
+           approximated as the average inflow, m3/s)
+         - reservoirs_glofas5_capacity_20250724.txt (reservoirs storage capacity, m3)
+         - reservoirs_glofas5_env_flow_20250228.txt (reservoirs minimum outflow,
+           approximated at the environmental flow, m3/s)  
+      - 1 new text file:
+         - reservoirs_glofas5_years_20250228_with-notes.csv (reservoirs
+           construction and demolition year. Reservoirs ID number as shown in
+           the lookup table).
+      
+   - Folder "Water_demand" 
+      - 8 updated surface fields: 
+         - dom_Global2_03min_1975_2023.nc (Water demand per pixel for domestic
+           use, 1 map per month from 1975-01-01 to 2023-12-31, mm/day);  
+         - ene_Global2_03min_1975_2023.nc (Water demand per pixel for energy
+           use, 1 map per month from 1975-01-01 to 2023-12-31, mm/day);  
+         - ind_Global2_03min_1975_2023.nc (Water demand per pixel for industrial
+           use, 1 map per month from 1975-01-01 to 2023-12-31, mm/day);  
+         - liv_Global2_03min_1975_2023.nc (Water demand per pixel for livestock
+           use, 1 map per month from 1975-01-01 to 2023-12-31, mm/day);   
+         - groundwaterbodies_Global2_03min.nc (boolean map indicating exploitable
+           groundwater resources, - . Details:
+           https://ec-jrc.github.io/lisflood-code/4_Static-Maps_water-use)
+         - fracgroundwaterused_Global2_03min.nc (fraction of water demand
+           allocated to groundwater sources, e.g. desalination plants, - .
+           Details: https://ec-jrc.github.io/lisflood-code/4_Static-Maps_water-use)
+         - fracnonconventionalwaterused_Global2_03min.nc (fraction of water
+           demand allocated to non-conventional sources, e.g. desalination
+           plants, - . Details:
+           https://ec-jrc.github.io/lisflood-code/4_Static-Maps_water-use)
+         - waterregions_5379cal_10916reg_smaller500larger250global.nc (identifiers
+           of the areas including the locations of water demand and abstraction, -.
+           This map was generated using GloFASv5 calibration stations and outlets
+           of catchments with regionalized parameters).  
+      - 4 new surface fields: 
+         - dom_Global2_03min_2023.nc (Water demand per pixel for domestic use,
+           1 map per month from 2023-01-01 to 2023-12-31, mm/day. This map was
+           generated to be used in conjunction with OS LISFLOOD option
+           "useWaterDemandAveYear")
+         - ene_Global2_03min_2023.nc (Water demand per pixel for energy use,
+           1 map per month from 2023-01-01 to 2023-12-31, mm/day. This map was
+           generated to be used in conjunction with OS LISFLOOD option
+           "useWaterDemandAveYear")
+         - ind_Global2_03min_2023.nc (Water demand per pixel for industrial use,
+           1 map per month from 2023-01-01 to 2023-12-31, mm/day. This map was
+           generated to be used in conjunction with OS LISFLOOD option
+           "useWaterDemandAveYear")
+         - liv_Global2_03min_2023.nc (Water demand per pixel for livestock use,
+           1 map per month from 2023-01-01 to 2023-12-31, mm/day. This map was
+           generated to be used in conjunction with OS LISFLOOD option
+           "useWaterDemandAveYear")
+      - 1 removed surface field: 
+         - energyconsumptiveuse_Global_03min.nc (consumptive use for energy
+           water use, defined as 1-Recycling Ratio, -. In GloFASv5, this map
+           was replaced by constant value 0.17 in the settings .xml for better
+           consistency with OS LISFLOOD numerical solution).
+   
+   - Folder "GloFASv5.0_calibrated_parameters" 
+      - 10 updated surface fields: SnowMeltCoef_GloFASv5.nc,
+        UpperZoneTimeConstant_GloFASv5.nc, LowerZoneTimeConstant_GloFASv5.nc,
+        PowerPrefFlow_GloFASv5.nc, LZThreshold_GloFASv5.nc,
+        LakeMultiplier_GloFASv5.nc, GwPercValue_GloFASv5.nc, GwLoss_GloFASv5.nc,
+        CalChanMan1_GloFASv5.nc, b_Xinanjiang_GloFASv5.nc.
+      - 2 new surface fields: 
+         - CalChanMan3_GloFASv5.nc (multiplier for Manning's roughness
+           coefficient for riverbed, diffusive solution, -) 
+         - TransSub_GloFASv5.nc (parameter to adjust transmission losses, -)
+      - 2 new tables:
+         - reservoirs_glofas5_flood_storage.txt (Relative storage that defines
+           the flood storage limit, -)
+         - reservoirs_glofas5_outflow_factor.txt (Modifier of the flood outflow, -)
+      - 4 removed surface fields: 
+         - QSplitMult and CalChanMan2 were not calibrated: "SplitRouting" is OFF
+           in GloFASv5
+         - Parameter maps of reservoir module (former names: ReservoirRnormqMult
+           and adjustNormalFlood) were replaced by the 2 tables above.
+               
+
+================================================================================
+v1.1.1 (2024-05-14)
+--------------------------------------------------------------------------------
+- This dataset should be used with OS-LISFLOOD v4.x.x and represents the same
+  hydrological model set up as used for GloFAS v4.x
+
+- Expansion of the dataset to include 2 additional maps: 
+  - Folder "Main"(1 new surface field): latitude_Global_03min.nc
+  - Folder "Catchment_morphology_and_river_network" (pcraster format for one
+    existing surface field): ldd_repaired.map
+
+
+================================================================================
+v1.1.0 (2024-04-09)
+--------------------------------------------------------------------------------
+- This dataset should be used with OS-LISFLOOD v4.x.x and represents the same
+  hydrological model set up as used for GloFAS v4.x
+
+- Expansion of the dataset to include 22 additional maps: 
+  - Folder "Catchment_morphology_and_river_network" (2 new surface fields):
+      elv_Global_03min.nc, outlets_Global_03min_JRC5440final.nc
+  - Folder "Land_use" (1 new surface field): lusemask_Global_03min.nc
+  - Folder "Water_demand" (5 new surface fields): gwbodies_Global_03min.nc;
+      fracgwused_Global_03min.nc; energyconsumptiveuse_Global_03min.nc;
+      fracncused_Global_03min; waterregion_calpoints_regionalizedcatchments_GloFASv40.nc
+  - Folder "GloFASv4.0_calibrated_parameters" (14 new surface fields):
+      SnowMeltCoef_GloFASv40.nc; b_Xinanjiang_GloFASv40.nc; PowerPrefFlow_GloFASv40.nc;
+      UpperZoneTimeConstant_GloFASv40.nc; GwPercValue_GloFASv40.nc;
+      LowerZoneTimeConstant_GloFASv40.nc; GwLoss_GloFASv40.nc;
+      ReservoirRnormqMult_GloFASv40.nc; LakeMultiplier_GloFASv40.nc;
+      QSplitMult_GloFASv40.nc; CalChanMan1_GloFASv40.nc; CalChanMan2_GloFASv40.nc;
+      adjust_Normal_Flood_GloFASv40.nc; LZThreshold_GloFASv40.nc
+
+
+================================================================================
+v1.0.0 (2023-05-02)
+--------------------------------------------------------------------------------
+- Initial release of LISFLOOD static and parameter maps for GloFAS.
+

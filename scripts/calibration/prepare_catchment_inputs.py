@@ -16,7 +16,10 @@ import pcraster as pcr
 import xarray as xr
 
 ROOT = Path(__file__).resolve().parents[2]
-CAL = ROOT / "Calibration"
+sys.path.insert(0, str(ROOT / 'scripts/pipeline'))
+from channels import load_upstream_area
+
+CAL = ROOT / "Calibration/study_areas/4061001260"
 
 
 def crop_nc(source, target, ys, xs, full_x, full_y):
@@ -61,8 +64,9 @@ def main():
     pcr.setclone(str(ROOT/'inputs_to_lisflood/maps/ldd.map'))
     ldd = pcr.readmap(str(ROOT/'inputs_to_lisflood/maps/ldd.map'))
     ldd_arr = pcr.pcr2numpy(ldd, 255)
-    uparea = pcr.pcr2numpy(pcr.accuflux(ldd, pcr.scalar(90000)), np.nan)
-    files = [p for p in (ROOT/'inputs_to_lisflood/maps').rglob('*.nc') if p.name not in ('dem_30m.nc', 'ldd.nc')]
+    uparea = load_upstream_area(ROOT / "inputs_to_lisflood/maps") * 1_000_000
+    # Legacy calibration upArea.nc uses m²; canonical uparea.nc stays in km².
+    files = [p for p in (ROOT/'inputs_to_lisflood/maps').rglob('*.nc') if p.name.lower() not in ('dem_30m.nc', 'ldd.nc', 'uparea.nc')]
     files += list((ROOT/'inputs_to_lisflood/lai').rglob('*.nc'))
     files += [ROOT/'inputs_to_lisflood/meteo'/f'{v}.nc' for v in ['pr', 'ta', 'e0', 'es', 'et']]
     manifest = []

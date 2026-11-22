@@ -1,0 +1,9 @@
+{
+  "units": "km2",
+  "includes_current_cell": true,
+  "method": "PCRaster accuflux(final_ldd, 1) * grid_cell_area_m2 / 1e6",
+  "ldd_sha256": "245795ed4f33f724933e17750cad46acf980667951f9a3b77579d70254bbce77",
+  "mask_sha256": "6ef36b4418dab578d4285bbccebc88b74baae29d3d3b330ac662764654967105",
+  "tif_sha256": "ee523c6600aa40141c8d55641b58484de9db8434f2f6bb063eb619f53134a7d8",
+  "nc_sha256": "f0bed77d1d50c511a41882cbd0b6986d13f34ed558241600756ab486b9ec29d5"
+}

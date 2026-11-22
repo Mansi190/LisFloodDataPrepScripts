@@ -1,0 +1,41 @@
+{
+  "status": "passed",
+  "versions": {
+    "lisflood-model": "5.0.0",
+    "lisflood-utilities": "1.0.1",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "netCDF4": "1.7.4",
+    "GDAL": "3.12.4",
+    "numexpr": "2.14.1",
+    "xarray": "2025.6.1",
+    "rasterio": "1.4.4"
+  },
+  "stages": {
+    "prerun": {
+      "status": "completed",
+      "elapsed_seconds": 8.339557750150561,
+      "source_unchanged": true
+    },
+    "run": {
+      "status": "completed",
+      "elapsed_seconds": 11.788073458941653,
+      "source_unchanged": true
+    }
+  },
+  "days": 30,
+  "maximum_daily_water_balance_residual_mm": 4.027000954920368e-10,
+  "net_water_balance_residual_mm": 4.741411707698262e-10,
+  "discharge_min_m3_s": 12.656118903803872,
+  "discharge_max_m3_s": 36.242028723013355,
+  "tests_passed": 10,
+  "pip_check": "No broken requirements found.",
+  "fresh_preparation": "/private/tmp/lisflood5-upgrade/fresh_prepare_verified",
+  "initialization": "ColdStart=0; prerun end-state soil moisture",
+  "routing": "kinematic; MCTRouting=0",
+  "limitations": [
+    "30-day software test only; no calibration or KGE claim.",
+    "Existing standard/proleptic_gregorian calendar metadata warning persists; daily dates validated in fresh preparation.",
+    "Soil depth and hydraulic PTF reconstruction remain separate tasks."
+  ]
+}

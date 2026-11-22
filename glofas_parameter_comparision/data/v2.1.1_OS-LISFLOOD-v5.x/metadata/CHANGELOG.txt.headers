@@ -1,0 +1,11 @@
+HTTP/2 200 
+date: Tue, 03 Nov 2026 18:05:40 GMT
+last-modified: Thu, 03 Sep 2026 09:31:56 GMT
+etag: "360e-65a90d2abb94f"
+accept-ranges: bytes
+content-length: 13838
+vary: Accept-Encoding
+content-type: text/plain; charset=utf-8
+via: 2.0 cidportal.jrc.ec.europa.eu
+server: Apache
+

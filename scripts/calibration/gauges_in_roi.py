@@ -5,7 +5,7 @@ and can be re-run freely as you try different ROIs from get_hydrobasins_roi.py.
 
 Run from the repo root:
     python scripts/calibration/gauges_in_roi.py \
-        --roi shapefiles/hydrobasins_roi_lev6_4060027940.shp \
+        --roi shapefiles/hydrobasins_roi_lev6_4060027940/hydrobasins_roi_lev6_4060027940.shp \
         --gauges streamflow/google/floodhub_high_conf_gauges_india.csv
 
 Defaults to pipeline_config.ROI_SHAPEFILE when --roi is omitted.
@@ -86,7 +86,7 @@ def main():
         import sys
         from pathlib import Path
         sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-        from display.inputs.scripts.plot_gauges_in_roi import plot_gauges
+        from reports.inputs.scripts.plot_gauges_in_roi import plot_gauges
         plot_gauges(roi, pts, inside, args.lon, args.lat, stem_r, out)
 
 

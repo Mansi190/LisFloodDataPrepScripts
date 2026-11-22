@@ -1,0 +1,19 @@
+name: lisflood-calibration
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.10
+  - numpy=2.2.6
+  - pcraster=4.4.2
+  - gdal=3.12.4
+  - netcdf4=1.7.4
+  - numexpr=2.14.1
+  - pandas=2.3.3
+  - tbb=2023.0.0
+  - tbb4py=2023.0.0
+  - pip
+  - pip:
+      - lisflood-model==5.0.0
+      - lisflood-utilities==1.0.1
+      - liscal==2.0.0

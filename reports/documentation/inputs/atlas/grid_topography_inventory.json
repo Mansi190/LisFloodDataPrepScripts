@@ -1,0 +1,443 @@
+{
+  "generated_at": "2026-11-03T10:47:06.371252+00:00",
+  "scope": "Current file inventory and structural checks, not terrain regeneration or scientific certification",
+  "grid": {
+    "shape": [
+      504,
+      314
+    ],
+    "crs": "EPSG:32645",
+    "transform": [
+      300.0,
+      0.0,
+      180900.0,
+      0.0,
+      -300.0,
+      2586300.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "resolution": [
+      300.0,
+      300.0
+    ],
+    "bounds": [
+      180900.0,
+      2435100.0,
+      275100.0,
+      2586300.0
+    ],
+    "active_cells": 77779,
+    "area_km2": 7000.11
+  },
+  "files": {
+    "area": {
+      "path": "inputs_to_lisflood/maps/area.tif",
+      "size_bytes": 5370,
+      "modified_at": "2026-09-01T15:37:52+00:00",
+      "sha256": "6ef36b4418dab578d4285bbccebc88b74baae29d3d3b330ac662764654967105",
+      "shape": [
+        504,
+        314
+      ],
+      "crs": "EPSG:32645",
+      "transform": [
+        300.0,
+        0.0,
+        180900.0,
+        0.0,
+        -300.0,
+        2586300.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "resolution": [
+        300.0,
+        300.0
+      ],
+      "nodata": 0.0,
+      "master_grid_match": true,
+      "count": 77779,
+      "statistics_domain": "active basin",
+      "minimum": 1.0,
+      "maximum": 1.0,
+      "mean": 1.0,
+      "nonfinite_unmasked": 0,
+      "active_cells_missing": 0,
+      "outside_cells_with_values": 0,
+      "netcdf_present": true,
+      "netcdf_mask_matches": true,
+      "netcdf_values_match": true,
+      "netcdf_coordinates_match": true,
+      "netcdf_y_descending": true,
+      "netcdf_units_attribute": null,
+      "netcdf_sha256": "cadc19624b8eb384a8c88a07ac4df0572e193013c57f1e5738a4955483637a57"
+    },
+    "dem_30m": {
+      "path": "inputs_to_lisflood/maps/dem_30m.tif",
+      "size_bytes": 22361406,
+      "modified_at": "2026-09-01T15:40:06+00:00",
+      "sha256": "881ce3a9c9ce3105d1c8cfb8b044829acabab041596842baf5bcf7de4082c3c6",
+      "shape": [
+        5174,
+        3274
+      ],
+      "crs": "EPSG:32645",
+      "transform": [
+        30.0,
+        0.0,
+        178890.0,
+        0.0,
+        -30.0,
+        2588310.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "resolution": [
+        30.0,
+        30.0
+      ],
+      "nodata": -9999.0,
+      "master_grid_match": false,
+      "count": 16939676,
+      "statistics_domain": "buffered fine raster valid pixels",
+      "minimum": 167.00001525878906,
+      "maximum": 1155.0,
+      "mean": 519.150634765625,
+      "nonfinite_unmasked": 0,
+      "netcdf_present": true,
+      "netcdf_mask_matches": true,
+      "netcdf_values_match": true,
+      "netcdf_coordinates_match": true,
+      "netcdf_y_descending": true,
+      "netcdf_units_attribute": null,
+      "netcdf_sha256": "f8cf607d2dc7a8e10fc22935b5d01646a284e8379060cbfcb76624a03104064c"
+    },
+    "dem_300m": {
+      "path": "inputs_to_lisflood/maps/dem_300m.tif",
+      "size_bytes": 283440,
+      "modified_at": "2026-09-01T15:40:07+00:00",
+      "sha256": "1c39300f93883075e50c43890304c67dfd9acff211d3e8dcda7593271f80587e",
+      "shape": [
+        504,
+        314
+      ],
+      "crs": "EPSG:32645",
+      "transform": [
+        300.0,
+        0.0,
+        180900.0,
+        0.0,
+        -300.0,
+        2586300.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "resolution": [
+        300.0,
+        300.0
+      ],
+      "nodata": -9999.0,
+      "master_grid_match": true,
+      "count": 77779,
+      "statistics_domain": "active basin",
+      "minimum": 176.9008026123047,
+      "maximum": 1107.530029296875,
+      "mean": 540.0881958007812,
+      "nonfinite_unmasked": 0,
+      "active_cells_missing": 0,
+      "outside_cells_with_values": 0,
+      "netcdf_present": true,
+      "netcdf_mask_matches": true,
+      "netcdf_values_match": true,
+      "netcdf_coordinates_match": true,
+      "netcdf_y_descending": true,
+      "netcdf_units_attribute": null,
+      "netcdf_sha256": "071a0be4ebe6b8516b48603d5f764d86103c36065dcbf454fdd3c4f8af9ecc5a"
+    },
+    "gradient": {
+      "path": "inputs_to_lisflood/maps/gradient.tif",
+      "size_bytes": 358052,
+      "modified_at": "2026-09-01T15:40:07+00:00",
+      "sha256": "0c4d8880c7a569baed096fc4ab2c7be66ee6753b4acd5178211eeeccf4e65a04",
+      "shape": [
+        504,
+        314
+      ],
+      "crs": "EPSG:32645",
+      "transform": [
+        300.0,
+        0.0,
+        180900.0,
+        0.0,
+        -300.0,
+        2586300.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "resolution": [
+        300.0,
+        300.0
+      ],
+      "nodata": -9999.0,
+      "master_grid_match": true,
+      "count": 77779,
+      "statistics_domain": "active basin",
+      "minimum": 5.086263143994074e-08,
+      "maximum": 0.5016998052597046,
+      "mean": 0.04932563006877899,
+      "nonfinite_unmasked": 0,
+      "active_cells_missing": 0,
+      "outside_cells_with_values": 0,
+      "netcdf_present": true,
+      "netcdf_mask_matches": true,
+      "netcdf_values_match": true,
+      "netcdf_coordinates_match": true,
+      "netcdf_y_descending": true,
+      "netcdf_units_attribute": null,
+      "netcdf_sha256": "c91fbe71aa03e898ac748ceab2c5fe471096114d4360d617f65ab02f9354c450"
+    },
+    "elvstd": {
+      "path": "inputs_to_lisflood/maps/elvstd.tif",
+      "size_bytes": 373583,
+      "modified_at": "2026-09-01T15:40:07+00:00",
+      "sha256": "7548621d32197a7deebac4bec94f70fdcbdbbb447c717dd0dd5ad02d12793e6c",
+      "shape": [
+        504,
+        314
+      ],
+      "crs": "EPSG:32645",
+      "transform": [
+        300.0,
+        0.0,
+        180900.0,
+        0.0,
+        -300.0,
+        2586300.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "resolution": [
+        300.0,
+        300.0
+      ],
+      "nodata": -9999.0,
+      "master_grid_match": true,
+      "count": 77779,
+      "statistics_domain": "active basin",
+      "minimum": 2.593994213384576e-05,
+      "maximum": 74.6619644165039,
+      "mean": 7.226227283477783,
+      "nonfinite_unmasked": 0,
+      "active_cells_missing": 0,
+      "outside_cells_with_values": 0,
+      "netcdf_present": true,
+      "netcdf_mask_matches": true,
+      "netcdf_values_match": true,
+      "netcdf_coordinates_match": true,
+      "netcdf_y_descending": true,
+      "netcdf_units_attribute": null,
+      "netcdf_sha256": "39f1f42348bc83ecfd9b30046f88bce8c33efd5c73d93786d4aa6f4cca1d7f70"
+    },
+    "ldd": {
+      "path": "inputs_to_lisflood/maps/ldd.tif",
+      "size_bytes": 29817,
+      "modified_at": "2026-09-01T15:40:09+00:00",
+      "sha256": "a97c8ccabe9ba6df072403f4f57163cb27cb27363b7517c508dc92b9b265d363",
+      "shape": [
+        504,
+        314
+      ],
+      "crs": "EPSG:32645",
+      "transform": [
+        300.0,
+        0.0,
+        180900.0,
+        0.0,
+        -300.0,
+        2586300.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "resolution": [
+        300.0,
+        300.0
+      ],
+      "nodata": 255.0,
+      "master_grid_match": true,
+      "count": 77779,
+      "statistics_domain": "active basin",
+      "minimum": 1.0,
+      "maximum": 9.0,
+      "mean": 4.7862662158166085,
+      "nonfinite_unmasked": 0,
+      "active_cells_missing": 0,
+      "outside_cells_with_values": 0,
+      "direction_counts": {
+        "1": 744,
+        "2": 21678,
+        "3": 822,
+        "4": 17708,
+        "6": 19908,
+        "7": 601,
+        "8": 15644,
+        "9": 674
+      },
+      "legal_codes": true,
+      "netcdf_present": true,
+      "netcdf_mask_matches": true,
+      "netcdf_values_match": true,
+      "netcdf_coordinates_match": true,
+      "netcdf_y_descending": true,
+      "netcdf_units_attribute": null,
+      "netcdf_sha256": "5d8fcdc8ac324a181147a9c891d4c2afd95f39d87fb84359ea9aba7e9987dc30"
+    },
+    "chanleng_300m": {
+      "path": "inputs_to_lisflood/maps/chanleng_300m.tif",
+      "size_bytes": 126689,
+      "modified_at": "2026-09-01T15:40:09+00:00",
+      "sha256": "e0ac02f9a6f16acbf6da8912c4b10b168ad426dc08b94e0a1c920874b0954271",
+      "shape": [
+        504,
+        314
+      ],
+      "crs": "EPSG:32645",
+      "transform": [
+        300.0,
+        0.0,
+        180900.0,
+        0.0,
+        -300.0,
+        2586300.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "resolution": [
+        300.0,
+        300.0
+      ],
+      "nodata": -9999.0,
+      "master_grid_match": true,
+      "count": 77779,
+      "statistics_domain": "active basin",
+      "minimum": 30.0,
+      "maximum": 776.98486328125,
+      "mean": 314.2496032714844,
+      "nonfinite_unmasked": 0,
+      "active_cells_missing": 0,
+      "outside_cells_with_values": 80477,
+      "netcdf_present": false
+    }
+  },
+  "code_sha256": {
+    "scripts/calibration/prepare_regenerated_single_gauge.py": "25e62e467089e7c416e32d9e5431ec608608ef8d6085fc0eb27e27907dc55a2e",
+    "scripts/pipeline/utils.py": "57d0e9e1b9e155b450a4c5d6369a60fc88606921ddedd0a276374f163c542bfb",
+    "scripts/pipeline/pipeline_config.py": "0eafde85ce78cb4b0ce969235a0b943ca3decb93d3773f6dce89cdee4f7c8125",
+    "scripts/pipeline/topographyMapsScript.py": "797db279249de521b79e71f1245cff5a3153c6b78cd398f1f0aa1254365fdc0f"
+  },
+  "fine_grid_offset": {
+    "master_origin_offset_in_fine_columns": 67.0,
+    "master_origin_offset_in_fine_rows": 67.0,
+    "fine_shape": [
+      5174,
+      3274
+    ],
+    "fine_origin": [
+      178890.0,
+      2588310.0
+    ]
+  },
+  "boundary_fraction": {
+    "minimum": 1.0,
+    "maximum": 1.0,
+    "nodata": 0.0,
+    "genuine_partial_values": 0
+  },
+  "ldd_topology_screen": {
+    "pits": 0,
+    "nonpit_directions_leaving_domain": 593,
+    "complete_connectivity_test_performed": false
+  },
+  "source_files": {
+    "inputs_to_lisflood/raw/topo_raw_gee_30m.tif": {
+      "sha256": "89c5b696663456e205469cf5857ccfbc5b21693b1ca5cb5a2dd1e8b62432cdc7",
+      "size_bytes": 13593512,
+      "modified_at": "2026-09-01T15:39:54+00:00"
+    },
+    "inputs_to_lisflood/raw/area_30m.tif": {
+      "sha256": "4b2ca59d974ba498c100de41f95ff8d94ea0f8f5aa20bd7dbd10748d415fb280",
+      "size_bytes": 468975,
+      "modified_at": "2026-09-01T15:37:52+00:00"
+    },
+    "inputs_to_lisflood/raw/area_fraction.tif": {
+      "sha256": "568f6224a6633bf8d5dcefb48f2511a8dd53d062653cccf9e36bba0dc047e8ee",
+      "size_bytes": 5370,
+      "modified_at": "2026-09-01T15:37:52+00:00"
+    },
+    "shapefiles/hydrobasins_roi_lev6_4061001260/hydrobasins_roi_lev6_4061001260.cpg": {
+      "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824",
+      "size_bytes": 5,
+      "modified_at": "2026-09-01T15:35:49+00:00"
+    },
+    "shapefiles/hydrobasins_roi_lev6_4061001260/hydrobasins_roi_lev6_4061001260.dbf": {
+      "sha256": "bc2545c1142b054a221d631849acf76ba45cd0770a54fa2afe8d939c667db845",
+      "size_bytes": 390,
+      "modified_at": "2026-09-01T15:35:49+00:00"
+    },
+    "shapefiles/hydrobasins_roi_lev6_4061001260/hydrobasins_roi_lev6_4061001260.prj": {
+      "sha256": "de5c1395a1ffc517ee2112b217c89595d01a7944eb65374c06547d4771b29167",
+      "size_bytes": 335,
+      "modified_at": "2026-09-01T15:35:49+00:00"
+    },
+    "shapefiles/hydrobasins_roi_lev6_4061001260/hydrobasins_roi_lev6_4061001260.shp": {
+      "sha256": "8dfcb9ffbc52bf6bb602d6bb4dc3d1c0d0a555ebf7b37f4b9a6d990b300cf8f4",
+      "size_bytes": 10140,
+      "modified_at": "2026-09-01T15:35:49+00:00"
+    },
+    "shapefiles/hydrobasins_roi_lev6_4061001260/hydrobasins_roi_lev6_4061001260.shx": {
+      "sha256": "7109714f2b8527f8c0e52096aaa41de772e23a21cfb3d8eea17c761d8cea3ecb",
+      "size_bytes": 108,
+      "modified_at": "2026-09-01T15:35:49+00:00"
+    }
+  },
+  "boundary_polygon": {
+    "hybas_ids": [
+      4061001260
+    ],
+    "area_km2": 6913.909661268025,
+    "crs": "EPSG:4326",
+    "path": "shapefiles/hydrobasins_roi_lev6_4061001260/hydrobasins_roi_lev6_4061001260.shp"
+  },
+  "documentation_sources": {
+    "docs/input_atlas/content/01_grid_topography.json": "a0ea00b131859b325b3d0eb2e641f05482c9425cb9c09e82fc059b1c670b0e3d",
+    "scripts/docs/build_input_atlas.py": "6c56f3e064a0751ba8e7c89e8a957c4df554910be97888c0c83953744896c91c"
+  },
+  "template_bindings": {
+    "ElevationStD": [
+      "$(PathRoot)/maps/elvstd"
+    ],
+    "Grad": [
+      "$(PathRoot)/maps/gradient"
+    ],
+    "GradMin": [
+      "0.001",
+      "$(GradMin)"
+    ],
+    "Ldd": [
+      "$(PathRoot)/maps/ldd"
+    ],
+    "MaskMap": [
+      "$(PathRoot)/maps/masksmall.map",
+      "$(MaskMap)"
+    ]
+  },
+  "template_path": "Calibration/study_areas/4061001260/templates/settings_lisflood.xml"
+}

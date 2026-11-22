@@ -1,0 +1,47 @@
+{
+  "description": "Documentation/display reorganization; no model inputs or calibration files moved.",
+  "moves": [
+    {
+      "from": "docs/lisflood5_verification_20261021.json",
+      "to": "docs/verification/lisflood5_verification_20261021.json",
+      "sha256_before": "926efc1dd32d7bfa0c7c00b2976c7111eee8cb0d5ff44685816431ca6051ce13",
+      "sha256_after": "926efc1dd32d7bfa0c7c00b2976c7111eee8cb0d5ff44685816431ca6051ce13"
+    },
+    {
+      "from": "docs/input_summary/build_table.py",
+      "to": "scripts/docs/build_input_summary.py",
+      "sha256_before": "74da99920e41020427f690b53b896f3ddd45b949738accd44534ab32a6ee8e2c",
+      "sha256_after": "6108a35df94bc62b82aa2e7d4046900733a678f360263e028be1080283c84a55"
+    },
+    {
+      "from": "display/lisflood_outputs_reference.html",
+      "to": "display/reference/lisflood_outputs_reference.html",
+      "sha256_before": "d616228044ac843e15c11b3aecd9e9c61106e41b034903b5e2e971329f744877",
+      "sha256_after": "5fffc6f3c044944852698d472f0c3d3994704e2058abd3228b95cbdaa5b4344d"
+    },
+    {
+      "from": "display/lisflood_outputs_reference.md",
+      "to": "display/reference/lisflood_outputs_reference.md",
+      "sha256_before": "adc1dbf6f80996e2a71a77b145060d9d81d238409739997702ecfeb07de84f98",
+      "sha256_after": "adc1dbf6f80996e2a71a77b145060d9d81d238409739997702ecfeb07de84f98"
+    },
+    {
+      "from": "display/lisflood_outputs_reference_source.md",
+      "to": "display/reference/lisflood_outputs_reference_source.md",
+      "sha256_before": "2e829aa54f002c4ebfd2c7ef79efe8fe2ef98c6f727ccff36a6d7736ee26286a",
+      "sha256_after": "2e829aa54f002c4ebfd2c7ef79efe8fe2ef98c6f727ccff36a6d7736ee26286a"
+    },
+    {
+      "from": "display/weekly_updates.html",
+      "to": "display/updates/weekly_updates.html",
+      "sha256_before": "e0eeacc3614010ac40b87f7a06e8efd243ba65e10a509438527343c223d4f3ee",
+      "sha256_after": "0770e8d051d377b6549c14b3fd046dc91de33cce63ea789442c2d0baa2afa045"
+    },
+    {
+      "from": "display/migration_paths.json",
+      "to": "display/shared/migration_paths.json",
+      "sha256_before": "68e50fec709fad1bacf1f24f16e2514ef7edbf77cd7e33d9ba3f0efb28bc701b",
+      "sha256_after": "68e50fec709fad1bacf1f24f16e2514ef7edbf77cd7e33d9ba3f0efb28bc701b"
+    }
+  ]
+}

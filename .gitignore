@@ -40,10 +40,13 @@ __pycache__/
 # Archived model data; source files can be added explicitly when needed
 /archive/
 
-# Reproducible display products and local rendering caches
-/display/*/generated/
-/display/cache/
-/display/manifest.js
+# Generated reports and local rendering caches
+/reports/inputs/generated/
+/reports/results/generated/
+/reports/comparisons/*/generated/
+/reports/archive/calibration/
+/reports/.cache/
+/reports/shared/manifest.js
 
 # Regenerated datasets, experiments, and simulation outputs
 /inputs/
@@ -51,6 +54,7 @@ __pycache__/
 /outputs/
 /shapefiles/
 /Calibration/experiments/
+/Calibration/tools/
 /Calibration/observed_discharges.csv
 /Calibration/stations_data.csv
 /Calibration/stations_links.csv
@@ -63,8 +67,8 @@ __pycache__/
 *.zarr/
 *.gif
 *.mp4
-/display/pipeline_graph.*
-/display/migration_paths.json
+/reports/pipeline_graph.*
+/reports/migration_paths.json
 
 # Local environments, credentials, and scratch notes
 .env
@@ -74,3 +78,15 @@ __pycache__/
 venv/
 .pytest_cache/
 /Notes
+
+# Study-area calibration layout
+/Calibration/study_areas/*/experiments/
+/Calibration/study_areas/*/catchments/
+/Calibration/study_areas/*/summary/
+/Calibration/study_areas/*/temp/
+/Calibration/study_areas/*/observed_discharges.csv
+/Calibration/study_areas/*/stations_data.csv
+/Calibration/study_areas/*/stations_links.csv
+
+# Historical display migration record
+/reports/shared/migration_paths.json

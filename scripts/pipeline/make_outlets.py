@@ -2,10 +2,11 @@ import os
 import sys
 import numpy as np
 import xarray as xr
-from lisflood_utils import load_grid, save_aligned, gdal_convert_netcdf
+from utils import load_grid, save_aligned, gdal_convert_netcdf
 import pyproj
 import rasterio
 import pipeline_config as cfg
+from channels import load_upstream_area
 
 REPORTING_DIR = os.path.join(cfg.BASE_DIR, "reportingStations")
 
@@ -36,6 +37,7 @@ def align_station(row, col, facc, ldd, mask, max_radius=2, target_km2=None,
         match exists to prevent. The caller therefore keeps the radius at 2 px
         for this mode.
 
+    facc may be cell counts (px_km2 = cell area) or km² (px_km2 = 1).
     Returns (row, col, acc_km2, rel_err) or (None, None, None, None).
     """
     best = None
@@ -70,15 +72,13 @@ def align_station(row, col, facc, ldd, mask, max_radius=2, target_km2=None,
 def main():
     # Load canonical grid and masks
     area_tif = os.path.join(cfg.DIR_MAPS, "area.tif")
-    ldd_tif = os.path.join(cfg.DIR_MAPS, "ldd.tif")
-    facc_tif = os.path.join(cfg.DIR_RAW, "facc_snapped.tif")
+    ldd_tif = os.path.join(cfg.DIR_MAPS, "ldd.map")
     
     info, mask = load_grid(area_tif)
     
     with rasterio.open(ldd_tif) as src:
         ldd = src.read(1)
-    with rasterio.open(facc_tif) as src:
-        facc = src.read(1)
+    area_km2 = load_upstream_area(cfg.DIR_MAPS)
         
     # Read stations.csv — one station per line: "lon lat id", '#' starts a comment.
     # Multiple reporting stations are the normal case (LISFLOOD reports discharge at
@@ -120,7 +120,6 @@ def main():
     outlets_arr = np.zeros((info.height, info.width), dtype=np.uint8)
     placed = 0
 
-    px_km2 = abs(t.a) * abs(t.e) / 1e6
     snap_px = max(1, int(round(cfg.GAUGE_SNAP_DIST_M / abs(t.a))))
     skipped = []
 
@@ -140,8 +139,8 @@ def main():
             # must stay narrow or it jumps to the neighbouring river.
             radius = snap_px if up_area else 2
             nr, nc, acc_km2, rel = align_station(
-                row_raw, col_raw, facc, ldd, mask,
-                max_radius=radius, target_km2=up_area, px_km2=px_km2)
+                row_raw, col_raw, area_km2, ldd, mask,
+                max_radius=radius, target_km2=up_area, px_km2=1.0)
             if nr is None:
                 if up_area:
                     print(f"   ERROR: no cell within {cfg.GAUGE_SNAP_DIST_M/1000:.1f} km has an "
@@ -159,7 +158,7 @@ def main():
                       f"({rel*100:.1f}% off)")
             else:
                 print(f"   aligned to channel at Row={nr}, Col={nc} "
-                      f"(Acc={facc[nr, nc]:.0f} px, moved {moved_km:.2f} km) "
+                      f"(Area={area_km2[nr, nc]:.2f} km2, moved {moved_km:.2f} km) "
                       f"[max-accumulation mode: no expected area given]")
         else:
             print("   WARNING: station lands outside the basin mask — SKIPPED")

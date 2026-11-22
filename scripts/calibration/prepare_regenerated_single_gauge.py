@@ -5,20 +5,29 @@ the full upstream catchment (no nested inflows), then applies the same channel
 coverage correction used by the fresh experiment. No simulation is launched.
 """
 import argparse
+from datetime import datetime
 from pathlib import Path
 import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'scripts/pipeline'))
+from channels import load_upstream_area
+
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--inputs', type=Path, default=ROOT/'inputs_to_lisflood')
-    parser.add_argument('--stations', type=Path, default=ROOT/'Calibration/stations.csv')
-    parser.add_argument('--reference', type=Path, required=True)
-    parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--study-area', type=Path, default=ROOT/'Calibration/study_areas/4061001260')
+    parser.add_argument('--stations', type=Path)
+    parser.add_argument('--reference', type=Path)
+    parser.add_argument('--out', type=Path)
     args = parser.parse_args()
+    args.study_area = args.study_area.resolve()
+    args.stations = args.stations or args.study_area/'stations.csv'
+    args.reference = args.reference or args.study_area/'grrr_selected_2003_2020.csv'
+    args.out = args.out or args.study_area/'experiments'/datetime.now().strftime('calibration_4120998630_%Y%m%d_%H%M%S')
 
     import numpy as np
     import pandas as pd
@@ -51,9 +60,10 @@ def main():
         if not np.allclose([x[col], y[row]], station.iloc[0][['LisfloodX', 'LisfloodY']].astype(float), rtol=0, atol=.01):
             raise SystemExit('Gauge cell centers changed; review placement before calibration.')
         pcr.setclone(src.height, src.width, 300, transform.c, transform.f)
-    full_ldd = read_nc(inputs/'maps/ldd.nc')
-    ldd = pcr.lddrepair(pcr.numpy2pcr(pcr.Ldd, np.where(np.isfinite(full_ldd), full_ldd, 255).astype('uint8'), 255))
-    outlets = np.zeros(full_ldd.shape, dtype='int32')
+    pcr.setclone(str(inputs/'maps/ldd.map'))
+    ldd = pcr.readmap(str(inputs/'maps/ldd.map'))
+    parent_uparea = load_upstream_area(inputs/'maps')
+    outlets = np.zeros(parent_uparea.shape, dtype='int32')
     outlets[row, col] = 1
     basin = pcr.catchment(ldd, pcr.numpy2pcr(pcr.Nominal, outlets, -9999))
     active = pcr.pcr2numpy(basin, 0) == 1
@@ -69,7 +79,7 @@ def main():
     sources += [inputs/'meteo'/f'{name}.nc' for name in ['pr', 'ta', 'et', 'es', 'e0']]
     seen = set()
     for source in sources:
-        if source.name in ['dem_30m.nc', 'ldd.nc']:
+        if source.name.lower() in ['dem_30m.nc', 'ldd.nc', 'uparea.nc']:
             continue
         if source.name in seen:
             raise ValueError(f'Duplicate input basename: {source.name}')
@@ -82,20 +92,17 @@ def main():
     pcr.report(repaired, str(maps/'ldd.map'))
     pcr.report(pcr.numpy2pcr(pcr.Boolean, cropped.astype('uint8'), 255), str(maps/'masksmall.map'))
     pcr.report(pcr.numpy2pcr(pcr.Nominal, outlets[ys, xs].copy(), -9999), str(maps/'outletsmall.map'))
-    write_nc(maps/'ldd.nc', np.where(cropped, cut_ldd, np.nan), cx, cy, '1')
+    write_nc(maps/'ldd.nc', pcr.pcr2numpy(pcr.scalar(repaired), np.nan), cx, cy, '1')
 
     # Extend channel geometry to active cells, retaining existing river values.
-    area_km2 = pcr.pcr2numpy(pcr.accuflux(repaired, pcr.scalar(1)), np.nan)*.09
+    # Preserve parent contributing area when extracting a catchment.
+    area_km2 = np.where(cropped, parent_uparea[ys, xs], np.nan)
+    write_nc(maps/'upArea.nc', area_km2 * 1_000_000, cx, cy, 'm2')
     oldchan = np.nan_to_num(read_nc(maps/'chan.nc')) > 0
     arrays = {}
     target_transform = from_origin(cx[0]-150, cy[0]+150, 300, 300)
-    with rasterio.open(inputs/'raw/channels_raw_gee.tif') as src:
-        for band, name in enumerate(['changrad', 'chanman', 'chanleng', 'chans'], 1):
-            values = np.full(cropped.shape, np.nan, dtype='float32')
-            reproject(rasterio.band(src, band), values, src_transform=src.transform,
-                      src_crs=src.crs, src_nodata=src.nodata, dst_transform=target_transform,
-                      dst_crs=crs, dst_nodata=np.nan, resampling=Resampling.bilinear)
-            arrays[name] = values
+    for name in ['changrad', 'chanman', 'chanleng', 'chans']:
+        arrays[name] = read_nc(maps/f'{name}.nc')
     with rasterio.open(inputs/'maps/chanleng_300m.tif') as src:
         length = np.full(cropped.shape, np.nan, dtype='float32')
         reproject(rasterio.band(src, 1), length, src_transform=src.transform, src_crs=src.crs,
@@ -113,6 +120,7 @@ def main():
     station['DrainingArea.km2.LDD'] = float(cropped.sum()*.09)
     station.to_csv(staged/'stations.csv', index=False)
     subprocess.run([sys.executable, str(ROOT/'scripts/calibration/prepare_fresh_single_gauge.py'),
+                    '--study-area', str(args.study_area),
                     '--source-maps', str(maps), '--stations', str(staged/'stations.csv'),
                     '--reference', str(args.reference.resolve()), '--out', str(dest)], check=True)
     print(f'Regenerated upstream catchment: {cropped.sum()} cells. Keep {staged}: forcing is linked there.')

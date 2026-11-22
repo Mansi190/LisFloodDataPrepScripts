@@ -3,7 +3,7 @@ import sys
 import subprocess
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import pipeline_config as _cfg
-from lisflood_utils import log
+from utils import log
 
 
 def main():

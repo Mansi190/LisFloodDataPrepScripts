@@ -17,7 +17,7 @@ import rasterio
 warnings.filterwarnings("ignore")
 
 import pipeline_config as _cfg
-from lisflood_utils import (GridInfo, log, check_imports, make_dirs,
+from utils import (GridInfo, log, check_imports, make_dirs,
                             gdal_convert_netcdf, load_grid, save_aligned, reproject_to_grid,
                             init_ee, condition_dem)
 
@@ -299,7 +299,7 @@ def process_local_topo(raw_tif, mask_arr, info, area_tif_path):
     tif_paths = {}
     maps_dir = OUTPUT_DIR
     
-    # Conditioning + D8 live in lisflood_utils.condition_dem so make_inflow.py, which
+    # Conditioning + D8 live in utils.condition_dem so make_inflow.py, which
     # builds the same network over a wider window, runs identical steps.
     log("  Filling pits, depressions, resolving flats, and computing D8 via pysheds...")
     fdir_30m, acc_30m, dem_30m = condition_dem(raw_tif)
@@ -448,7 +448,7 @@ def main():
     print(f"  Shapefile : {OWN_WATERSHED_PATH}")
     print("=" * 62 + "\n")
 
-    check_imports(["rasterio", "numpy", "geemap", "pysheds"])
+    check_imports(["rasterio", "numpy", "geemap", "pysheds", "pcraster", "netCDF4"])
     make_dirs(OUTPUT_DIR)
 
     area_tif_path, info, mask_arr = rasterize_watershed(OWN_WATERSHED_PATH)
@@ -457,6 +457,9 @@ def main():
     tif_paths, results, dem_path = process_local_topo(raw_tif, mask_arr, info, area_tif_path)
     
     ldd_path, ldd_masked = compute_ldd_snapped(results['fdir_30m'], results['acc_30m'], mask_arr, area_tif_path)
+    # Finalise routing before any model-grid upstream-area calculation.
+    from channels import finalize_ldd
+    finalize_ldd(OUTPUT_DIR)
     tif_paths['ldd'] = ldd_path
     
     convert_to_netcdf(tif_paths, area_tif_path)

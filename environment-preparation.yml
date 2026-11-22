@@ -1,0 +1,28 @@
+name: lisflood-preparation
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.10
+  - pip
+  - numpy=2.2.6
+  - pandas=2.3.3
+  - pcraster=4.4.2
+  - gdal=3.12.4
+  - netcdf4=1.7.4
+  - numexpr=2.14.1
+  - numba
+  - xarray>=2025.6.1
+  - geopandas
+  - scipy
+  - matplotlib
+  - earthengine-api
+  - geemap
+  - pysheds
+  - zarr<3
+  - gcsfs
+  - deap
+  - pip:
+      - rasterio>=1.4.4
+      - lisflood-utilities==1.0.1
+      - lisflood-model==5.0.0

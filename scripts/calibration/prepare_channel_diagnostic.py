@@ -8,6 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import sys
 import xml.etree.ElementTree as ET
 
 import netCDF4
@@ -18,6 +19,9 @@ from rasterio.warp import reproject, Resampling
 from rasterio.transform import from_origin
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'scripts/pipeline'))
+from channels import calculate_upstream_area
+
 ARCHIVE = ROOT.parent / (ROOT.name + '.worktrees') / 'kge-volume-debugging-steps/archive/roi_lev6_4061001260/Calibration'
 NAMES = ['chan', 'changrad', 'chanman', 'chanleng', 'chanbw', 'chans', 'chanbnkf']
 
@@ -84,7 +88,7 @@ def settings(target, parameters, stage, end=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--out', type=Path, default=ROOT/'Calibration/experiments/channel_inputs_fixed_4061001260_20261011')
+    parser.add_argument('--out', type=Path, default=ROOT/'Calibration/study_areas/4061001260/experiments/channel_inputs_fixed_4061001260_20261011')
     parser.add_argument('--add-fraction-case', action='store_true', help='Add an isolated case removing duplicated irrigation/rice fractions')
     args = parser.parse_args()
     dest = args.out.resolve()
@@ -101,8 +105,9 @@ def main():
         x, y = ds['x'][:], ds['y'][:]
     transform = from_origin(float(x[0]-150), float(y[0]+150), 300, 300)
     assert active.shape == (len(y), len(x))
-    accumulation = pcr.pcr2numpy(pcr.accuflux(ldd, pcr.scalar(1)), np.nan)
-    area_km2 = accumulation * .09
+    # This archived network differs from today's master grid: use the shared
+    # calculation, without changing archived maps or substituting today's area.
+    area_km2 = calculate_upstream_area(ldd, abs(transform.a * transform.e))
     raw = ROOT/'inputs_to_lisflood/raw/channels_raw_gee.tif'
     arrays = {}
     with rasterio.open(raw) as src:

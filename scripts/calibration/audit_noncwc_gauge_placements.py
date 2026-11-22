@@ -7,6 +7,7 @@ Run in the lisflood-pcraster environment.
 import argparse
 import json
 import os
+import sys
 from pathlib import Path
 
 import geopandas as gpd
@@ -17,7 +18,10 @@ import rasterio
 from pyproj import Transformer
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT = ROOT / 'Calibration/experiments/noncwc_all_4061001260'
+sys.path.insert(0, str(ROOT / 'scripts/pipeline'))
+from channels import load_upstream_area
+
+DEFAULT = ROOT / 'Calibration/study_areas/4061001260/experiments/noncwc_all_4061001260'
 OFFSETS = {1: (1, -1), 2: (1, 0), 3: (1, 1), 4: (0, -1),
            6: (0, 1), 7: (-1, -1), 8: (-1, 0), 9: (-1, 1)}
 
@@ -59,7 +63,7 @@ def main():
                            on='HYBAS_ID', validate='one_to_one', how='left')
     if gauges.UP_AREA.isna().any() or (gauges.UP_AREA <= 0).any():
         raise ValueError('Missing or invalid published upstream area')
-    roi = gpd.read_file(ROOT / 'shapefiles/hydrobasins_roi_lev6_4061001260.shp')
+    roi = gpd.read_file(ROOT / 'shapefiles/hydrobasins_roi_lev6_4061001260/hydrobasins_roi_lev6_4061001260.shp')
     points = gpd.GeoDataFrame(gauges, geometry=gpd.points_from_xy(gauges.longitude, gauges.latitude), crs=4326)
     if not points.geometry.apply(roi.to_crs(4326).geometry.union_all().covers).all():
         raise ValueError('Catalogue contains gauges outside the requested ROI')
@@ -77,8 +81,7 @@ def main():
         raise ValueError('LDD and geographic grid are not aligned')
     ldd = pcr.readmap(str(ldd_path))
     ldd_array = pcr.pcr2numpy(ldd, 255)
-    cell_area = abs(transform.a * transform.e)
-    accumulation = pcr.pcr2numpy(pcr.accuflux(ldd, pcr.scalar(cell_area)), np.nan) / 1e6
+    accumulation = load_upstream_area(ROOT / "inputs_to_lisflood/maps")
     rr, cc = np.where(mask & channels & np.isfinite(accumulation))
     xx, yy = (np.asarray(a) for a in rasterio.transform.xy(transform, rr, cc))
     to_model = Transformer.from_crs(4326, crs, always_xy=True)
@@ -167,7 +170,7 @@ def plot(out, roi, audit, channel_x, channel_y):
     import sys
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from display.inputs.scripts.plot_gauge_placement import plot as render
+    from reports.inputs.scripts.plot_gauge_placement import plot as render
     return render(out, roi, audit, channel_x, channel_y)
 
 

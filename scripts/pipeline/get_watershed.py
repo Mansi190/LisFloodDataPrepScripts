@@ -1,5 +1,6 @@
 import ee
 import geemap
+from pathlib import Path
 
 # 1. Connect to Google Earth Engine using your project
 ee.Initialize(project='gssha-480613')
@@ -17,5 +18,7 @@ print(my_watershed.getInfo())
 
 # 5. Download it directly to your laptop as a Shapefile!
 print("Downloading...")
-geemap.ee_export_vector(my_watershed, filename="./shapefiles/Watershed.shp")
+output_dir = Path("./shapefiles/Watershed")
+output_dir.mkdir(parents=True, exist_ok=True)
+geemap.ee_export_vector(my_watershed, filename=str(output_dir / "Watershed.shp"))
 print("Done! You can now use this in your pipeline_config.py")

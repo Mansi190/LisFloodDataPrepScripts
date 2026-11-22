@@ -1,0 +1,10 @@
+HTTP/2 200 
+date: Tue, 03 Nov 2026 18:05:20 GMT
+last-modified: Mon, 16 Mar 2026 16:57:21 GMT
+etag: "5845a1-64d271cb5c1fb"
+accept-ranges: bytes
+content-length: 5784993
+content-type: application/x-netcdf
+via: 2.0 cidportal.jrc.ec.europa.eu
+server: Apache
+

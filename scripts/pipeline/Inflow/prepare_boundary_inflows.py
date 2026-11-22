@@ -471,7 +471,7 @@ def plot_review(output, gauges, roi_frame, network, results, paths, entries, sna
     import sys
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-    from display.inputs.scripts.plot_boundary_inflows import plot_review as render
+    from reports.inputs.scripts.plot_boundary_inflows import plot_review as render
     return render(output, gauges, roi_frame, network, results, paths, entries, snapped, crs)
 
 

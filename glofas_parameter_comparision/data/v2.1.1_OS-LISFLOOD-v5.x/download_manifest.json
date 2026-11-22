@@ -1,0 +1,519 @@
+{
+  "dataset_release": "v2.1.1_OS-LISFLOOD-v5.x",
+  "glofas_version": "5.0",
+  "model_compatibility": "OS-LISFLOOD v5.x",
+  "source_base": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/LISFLOOD_static_and_parameter_maps_for_GloFAS/v2.1.1_OS-LISFLOOD-v5.x/",
+  "files": {
+    "parameters/UpperZoneTimeConstant_GloFASv5.nc": {
+      "status": "downloaded",
+      "required": true,
+      "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/LISFLOOD_static_and_parameter_maps_for_GloFAS/v2.1.1_OS-LISFLOOD-v5.x/GloFASv5.0_calibrated_parameters/UpperZoneTimeConstant_GloFASv5.nc",
+      "size_bytes": 5632196,
+      "sha256": "5de95c6a80f448e6fa6faa43b3a2d162748c31adda768da1c8bab8abb4b370d1",
+      "downloaded_at": "2026-11-03T18:05:06.731737+00:00",
+      "response_headers": {
+        "Content-Length": "5632196",
+        "Last-Modified": "Mon, 16 Mar 2026 16:57:18 GMT",
+        "ETag": "\"55f0c4-64d271c8e9727\"",
+        "Content-Type": "application/x-netcdf"
+      },
+      "validation": {
+        "format": "NETCDF4",
+        "dimensions": {
+          "lat": 3000,
+          "lon": 7200
+        },
+        "variables": {
+          "UpperZoneTimeConstant": {
+            "dimensions": [
+              "lat",
+              "lon"
+            ],
+            "dtype": "float64",
+            "units": null
+          },
+          "lat": {
+            "dimensions": [
+              "lat"
+            ],
+            "dtype": "float64",
+            "units": "degrees_north"
+          },
+          "lon": {
+            "dimensions": [
+              "lon"
+            ],
+            "dtype": "float64",
+            "units": "degrees_east"
+          }
+        }
+      },
+      "transport": {
+        "method": "curl with per-host DNS override",
+        "address": "139.191.241.87",
+        "tls_certificate_verification": true,
+        "scope": "jeodpp.jrc.ec.europa.eu only; system DNS unchanged"
+      }
+    },
+    "parameters/LowerZoneTimeConstant_GloFASv5.nc": {
+      "status": "downloaded",
+      "required": true,
+      "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/LISFLOOD_static_and_parameter_maps_for_GloFAS/v2.1.1_OS-LISFLOOD-v5.x/GloFASv5.0_calibrated_parameters/LowerZoneTimeConstant_GloFASv5.nc",
+      "size_bytes": 5606837,
+      "sha256": "e73bda9d16fd6d991fcd177553106300887dd326e27bebeae839e62c9503bf01",
+      "downloaded_at": "2026-11-03T18:05:09.368184+00:00",
+      "response_headers": {
+        "Content-Length": "5606837",
+        "Last-Modified": "Mon, 16 Mar 2026 16:57:20 GMT",
+        "ETag": "\"558db5-64d271cab13e7\"",
+        "Content-Type": "application/x-netcdf"
+      },
+      "validation": {
+        "format": "NETCDF4",
+        "dimensions": {
+          "lat": 3000,
+          "lon": 7200
+        },
+        "variables": {
+          "LowerZoneTimeConstant": {
+            "dimensions": [
+              "lat",
+              "lon"
+            ],
+            "dtype": "float64",
+            "units": null
+          },
+          "lat": {
+            "dimensions": [
+              "lat"
+            ],
+            "dtype": "float64",
+            "units": "degrees_north"
+          },
+          "lon": {
+            "dimensions": [
+              "lon"
+            ],
+            "dtype": "float64",
+            "units": "degrees_east"
+          }
+        }
+      },
+      "transport": {
+        "method": "curl with per-host DNS override",
+        "address": "139.191.241.87",
+        "tls_certificate_verification": true,
+        "scope": "jeodpp.jrc.ec.europa.eu only; system DNS unchanged"
+      }
+    },
+    "parameters/GwPercValue_GloFASv5.nc": {
+      "status": "downloaded",
+      "required": true,
+      "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/LISFLOOD_static_and_parameter_maps_for_GloFAS/v2.1.1_OS-LISFLOOD-v5.x/GloFASv5.0_calibrated_parameters/GwPercValue_GloFASv5.nc",
+      "size_bytes": 5629089,
+      "sha256": "164a336c2b402d852636ed96aeb9f5fac489eb63c6250bdd85f96deb97dbe4ed",
+      "downloaded_at": "2026-11-03T18:05:13.896249+00:00",
+      "response_headers": {
+        "Content-Length": "5629089",
+        "Last-Modified": "Mon, 16 Mar 2026 16:57:19 GMT",
+        "ETag": "\"55e4a1-64d271c9f15c1\"",
+        "Content-Type": "application/x-netcdf"
+      },
+      "validation": {
+        "format": "NETCDF4",
+        "dimensions": {
+          "lat": 3000,
+          "lon": 7200
+        },
+        "variables": {
+          "GwPercValue": {
+            "dimensions": [
+              "lat",
+              "lon"
+            ],
+            "dtype": "float64",
+            "units": null
+          },
+          "lat": {
+            "dimensions": [
+              "lat"
+            ],
+            "dtype": "float64",
+            "units": "degrees_north"
+          },
+          "lon": {
+            "dimensions": [
+              "lon"
+            ],
+            "dtype": "float64",
+            "units": "degrees_east"
+          }
+        }
+      },
+      "transport": {
+        "method": "curl with per-host DNS override",
+        "address": "139.191.241.87",
+        "tls_certificate_verification": true,
+        "scope": "jeodpp.jrc.ec.europa.eu only; system DNS unchanged"
+      }
+    },
+    "parameters/LZThreshold_GloFASv5.nc": {
+      "status": "downloaded",
+      "required": true,
+      "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/LISFLOOD_static_and_parameter_maps_for_GloFAS/v2.1.1_OS-LISFLOOD-v5.x/GloFASv5.0_calibrated_parameters/LZThreshold_GloFASv5.nc",
+      "size_bytes": 5633649,
+      "sha256": "7df9a32cfdac7079597784922e2e020ca1e7b65804222b688f71d134b7f48e8a",
+      "downloaded_at": "2026-11-03T18:05:16.624845+00:00",
+      "response_headers": {
+        "Content-Length": "5633649",
+        "Last-Modified": "Mon, 16 Mar 2026 16:57:20 GMT",
+        "ETag": "\"55f671-64d271caf0f3f\"",
+        "Content-Type": "application/x-netcdf"
+      },
+      "validation": {
+        "format": "NETCDF4",
+        "dimensions": {
+          "lat": 3000,
+          "lon": 7200
+        },
+        "variables": {
+          "LZThreshold": {
+            "dimensions": [
+              "lat",
+              "lon"
+            ],
+            "dtype": "float64",
+            "units": null
+          },
+          "lat": {
+            "dimensions": [
+              "lat"
+            ],
+            "dtype": "float64",
+            "units": "degrees_north"
+          },
+          "lon": {
+            "dimensions": [
+              "lon"
+            ],
+            "dtype": "float64",
+            "units": "degrees_east"
+          }
+        }
+      },
+      "transport": {
+        "method": "curl with per-host DNS override",
+        "address": "139.191.241.87",
+        "tls_certificate_verification": true,
+        "scope": "jeodpp.jrc.ec.europa.eu only; system DNS unchanged"
+      }
+    },
+    "parameters/b_Xinanjiang_GloFASv5.nc": {
+      "status": "downloaded",
+      "required": true,
+      "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/LISFLOOD_static_and_parameter_maps_for_GloFAS/v2.1.1_OS-LISFLOOD-v5.x/GloFASv5.0_calibrated_parameters/b_Xinanjiang_GloFASv5.nc",
+      "size_bytes": 5772784,
+      "sha256": "3397ad58f119e221cbbca526cf427276c9b0815cb3b9e494027bc4a3c8ccb810",
+      "downloaded_at": "2026-11-03T18:05:19.280168+00:00",
+      "response_headers": {
+        "Content-Length": "5772784",
+        "Last-Modified": "Mon, 16 Mar 2026 16:57:18 GMT",
+        "ETag": "\"5815f0-64d271c92aa25\"",
+        "Content-Type": "application/x-netcdf"
+      },
+      "validation": {
+        "format": "NETCDF4",
+        "dimensions": {
+          "lat": 3000,
+          "lon": 7200
+        },
+        "variables": {
+          "b_Xinanjiang": {
+            "dimensions": [
+              "lat",
+              "lon"
+            ],
+            "dtype": "float64",
+            "units": null
+          },
+          "lat": {
+            "dimensions": [
+              "lat"
+            ],
+            "dtype": "float64",
+            "units": "degrees_north"
+          },
+          "lon": {
+            "dimensions": [
+              "lon"
+            ],
+            "dtype": "float64",
+            "units": "degrees_east"
+          }
+        }
+      },
+      "transport": {
+        "method": "curl with per-host DNS override",
+        "address": "139.191.241.87",
+        "tls_certificate_verification": true,
+        "scope": "jeodpp.jrc.ec.europa.eu only; system DNS unchanged"
+      }
+    },
+    "parameters/PowerPrefFlow_GloFASv5.nc": {
+      "status": "downloaded",
+      "required": true,
+      "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/LISFLOOD_static_and_parameter_maps_for_GloFAS/v2.1.1_OS-LISFLOOD-v5.x/GloFASv5.0_calibrated_parameters/PowerPrefFlow_GloFASv5.nc",
+      "size_bytes": 5784993,
+      "sha256": "6370dc8a252c45776f9d7d59e12242378ec862cc27a982b3910207ca5f08a340",
+      "downloaded_at": "2026-11-03T18:05:21.960630+00:00",
+      "response_headers": {
+        "Content-Length": "5784993",
+        "Last-Modified": "Mon, 16 Mar 2026 16:57:21 GMT",
+        "ETag": "\"5845a1-64d271cb5c1fb\"",
+        "Content-Type": "application/x-netcdf"
+      },
+      "validation": {
+        "format": "NETCDF4",
+        "dimensions": {
+          "lat": 3000,
+          "lon": 7200
+        },
+        "variables": {
+          "PowerPrefFlow": {
+            "dimensions": [
+              "lat",
+              "lon"
+            ],
+            "dtype": "float64",
+            "units": null
+          },
+          "lat": {
+            "dimensions": [
+              "lat"
+            ],
+            "dtype": "float64",
+            "units": "degrees_north"
+          },
+          "lon": {
+            "dimensions": [
+              "lon"
+            ],
+            "dtype": "float64",
+            "units": "degrees_east"
+          }
+        }
+      },
+      "transport": {
+        "method": "curl with per-host DNS override",
+        "address": "139.191.241.87",
+        "tls_certificate_verification": true,
+        "scope": "jeodpp.jrc.ec.europa.eu only; system DNS unchanged"
+      }
+    },
+    "parameters/CalChanMan1_GloFASv5.nc": {
+      "status": "downloaded",
+      "required": true,
+      "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/LISFLOOD_static_and_parameter_maps_for_GloFAS/v2.1.1_OS-LISFLOOD-v5.x/GloFASv5.0_calibrated_parameters/CalChanMan1_GloFASv5.nc",
+      "size_bytes": 5733822,
+      "sha256": "1913737dacdd3e8fdf22cbf70834b08099b0aaa7d7df67bb932b166e7b614720",
+      "downloaded_at": "2026-11-03T18:05:24.764781+00:00",
+      "response_headers": {
+        "Content-Length": "5733822",
+        "Last-Modified": "Mon, 16 Mar 2026 16:57:18 GMT",
+        "ETag": "\"577dbe-64d271c9676b3\"",
+        "Content-Type": "application/x-netcdf"
+      },
+      "validation": {
+        "format": "NETCDF4",
+        "dimensions": {
+          "lat": 3000,
+          "lon": 7200
+        },
+        "variables": {
+          "CalChanMan1": {
+            "dimensions": [
+              "lat",
+              "lon"
+            ],
+            "dtype": "float64",
+            "units": null
+          },
+          "lat": {
+            "dimensions": [
+              "lat"
+            ],
+            "dtype": "float64",
+            "units": "degrees_north"
+          },
+          "lon": {
+            "dimensions": [
+              "lon"
+            ],
+            "dtype": "float64",
+            "units": "degrees_east"
+          }
+        }
+      },
+      "transport": {
+        "method": "curl with per-host DNS override",
+        "address": "139.191.241.87",
+        "tls_certificate_verification": true,
+        "scope": "jeodpp.jrc.ec.europa.eu only; system DNS unchanged"
+      }
+    },
+    "intercatchments/GloFASv5_calibrated_regionalized_intercatchments.nc": {
+      "status": "downloaded",
+      "required": true,
+      "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/LISFLOOD_static_and_parameter_maps_for_GloFAS/v2.1.1_OS-LISFLOOD-v5.x/GloFASv5.0_intercatchments/GloFASv5_calibrated_regionalized_intercatchments.nc",
+      "size_bytes": 86501639,
+      "sha256": "38bad7a1aad26c782c0cad52fa866013e3e1f37a9590e0b0b18e76842dfad6bc",
+      "downloaded_at": "2026-11-03T18:05:36.774462+00:00",
+      "response_headers": {
+        "Content-Length": "86501639",
+        "Last-Modified": "Mon, 29 Jun 2026 18:09:14 GMT",
+        "ETag": "\"527e907-655685b2904b9\"",
+        "Content-Type": "application/x-netcdf"
+      },
+      "validation": {
+        "format": "NETCDF4",
+        "dimensions": {
+          "lon": 7200,
+          "lat": 3000
+        },
+        "variables": {
+          "lon": {
+            "dimensions": [
+              "lon"
+            ],
+            "dtype": "float64",
+            "units": "degrees_east"
+          },
+          "lat": {
+            "dimensions": [
+              "lat"
+            ],
+            "dtype": "float64",
+            "units": "degrees_north"
+          },
+          "crs": {
+            "dimensions": [],
+            "dtype": "int32",
+            "units": null
+          },
+          "Band1": {
+            "dimensions": [
+              "lat",
+              "lon"
+            ],
+            "dtype": "float32",
+            "units": null
+          }
+        }
+      },
+      "transport": {
+        "method": "curl with per-host DNS override",
+        "address": "139.191.241.87",
+        "tls_certificate_verification": true,
+        "scope": "jeodpp.jrc.ec.europa.eu only; system DNS unchanged"
+      }
+    },
+    "intercatchments/GloFASv5_calibrated_regionalized_catchements_outlets.xlsx": {
+      "status": "downloaded",
+      "required": true,
+      "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/LISFLOOD_static_and_parameter_maps_for_GloFAS/v2.1.1_OS-LISFLOOD-v5.x/GloFASv5.0_intercatchments/GloFASv5_calibrated_regionalized_catchements_outlets.xlsx",
+      "size_bytes": 369865,
+      "sha256": "ff7eeefb8713654709ab32e9a09e6e80e570b19dd48472f25e28a1831b188c62",
+      "downloaded_at": "2026-11-03T18:05:38.288419+00:00",
+      "response_headers": {
+        "Content-Length": "369865",
+        "Last-Modified": "Tue, 30 Jun 2026 07:00:35 GMT",
+        "ETag": "\"5a4c9-6557321ba1022\"",
+        "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      },
+      "validation": {
+        "format": "xlsx",
+        "archive_integrity_checked": true
+      },
+      "transport": {
+        "method": "curl with per-host DNS override",
+        "address": "139.191.241.87",
+        "tls_certificate_verification": true,
+        "scope": "jeodpp.jrc.ec.europa.eu only; system DNS unchanged"
+      }
+    },
+    "metadata/README_v2.1.0_OS-LISFLOOD-v5x.txt": {
+      "status": "downloaded",
+      "required": false,
+      "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/LISFLOOD_static_and_parameter_maps_for_GloFAS/v2.1.1_OS-LISFLOOD-v5.x/README_v2.1.0_OS-LISFLOOD-v5x.txt",
+      "size_bytes": 19145,
+      "sha256": "115f29a457d1e240d1f9ba693fb1896569c844f2fa6bca0fd209c93d66e24e3f",
+      "downloaded_at": "2026-11-03T18:05:39.233113+00:00",
+      "response_headers": {
+        "Content-Length": "19145",
+        "Last-Modified": "Tue, 30 Jun 2026 07:08:49 GMT",
+        "ETag": "\"4ac9-655733f25063e\"",
+        "Content-Type": "text/plain; charset=utf-8"
+      },
+      "validation": {
+        "format": "text"
+      },
+      "transport": {
+        "method": "curl with per-host DNS override",
+        "address": "139.191.241.87",
+        "tls_certificate_verification": true,
+        "scope": "jeodpp.jrc.ec.europa.eu only; system DNS unchanged"
+      }
+    },
+    "metadata/copyright.txt": {
+      "status": "downloaded",
+      "required": false,
+      "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/LISFLOOD_static_and_parameter_maps_for_GloFAS/v2.1.1_OS-LISFLOOD-v5.x/copyright.txt",
+      "size_bytes": 540,
+      "sha256": "f20723519a580fb35b3499870f0b1baea54f483195105416e547f0014f1610d2",
+      "downloaded_at": "2026-11-03T18:05:40.123005+00:00",
+      "response_headers": {
+        "Content-Length": "540",
+        "Last-Modified": "Thu, 05 Mar 2026 12:26:53 GMT",
+        "ETag": "\"21c-64c460d3bfd35\"",
+        "Content-Type": "text/plain; charset=utf-8"
+      },
+      "validation": {
+        "format": "text"
+      },
+      "transport": {
+        "method": "curl with per-host DNS override",
+        "address": "139.191.241.87",
+        "tls_certificate_verification": true,
+        "scope": "jeodpp.jrc.ec.europa.eu only; system DNS unchanged"
+      }
+    },
+    "metadata/CHANGELOG.txt": {
+      "status": "downloaded",
+      "required": false,
+      "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/LISFLOOD_static_and_parameter_maps_for_GloFAS/CHANGELOG.txt",
+      "size_bytes": 13838,
+      "sha256": "971c5730415903329551c59e2ae8e17ed072f20a79edaaa42e3a07ab93922f12",
+      "downloaded_at": "2026-11-03T18:05:41.053675+00:00",
+      "response_headers": {
+        "Content-Length": "13838",
+        "Last-Modified": "Thu, 03 Sep 2026 09:31:56 GMT",
+        "ETag": "\"360e-65a90d2abb94f\"",
+        "Content-Type": "text/plain; charset=utf-8"
+      },
+      "validation": {
+        "format": "text"
+      },
+      "transport": {
+        "method": "curl with per-host DNS override",
+        "address": "139.191.241.87",
+        "tls_certificate_verification": true,
+        "scope": "jeodpp.jrc.ec.europa.eu only; system DNS unchanged"
+      }
+    }
+  },
+  "checksum_scope": "Local SHA-256 records the downloaded bytes; publisher checksums were not supplied.",
+  "status": "complete",
+  "last_attempt_at": "2026-11-03T18:05:04.459126+00:00",
+  "required_file_count": 9,
+  "completed_at": "2026-11-03T18:05:41.054719+00:00"
+}

@@ -22,8 +22,10 @@ def main():
     case = args.case_dir.resolve()
     cache = case/'cache'
     cache.mkdir(exist_ok=True)
-    for key, folder in [('MPLCONFIGDIR', 'matplotlib'), ('NUMBA_CACHE_DIR', 'numba'), ('XDG_CACHE_HOME', 'xdg')]:
+    for key, folder in [('MPLCONFIGDIR', 'matplotlib'), ('NUMBA_CACHE_DIR', 'numba'),
+                        ('XDG_CACHE_HOME', 'xdg'), ('XDG_CONFIG_HOME', 'config')]:
         os.environ[key] = str(cache/folder)
+    os.environ['EARTHKIT_DATA_CONFIG_FILE'] = str(cache/'config/earthkit-data.yaml')
     for key in ['OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS', 'NUMBA_NUM_THREADS', 'VECLIB_MAXIMUM_THREADS']:
         os.environ[key] = '1'
     os.environ['PYTHONDONTWRITEBYTECODE'] = '1'

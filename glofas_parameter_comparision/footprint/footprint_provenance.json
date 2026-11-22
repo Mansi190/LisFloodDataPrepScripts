@@ -1,0 +1,66 @@
+{
+  "created_at": "2026-11-03T17:48:04.993337+00:00",
+  "gauge_id": "4120998630",
+  "source_run": "/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/Calibration/study_areas/4061001260/experiments/corestack50_4120998630_20261103",
+  "source_mask": "/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/Calibration/study_areas/4061001260/experiments/corestack50_4120998630_20261103/catchments/1/maps/masksmall.map",
+  "source_sha256": "fa1edadc50a796f8e64e04c9c847d922122bb48d96368c92fda4127834c979d6",
+  "source_hash_matches_calibration_manifest": true,
+  "active_cells": 53654,
+  "grid_shape": [
+    381,
+    268
+  ],
+  "cell_size_m": [
+    300.0,
+    300.0
+  ],
+  "area_m2": 4828860000.0,
+  "area_km2": 4828.86,
+  "projected_crs": "EPSG:32645",
+  "projected_bounds": [
+    182700.0,
+    2469900.0,
+    263100.0,
+    2584200.0
+  ],
+  "geographic_bounds": [
+    83.90057496131975,
+    22.3136142183541,
+    84.69454217039335,
+    23.339933222525218
+  ],
+  "source_mask_crs_recorded": false,
+  "crs_basis": "CRS inherited from master area.tif; verified nested transform, active-domain inclusion and frozen calibration NetCDF x/y coordinates.",
+  "master_grid_source": "/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/inputs_to_lisflood/maps/area.tif",
+  "master_grid_sha256": "6ef36b4418dab578d4285bbccebc88b74baae29d3d3b330ac662764654967105",
+  "coordinate_source": "/Users/mansi/Documents/LisFlood/LisFloodDataPrepScripts/Calibration/study_areas/4061001260/experiments/corestack50_4120998630_20261103/catchments/1/maps/chan.nc",
+  "coordinate_source_sha256": "0d0091b6eae1b29ff8a185e6ccc6644260617ba83ad4f2b66f267dc67dd143e5",
+  "geometry_rule": "Union of full active raster-cell footprints; holes preserved; no smoothing or simplification.",
+  "comparison_domain": "Gauge calibration catchment, not the full study-area ROI.",
+  "validations": {
+    "calibration_4120998630_utm45n.gpkg": {
+      "valid_geometry": true,
+      "rasterization_mismatched_cells": 0,
+      "symmetric_difference_m2": 0.0
+    },
+    "calibration_4120998630_wgs84.geojson": {
+      "valid_geometry": true,
+      "rasterization_mismatched_cells": 0,
+      "symmetric_difference_m2": 0.011498904212731137
+    }
+  },
+  "files": {
+    "calibration_4120998630_utm45n.gpkg": {
+      "sha256": "82418825e3e9b696cecb73bb1d148df9d0b756017b9067551fc55a1e6a5be6cf",
+      "size_bytes": 114688
+    },
+    "calibration_4120998630_wgs84.geojson": {
+      "sha256": "8841f4588868345ce15af3ee23d892c7f174d35cb386b6d07a30acf1cd2a047a",
+      "size_bytes": 40913
+    },
+    "calibration_4120998630_mask.tif": {
+      "sha256": "d99602d65ce0f22702cf383f1607baef63f5109ab8648c17ce96a75ad26dca1e",
+      "size_bytes": 4689
+    }
+  }
+}

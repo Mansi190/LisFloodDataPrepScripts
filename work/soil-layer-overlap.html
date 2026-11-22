@@ -1,0 +1,121 @@
+<div id="soil-overlap-learning">
+  <style>
+    #soil-overlap-learning { display: grid; gap: calc(var(--font-size-base) * 1); color: var(--foreground); }
+    #soil-overlap-learning .control-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5em; }
+    #soil-overlap-learning .column-heads, #soil-overlap-learning .columns { display: grid; grid-template-columns: 46px minmax(0,1fr) minmax(0,1fr); gap: 12px; }
+    #soil-overlap-learning .columns { height: 400px; margin-top: .5em; margin-bottom: .5em; }
+    #soil-overlap-learning .depth-axis, #soil-overlap-learning .soil-column { position: relative; height: 400px; }
+    #soil-overlap-learning .depth-tick { position: absolute; right: 0; transform: translateY(-50%); }
+    #soil-overlap-learning .soil-band { position: absolute; left: 0; right: 0; background: var(--muted); color: var(--foreground); display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; }
+    #soil-overlap-learning .soil-band .overlap { position: absolute; left: 0; right: 0; background: color-mix(in srgb, var(--viz-series-1) 30%, transparent); }
+    #soil-overlap-learning .band-label { position: relative; z-index: 1; }
+    #soil-overlap-learning #model-middle { background: color-mix(in srgb, var(--viz-series-1) 30%, var(--background)); }
+    #soil-overlap-learning .column-label { font-weight: 500; }
+    #soil-overlap-learning .moving { transition: top 140ms ease, height 140ms ease; }
+    @media (prefers-reduced-motion: reduce) { #soil-overlap-learning .moving { transition: none; } }
+  </style>
+  <div class="text-muted">Illustrative 100 cm soil column · weights for model layer 2</div>
+  <div>
+    <div class="control-label">
+      <label class="form-label" for="middle-bottom-depth">Bottom depth of model layer 2</label>
+      <output id="bottom-value" class="tabular-nums" for="middle-bottom-depth">40 cm</output>
+    </div>
+    <input id="middle-bottom-depth" class="form-range" type="range" min="20" max="90" step="1" value="40">
+  </div>
+  <div role="img" id="soil-profile" aria-label="SoilGrids intervals and three model layers at matching depths. Highlighting shows the part of each SoilGrids interval used by model layer 2.">
+    <div class="column-heads">
+      <span class="text-small">Depth<br>cm</span>
+      <span class="column-label">SoilGrids intervals</span>
+      <span class="column-label">Our model layers</span>
+    </div>
+    <div class="columns">
+      <div class="depth-axis" aria-hidden="true"></div>
+      <div class="soil-column" id="source-column"></div>
+      <div class="soil-column">
+        <div class="soil-band" style="top:0;height:19px" data-tooltip="Layer 1: 0–5 cm; thickness 5 cm"><span class="band-label">L1</span></div>
+        <div class="soil-band moving" id="model-middle" style="top:20px;height:139px"><span class="band-label" id="middle-label">Layer 2<br>5–40 cm</span></div>
+        <div class="soil-band moving" id="model-bottom" style="top:160px;height:239px"><span class="band-label" id="deep-label">Layer 3<br>40–100 cm</span></div>
+      </div>
+    </div>
+  </div>
+  <div id="layer-details" class="tabular-nums" aria-live="polite">Layer 2: starts at 5 cm · ends at 40 cm · thickness 35 cm</div>
+  <table class="table table-sm">
+    <caption class="sr-only">SoilGrids contribution to model layer 2</caption>
+    <thead><tr><th scope="col">SoilGrids interval</th><th scope="col" class="text-end">Included thickness</th><th scope="col" class="text-end">Weight</th></tr></thead>
+    <tbody id="weight-rows"></tbody>
+    <tfoot><tr><th scope="row">Total</th><td id="total-thickness" class="text-end">35 cm</td><td class="text-end">100%</td></tr></tfoot>
+  </table>
+</div>
+<script>
+(() => {
+  const root = document.getElementById('soil-overlap-learning');
+  const slider = root.querySelector('#middle-bottom-depth');
+  const bands = [[0,5],[5,15],[15,30],[30,60],[60,100]];
+  const scale = 4;
+  const source = root.querySelector('#source-column');
+  const axis = root.querySelector('.depth-axis');
+  const rows = root.querySelector('#weight-rows');
+  const marks = [];
+  for (const depth of [0,5,15,30,60,100]) {
+    const tick = document.createElement('span');
+    tick.className = 'depth-tick text-small tabular-nums';
+    tick.style.top = `${depth*scale}px`;
+    tick.textContent = depth;
+    axis.append(tick);
+  }
+  for (const [a,b] of bands) {
+    const band = document.createElement('div');
+    band.className = 'soil-band';
+    band.style.top = `${a*scale}px`;
+    band.style.height = `${(b-a)*scale-1}px`;
+    const active = document.createElement('div');
+    active.className = 'overlap moving';
+    const label = document.createElement('span');
+    label.className = 'band-label';
+    label.textContent = `${a}–${b} cm`;
+    band.append(active,label);
+    source.append(band);
+    const row = document.createElement('tr');
+    const cell = document.createElement('th');
+    cell.scope = 'row';
+    cell.textContent = `${a}–${b} cm`;
+    const length = document.createElement('td');
+    const percent = document.createElement('td');
+    length.className = percent.className = 'text-end';
+    row.append(cell,length,percent);
+    rows.append(row);
+    marks.push({a,b,active,length,percent});
+  }
+  function draw(depth) {
+    depth = Math.min(90,Math.max(20,Math.round(Number(depth) || 40)));
+    slider.value = depth;
+    root.querySelector('#bottom-value').textContent = `${depth} cm`;
+    root.querySelector('#middle-label').innerHTML = `Layer 2<br>5–${depth} cm`;
+    root.querySelector('#deep-label').innerHTML = `Layer 3<br>${depth}–100 cm`;
+    root.querySelector('#model-middle').style.height = `${(depth-5)*scale-1}px`;
+    root.querySelector('#model-bottom').style.top = `${depth*scale}px`;
+    root.querySelector('#model-bottom').style.height = `${(100-depth)*scale-1}px`;
+    root.querySelector('#layer-details').textContent = `Layer 2: starts at 5 cm · ends at ${depth} cm · thickness ${depth-5} cm`;
+    root.querySelector('#total-thickness').textContent = `${depth-5} cm`;
+    root.querySelector('#soil-profile').setAttribute('aria-label',`SoilGrids fixed intervals alongside model layer 1 from 0 to 5 cm, layer 2 from 5 to ${depth} cm, and layer 3 from ${depth} to 100 cm. Highlighting shows overlaps with layer 2.`);
+    for (const m of marks) {
+      const length = Math.max(0,Math.min(depth,m.b)-Math.max(5,m.a));
+      m.active.style.top = `${Math.max(0,5-m.a)*scale}px`;
+      m.active.style.height = `${length*scale}px`;
+      m.length.textContent = `${length} cm`;
+      m.percent.textContent = `${(100*length/(depth-5)).toFixed(1)}%`;
+    }
+  }
+  draw(window.openai?.widgetState?.modelContent?.bottomDepthCm ?? 40);
+  slider.addEventListener('input', () => draw(slider.value));
+  slider.addEventListener('change', () => {
+    if (window.openai?.setWidgetState) {
+      window.openai.setWidgetState({modelContent:{bottomDepthCm:Number(slider.value)},privateContent:null}).catch(() => {});
+    }
+  });
+  window.addEventListener('openai:set_globals', e => {
+    const saved = e.detail?.globals?.widgetState?.modelContent?.bottomDepthCm;
+    if (saved !== undefined) draw(saved);
+  });
+})();
+</script>
