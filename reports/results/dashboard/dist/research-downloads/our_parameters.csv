@@ -1,0 +1,8 @@
+parameter,value,unit
+UpperZoneTimeConstant,40.0,days
+LowerZoneTimeConstant,697.8022615383937,days
+GwPercValue,1.9985280562967176,mm/day
+LZThreshold,25.679341219803845,mm
+b_Xinanjiang,2.002299008973298,dimensionless
+PowerPrefFlow,0.978093058207378,dimensionless
+CalChanMan1,0.5369895698321889,multiplier

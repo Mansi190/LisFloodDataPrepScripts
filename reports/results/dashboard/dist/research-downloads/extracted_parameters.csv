@@ -1,0 +1,248 @@
+study_id,scenario,parameter,reported_value,units,interpretation,notes,source_locator,source_url
+S01,Sankh / Tilga,CN2,38.37,dimensionless,reported final value,,"Table 5, p. 6",https://ijsc.iaswc.com/index.php/ijsc/article/download/716/521
+S01,Sankh / Tilga,SOL_AWC,0.04,mm/mm,reported final value,,"Table 5, p. 6",https://ijsc.iaswc.com/index.php/ijsc/article/download/716/521
+S01,Sankh / Tilga,SOL_K,12.31,mm/h,reported final value,,"Table 5, p. 6",https://ijsc.iaswc.com/index.php/ijsc/article/download/716/521
+S01,Sankh / Tilga,SOL_BD,2.49,g/cm3,reported final value,,"Table 5, p. 6",https://ijsc.iaswc.com/index.php/ijsc/article/download/716/521
+S01,Sankh / Tilga,ALPHA_BF,0,day^-1,reported final value,Zero as printed; exact unrounded coefficient unknown,"Table 5, p. 6",https://ijsc.iaswc.com/index.php/ijsc/article/download/716/521
+S01,Sankh / Tilga,GW_DELAY,8.49,days,reported final value,,"Table 5, p. 6",https://ijsc.iaswc.com/index.php/ijsc/article/download/716/521
+S01,Sankh / Tilga,GWQMN,996.50,mm,reported final value,,"Table 5, p. 6",https://ijsc.iaswc.com/index.php/ijsc/article/download/716/521
+S01,Sankh / Tilga,GW_REVAP,0.13,dimensionless,reported final value,,"Table 5, p. 6",https://ijsc.iaswc.com/index.php/ijsc/article/download/716/521
+S01,Sankh / Tilga,ESCO,0.71,dimensionless,reported final value,,"Table 5, p. 6",https://ijsc.iaswc.com/index.php/ijsc/article/download/716/521
+S01,Sankh / Tilga,CH_N2,0.04,s/m^(1/3),reported final value,,"Table 5, p. 6",https://ijsc.iaswc.com/index.php/ijsc/article/download/716/521
+S01,Sankh / Tilga,CH_K2,0.22,mm/h,reported final value,,"Table 5, p. 6",https://ijsc.iaswc.com/index.php/ijsc/article/download/716/521
+S01,Sankh / Tilga,ALPHA_BNK,0.10,day^-1,reported final value,,"Table 5, p. 6",https://ijsc.iaswc.com/index.php/ijsc/article/download/716/521
+S01,Sankh / Tilga,SFTMP,3.86,deg C,reported final value,,"Table 5, p. 6",https://ijsc.iaswc.com/index.php/ijsc/article/download/716/521
+S01,Sankh / Tilga,SURLAG,0.52,days,reported final value,,"Table 5, p. 6",https://ijsc.iaswc.com/index.php/ijsc/article/download/716/521
+S02,Jaraikela,r_CN2,0.025,dimensionless,relative change: final=initial*(1+value),,"Table 3, p. 116",https://iaswc.com/ijsc/index.php/ijsc/article/download/265/222
+S02,Jaraikela,v_ALPHA_BF,0.40,day^-1,replacement value,Table labels days but recession equation uses inverse days,"Table 3, p. 116",https://iaswc.com/ijsc/index.php/ijsc/article/download/265/222
+S02,Jaraikela,a_GW_DELAY,280,days,additive change: final=initial+value,,"Table 3, p. 116",https://iaswc.com/ijsc/index.php/ijsc/article/download/265/222
+S02,Jaraikela,a_GWQMN,2600,mm,additive change: final=initial+value,,"Table 3, p. 116",https://iaswc.com/ijsc/index.php/ijsc/article/download/265/222
+S02,Jaraikela,v_ESCO,0.15,dimensionless,replacement value,,"Table 3, p. 116",https://iaswc.com/ijsc/index.php/ijsc/article/download/265/222
+S02,Jaraikela,r_SOL_AWC(1),0.13,dimensionless,relative change: final=initial*(1+value),,"Table 3, p. 116",https://iaswc.com/ijsc/index.php/ijsc/article/download/265/222
+S02,Jaraikela,v_CH_K2,18.29,mm/h,replacement value,,"Table 3, p. 116",https://iaswc.com/ijsc/index.php/ijsc/article/download/265/222
+S02,Jaraikela,r_SOL_K(1),0.15,dimensionless,relative change: final=initial*(1+value),,"Table 3, p. 116",https://iaswc.com/ijsc/index.php/ijsc/article/download/265/222
+S02,Jaraikela,v_SURLAG,3,days,replacement value,,"Table 3, p. 116",https://iaswc.com/ijsc/index.php/ijsc/article/download/265/222
+S03,Tilga,umax,20,mm,expert-judgement setting in calibrated model,,"Tables 4.3b–c, pp. 29–30; 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Tilga,lmax,75,mm,expert-judgement setting in calibrated model,,"Tables 4.3b–c, pp. 29–30; 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Tilga,tof,0.4,dimensionless,expert-judgement setting in calibrated model,,"Tables 4.3b–c, pp. 29–30; 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Tilga,tif,0.45,dimensionless,expert-judgement setting in calibrated model,,"Tables 4.3b–c, pp. 29–30; 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Tilga,tg,0.3,dimensionless,expert-judgement setting in calibrated model,,"Tables 4.3b–c, pp. 29–30; 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Tilga,cqof,0.7,dimensionless,expert-judgement setting in calibrated model,,"Tables 4.3b–c, pp. 29–30; 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Tilga,ckif,100,days as printed,expert-judgement setting in calibrated model,Confirm software unit convention,"Tables 4.3b–c, pp. 29–30; 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Tilga,ck12,0.9,1/hr as printed,expert-judgement setting in calibrated model,Called a time constant but inverse-time unit printed,"Tables 4.3b–c, pp. 29–30; 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Tilga,ofmin,10,mm,expert-judgement setting in calibrated model,,"Tables 4.3b–c, pp. 29–30; 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Tilga,beta,0.48,dimensionless,expert-judgement setting in calibrated model,,"Tables 4.3b–c, pp. 29–30; 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Tilga,ckbf,2000,days as printed,expert-judgement setting in calibrated model,Expert-judgement setting; confirm software unit convention,"Tables 4.3b–c, pp. 29–30; 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Jaraikela,umax,20,mm,expert-judgement setting in calibrated model,,"Tables 4.3b–c, pp. 29–30; 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Jaraikela,lmax,75,mm,expert-judgement setting in calibrated model,,"Tables 4.3b–c, pp. 29–30; 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Jaraikela,tof,0.35,dimensionless,expert-judgement setting in calibrated model,,"Tables 4.3b–c, pp. 29–30; 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Jaraikela,tif,0.5,dimensionless,expert-judgement setting in calibrated model,,"Tables 4.3b–c, pp. 29–30; 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Jaraikela,tg,0.3,dimensionless,expert-judgement setting in calibrated model,,"Tables 4.3b–c, pp. 29–30; 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Jaraikela,cqof,0.65,dimensionless,expert-judgement setting in calibrated model,,"Tables 4.3b–c, pp. 29–30; 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Jaraikela,ckif,100,days as printed,expert-judgement setting in calibrated model,Confirm software unit convention,"Tables 4.3b–c, pp. 29–30; 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Jaraikela,ck12,0.9,1/hr as printed,expert-judgement setting in calibrated model,Called a time constant but inverse-time unit printed,"Tables 4.3b–c, pp. 29–30; 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Jaraikela,ofmin,10,mm,expert-judgement setting in calibrated model,,"Tables 4.3b–c, pp. 29–30; 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Jaraikela,beta,0.48,dimensionless,expert-judgement setting in calibrated model,,"Tables 4.3b–c, pp. 29–30; 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Jaraikela,ckbf,2000,days as printed,expert-judgement setting in calibrated model,Expert-judgement setting; confirm software unit convention,"Tables 4.3b–c, pp. 29–30; 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Anandpur,cqof,0.6,dimensionless,setting in calibrated model,,"Table 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Anandpur,ckif,300,days as printed,setting in calibrated model,,"Table 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Anandpur,ck12,0.7,1/hr as printed,setting in calibrated model,,"Table 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Anandpur,ofmin,10,mm,setting in calibrated model,,"Table 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Anandpur,beta,0.48,dimensionless,setting in calibrated model,,"Table 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S03,Anandpur,ckbf,500,days as printed,setting in calibrated model,,"Table 5.27c, p. 56",https://assets.publishing.service.gov.uk/media/57a0899ced915d3cfd000332/61183_ADB-MoU-Research-outputs_Vol5b-Modelling-Report-BB-Final.pdf
+S04,Brahmani / Jenapur,RCHRG_DP,0.2,dimensionless,fitted value; application prefix unspecified,,"Table 3, p. 1711",https://www.researchtrend.net/bfij/pdf/Streamflow%20Simulation%20of%20Brahmani%20River%20Basin%20using%20SWAT%20Model-Sonali%20Swagatika-292.pdf
+S04,Brahmani / Jenapur,SOL_K,0.6,unspecified application,fitted value; application prefix unspecified,,"Table 3, p. 1711",https://www.researchtrend.net/bfij/pdf/Streamflow%20Simulation%20of%20Brahmani%20River%20Basin%20using%20SWAT%20Model-Sonali%20Swagatika-292.pdf
+S04,Brahmani / Jenapur,CH_N2,0.04,s/m^(1/3),fitted value; application prefix unspecified,Decimal comma normalized,"Table 3, p. 1711",https://www.researchtrend.net/bfij/pdf/Streamflow%20Simulation%20of%20Brahmani%20River%20Basin%20using%20SWAT%20Model-Sonali%20Swagatika-292.pdf
+S04,Brahmani / Jenapur,SOL_AWC,-0.035,unspecified application,fitted value; application prefix unspecified,Not absolute physical water capacity,"Table 3, p. 1711",https://www.researchtrend.net/bfij/pdf/Streamflow%20Simulation%20of%20Brahmani%20River%20Basin%20using%20SWAT%20Model-Sonali%20Swagatika-292.pdf
+S04,Brahmani / Jenapur,ALPHA_BF,1,day^-1,fitted value; application prefix unspecified,,"Table 3, p. 1711",https://www.researchtrend.net/bfij/pdf/Streamflow%20Simulation%20of%20Brahmani%20River%20Basin%20using%20SWAT%20Model-Sonali%20Swagatika-292.pdf
+S04,Brahmani / Jenapur,SLSUBBSN,0.1,unspecified application,fitted value; application prefix unspecified,,"Table 3, p. 1711",https://www.researchtrend.net/bfij/pdf/Streamflow%20Simulation%20of%20Brahmani%20River%20Basin%20using%20SWAT%20Model-Sonali%20Swagatika-292.pdf
+S04,Brahmani / Jenapur,ALPHA_BNK,0.4,day^-1,fitted value; application prefix unspecified,,"Table 3, p. 1711",https://www.researchtrend.net/bfij/pdf/Streamflow%20Simulation%20of%20Brahmani%20River%20Basin%20using%20SWAT%20Model-Sonali%20Swagatika-292.pdf
+S04,Brahmani / Jenapur,GW_SPYLD,0.3,dimensionless,fitted value; application prefix unspecified,,"Table 3, p. 1711",https://www.researchtrend.net/bfij/pdf/Streamflow%20Simulation%20of%20Brahmani%20River%20Basin%20using%20SWAT%20Model-Sonali%20Swagatika-292.pdf
+S04,Brahmani / Jenapur,GW_DELAY,1.5,days as listed,fitted value; application prefix unspecified,,"Table 3, p. 1711",https://www.researchtrend.net/bfij/pdf/Streamflow%20Simulation%20of%20Brahmani%20River%20Basin%20using%20SWAT%20Model-Sonali%20Swagatika-292.pdf
+S04,Brahmani / Jenapur,GWQMN,4423,mm,fitted value; application prefix unspecified,,"Table 3, p. 1711",https://www.researchtrend.net/bfij/pdf/Streamflow%20Simulation%20of%20Brahmani%20River%20Basin%20using%20SWAT%20Model-Sonali%20Swagatika-292.pdf
+S05,Baitarani SWAT,CN2,50–100,dimensionless,reported final value,Calibrated spatial interval,"Table 1, PDF p. 7: calibrated column",https://www.mdpi.com/2073-4441/11/5/871
+S05,Baitarani SWAT,GWQMN,0–300,mm,reported final value,Calibrated spatial interval,"Table 1, PDF p. 7: calibrated column",https://www.mdpi.com/2073-4441/11/5/871
+S05,Baitarani SWAT,GW_DELAY,8,days,reported final value,,"Table 1, PDF p. 7: calibrated column",https://www.mdpi.com/2073-4441/11/5/871
+S05,Baitarani SWAT,ALPHA_BF,0.5,day^-1,reported final value,,"Table 1, PDF p. 7: calibrated column",https://www.mdpi.com/2073-4441/11/5/871
+S05,Baitarani SWAT,CH_N2,0.03,s/m^(1/3),reported final value,,"Table 1, PDF p. 7: calibrated column",https://www.mdpi.com/2073-4441/11/5/871
+S05,Baitarani SWAT,CH_K2,0.45,mm/h,reported final value,,"Table 1, PDF p. 7: calibrated column",https://www.mdpi.com/2073-4441/11/5/871
+S05,Baitarani SWAT,ESCO,0.01–0.95,dimensionless,reported final value,Calibrated spatial interval,"Table 1, PDF p. 7: calibrated column",https://www.mdpi.com/2073-4441/11/5/871
+S05,Baitarani SHM,CN,30–100,dimensionless,reported final value,Calibrated spatial interval,"Table 1, PDF p. 7: calibrated column",https://www.mdpi.com/2073-4441/11/5/871
+S05,Baitarani SHM,n_overland,0.01–0.03,s/m^(1/3),reported final value,Not channel roughness,"Table 1, PDF p. 7: calibrated column",https://www.mdpi.com/2073-4441/11/5/871
+S05,Baitarani SHM,n_channel,0.015,s/m^(1/3),reported final value,,"Table 1, PDF p. 7: calibrated column",https://www.mdpi.com/2073-4441/11/5/871
+S06,Ib,R_CN2,0.106,dimensionless,relative change: final=initial*(1+value),,"Table 3, p. 99",https://doi.org/10.1016/j.hydres.2020.09.001
+S06,Ib,V_ALPHA_BF,0.675,day^-1,replacement value,,"Table 3, p. 99",https://doi.org/10.1016/j.hydres.2020.09.001
+S06,Ib,V_GW_DELAY,87.75,days,replacement value,,"Table 3, p. 99",https://doi.org/10.1016/j.hydres.2020.09.001
+S06,Ib,V_GWQMN,1147.5,mm,replacement value,,"Table 3, p. 99",https://doi.org/10.1016/j.hydres.2020.09.001
+S06,Ib,V_ESCO,0.455,dimensionless,replacement value,,"Table 3, p. 99",https://doi.org/10.1016/j.hydres.2020.09.001
+S06,Ib,V_EPCO,0.955,dimensionless,replacement value,,"Table 3, p. 99",https://doi.org/10.1016/j.hydres.2020.09.001
+S06,Ib,V_GW_REVAP,0.0425,dimensionless,replacement value,,"Table 3, p. 99",https://doi.org/10.1016/j.hydres.2020.09.001
+S06,Ib,V_REVAPM,197.5,mm,replacement value,Parameter spelling as printed,"Table 3, p. 99",https://doi.org/10.1016/j.hydres.2020.09.001
+S06,Ib,R_SOL_AWC,-0.0775,dimensionless,relative change: final=initial*(1+value),,"Table 3, p. 99",https://doi.org/10.1016/j.hydres.2020.09.001
+S06,Ib,R_SOL_BD,-0.122,dimensionless,relative change: final=initial*(1+value),,"Table 3, p. 99",https://doi.org/10.1016/j.hydres.2020.09.001
+S06,Ib,R_SOL_K,0.1575,dimensionless,relative change: final=initial*(1+value),,"Table 3, p. 99",https://doi.org/10.1016/j.hydres.2020.09.001
+S06,Ib,R_SOL_Z,-0.2425,dimensionless,relative change: final=initial*(1+value),,"Table 3, p. 99",https://doi.org/10.1016/j.hydres.2020.09.001
+S06,Ib,R_SURLAG,-1.75,ambiguous,relative change: final=initial*(1+value),Printed prefix/value conflict with percentage discussion; do not apply,"Table 3, p. 99",https://doi.org/10.1016/j.hydres.2020.09.001
+S06,Ib,V_CANMX,3.95,mm,replacement value,,"Table 3, p. 99",https://doi.org/10.1016/j.hydres.2020.09.001
+S06,Ib,V_CH_K2,35,mm/h,replacement value,,"Table 3, p. 99",https://doi.org/10.1016/j.hydres.2020.09.001
+S06,Ib,V_CH_N2,0.1875,s/m^(1/3),replacement value,,"Table 3, p. 99",https://doi.org/10.1016/j.hydres.2020.09.001
+S07,Subarnarekha / Ghatsila,V_CH_K2,21.84,mm/h,replacement value,,"Table 5, p. 213",https://journal.gnest.org/sites/default/files/Submissions/gnest_03191/gnest_03191_published.pdf
+S07,Subarnarekha / Ghatsila,V_ALPHA_BF,0.28,day^-1,replacement value,,"Table 5, p. 213",https://journal.gnest.org/sites/default/files/Submissions/gnest_03191/gnest_03191_published.pdf
+S07,Subarnarekha / Ghatsila,V_CH_N2,0.12,s/m^(1/3),replacement value,,"Table 5, p. 213",https://journal.gnest.org/sites/default/files/Submissions/gnest_03191/gnest_03191_published.pdf
+S07,Subarnarekha / Ghatsila,R_SOL_AWC,0.45,dimensionless,relative change: final=initial*(1+value),,"Table 5, p. 213",https://journal.gnest.org/sites/default/files/Submissions/gnest_03191/gnest_03191_published.pdf
+S07,Subarnarekha / Ghatsila,R_CN2,0.01,dimensionless,relative change: final=initial*(1+value),,"Table 5, p. 213",https://journal.gnest.org/sites/default/files/Submissions/gnest_03191/gnest_03191_published.pdf
+S07,Subarnarekha / Ghatsila,R_ESCO,-0.12,dimensionless,relative change: final=initial*(1+value),,"Table 5, p. 213",https://journal.gnest.org/sites/default/files/Submissions/gnest_03191/gnest_03191_published.pdf
+S07,Subarnarekha / Ghatsila,R_MSK_X,0.34,dimensionless,relative change: final=initial*(1+value),,"Table 5, p. 213",https://journal.gnest.org/sites/default/files/Submissions/gnest_03191/gnest_03191_published.pdf
+S07,Subarnarekha / Ghatsila,R_GW_DELAY,0.06,relative fraction,relative change: final=initial*(1+value),Increase starting lag by 6%,"Table 5, p. 213",https://journal.gnest.org/sites/default/files/Submissions/gnest_03191/gnest_03191_published.pdf
+S07,Subarnarekha / Ghatsila,R_GWQMN,0.05,relative fraction,relative change: final=initial*(1+value),Increase starting threshold by 5%,"Table 5, p. 213",https://journal.gnest.org/sites/default/files/Submissions/gnest_03191/gnest_03191_published.pdf
+S07,Subarnarekha / Ghatsila,R_SOL_K,-0.13,dimensionless,relative change: final=initial*(1+value),,"Table 5, p. 213",https://journal.gnest.org/sites/default/files/Submissions/gnest_03191/gnest_03191_published.pdf
+S07,Subarnarekha / Ghatsila,R_MSK_CO2,0.03,dimensionless,relative change: final=initial*(1+value),,"Table 5, p. 213",https://journal.gnest.org/sites/default/files/Submissions/gnest_03191/gnest_03191_published.pdf
+S07,Subarnarekha / Ghatsila,V_SURLAG,11.51,days,replacement value,,"Table 5, p. 213",https://journal.gnest.org/sites/default/files/Submissions/gnest_03191/gnest_03191_published.pdf
+S07,Subarnarekha / Ghatsila,R_OV_N,0.20,dimensionless,relative change: final=initial*(1+value),,"Table 5, p. 213",https://journal.gnest.org/sites/default/files/Submissions/gnest_03191/gnest_03191_published.pdf
+S07,Subarnarekha / Ghatsila,R_MSK_CO1,-0.08,dimensionless,relative change: final=initial*(1+value),,"Table 5, p. 213",https://journal.gnest.org/sites/default/files/Submissions/gnest_03191/gnest_03191_published.pdf
+S08,1995 LULC,v_ALPHA_BNK,0.949,day^-1,replacement value,,"Table 3, PDF p. 7",https://dspace.nitrkl.ac.in/dspace/bitstream/2080/2948/1/2018_STIWM_ADas_Impact.pdf
+S08,1995 LULC,r_CN2,0.150,dimensionless,relative change: final=initial*(1+value),,"Table 3, PDF p. 7",https://dspace.nitrkl.ac.in/dspace/bitstream/2080/2948/1/2018_STIWM_ADas_Impact.pdf
+S08,1995 LULC,r_SOL_AWC,0.063,dimensionless,relative change: final=initial*(1+value),,"Table 3, PDF p. 7",https://dspace.nitrkl.ac.in/dspace/bitstream/2080/2948/1/2018_STIWM_ADas_Impact.pdf
+S08,1995 LULC,v_CH_K2,117.625,mm/h,replacement value,,"Table 3, PDF p. 7",https://dspace.nitrkl.ac.in/dspace/bitstream/2080/2948/1/2018_STIWM_ADas_Impact.pdf
+S08,1995 LULC,r_SOL_K,-0.782,dimensionless,relative change: final=initial*(1+value),,"Table 3, PDF p. 7",https://dspace.nitrkl.ac.in/dspace/bitstream/2080/2948/1/2018_STIWM_ADas_Impact.pdf
+S08,1995 LULC,v_ESCO,0.875,dimensionless,replacement value,,"Table 3, PDF p. 7",https://dspace.nitrkl.ac.in/dspace/bitstream/2080/2948/1/2018_STIWM_ADas_Impact.pdf
+S08,2013 LULC,v_GW_DELAY,171.539,days,replacement value,,"Table 5, PDF p. 9",https://dspace.nitrkl.ac.in/dspace/bitstream/2080/2948/1/2018_STIWM_ADas_Impact.pdf
+S08,2013 LULC,r_CN2,0.070,dimensionless,relative change: final=initial*(1+value),,"Table 5, PDF p. 9",https://dspace.nitrkl.ac.in/dspace/bitstream/2080/2948/1/2018_STIWM_ADas_Impact.pdf
+S08,2013 LULC,r_SOL_K,0.097,dimensionless,relative change: final=initial*(1+value),,"Table 5, PDF p. 9",https://dspace.nitrkl.ac.in/dspace/bitstream/2080/2948/1/2018_STIWM_ADas_Impact.pdf
+S08,2013 LULC,v_ALPHA_BF,0.463,day^-1,replacement value,,"Table 5, PDF p. 9",https://dspace.nitrkl.ac.in/dspace/bitstream/2080/2948/1/2018_STIWM_ADas_Impact.pdf
+S08,2013 LULC,v_GW_REVAP,0.016,dimensionless,replacement value,,"Table 5, PDF p. 9",https://dspace.nitrkl.ac.in/dspace/bitstream/2080/2948/1/2018_STIWM_ADas_Impact.pdf
+S09,"Brahmani and Baitarani, basin assignment unspecified",CN2,+4%,relative percent,adjusted value or explicit percentage as printed,,Slide 6,https://swat.tamu.edu/media/115956/4-visakh_swat-e4-session.pdf
+S09,"Brahmani and Baitarani, basin assignment unspecified",GWQMN,3000,mm,adjusted value or explicit percentage as printed,,Slide 6,https://swat.tamu.edu/media/115956/4-visakh_swat-e4-session.pdf
+S09,"Brahmani and Baitarani, basin assignment unspecified",GW_DELAY,200,days,adjusted value or explicit percentage as printed,,Slide 6,https://swat.tamu.edu/media/115956/4-visakh_swat-e4-session.pdf
+S09,"Brahmani and Baitarani, basin assignment unspecified",GW_REVAP,+9%,relative percent,adjusted value or explicit percentage as printed,,Slide 6,https://swat.tamu.edu/media/115956/4-visakh_swat-e4-session.pdf
+S09,"Brahmani and Baitarani, basin assignment unspecified",SURLAG,11,days,adjusted value or explicit percentage as printed,,Slide 6,https://swat.tamu.edu/media/115956/4-visakh_swat-e4-session.pdf
+S09,"Brahmani and Baitarani, basin assignment unspecified",ESCO,0.01,dimensionless,adjusted value or explicit percentage as printed,,Slide 6,https://swat.tamu.edu/media/115956/4-visakh_swat-e4-session.pdf
+S09,"Brahmani and Baitarani, basin assignment unspecified",SOL_AWC,+9%,relative percent,adjusted value or explicit percentage as printed,,Slide 6,https://swat.tamu.edu/media/115956/4-visakh_swat-e4-session.pdf
+S09,"Brahmani and Baitarani, basin assignment unspecified",CH_K2,-3%,relative percent,adjusted value or explicit percentage as printed,,Slide 6,https://swat.tamu.edu/media/115956/4-visakh_swat-e4-session.pdf
+S09,"Brahmani and Baitarani, basin assignment unspecified",SLSUBBSN,62,m,adjusted value or explicit percentage as printed,,Slide 6,https://swat.tamu.edu/media/115956/4-visakh_swat-e4-session.pdf
+S09,"Brahmani and Baitarani, basin assignment unspecified",ALPHA_BF,0.75,day^-1,adjusted value or explicit percentage as printed,,Slide 6,https://swat.tamu.edu/media/115956/4-visakh_swat-e4-session.pdf
+S10,A (Sankh + Koel Karo),quick_runoff_fraction,0.75,dimensionless,reported final value,,"Table 14, p. 27",https://icid-ciid.org/icid_data_web/cpsp_report2_web.pdf
+S10,A (Sankh + Koel Karo),excess_rainfall_groundwater_fraction,0.25,dimensionless,reported final value,,"Table 14, p. 27",https://icid-ciid.org/icid_data_web/cpsp_report2_web.pdf
+S10,A (Sankh + Koel Karo),soil_moisture_depletion_multiplier,1,dimensionless,reported final value,,"Table 14, p. 27",https://icid-ciid.org/icid_data_web/cpsp_report2_web.pdf
+S10,A (Sankh + Koel Karo),groundwater_recession,0.6,time convention unspecified,reported final value,Monthly model; no exact conversion attempted,"Table 14, p. 27",https://icid-ciid.org/icid_data_web/cpsp_report2_web.pdf
+S10,B,quick_runoff_fraction,0.65,dimensionless,reported final value,,"Table 14, p. 27",https://icid-ciid.org/icid_data_web/cpsp_report2_web.pdf
+S10,B,excess_rainfall_groundwater_fraction,0.35,dimensionless,reported final value,,"Table 14, p. 27",https://icid-ciid.org/icid_data_web/cpsp_report2_web.pdf
+S10,B,soil_moisture_depletion_multiplier,1,dimensionless,reported final value,,"Table 14, p. 27",https://icid-ciid.org/icid_data_web/cpsp_report2_web.pdf
+S10,B,groundwater_recession,0.5,time convention unspecified,reported final value,Monthly model; no exact conversion attempted,"Table 14, p. 27",https://icid-ciid.org/icid_data_web/cpsp_report2_web.pdf
+S10,C,quick_runoff_fraction,0.65,dimensionless,reported final value,,"Table 14, p. 27",https://icid-ciid.org/icid_data_web/cpsp_report2_web.pdf
+S10,C,excess_rainfall_groundwater_fraction,0.35,dimensionless,reported final value,,"Table 14, p. 27",https://icid-ciid.org/icid_data_web/cpsp_report2_web.pdf
+S10,C,soil_moisture_depletion_multiplier,1,dimensionless,reported final value,,"Table 14, p. 27",https://icid-ciid.org/icid_data_web/cpsp_report2_web.pdf
+S10,C,groundwater_recession,0.4,time convention unspecified,reported final value,Monthly model; no exact conversion attempted,"Table 14, p. 27",https://icid-ciid.org/icid_data_web/cpsp_report2_web.pdf
+S10,D,quick_runoff_fraction,0.7,dimensionless,reported final value,,"Table 14, p. 27",https://icid-ciid.org/icid_data_web/cpsp_report2_web.pdf
+S10,D,excess_rainfall_groundwater_fraction,0.3,dimensionless,reported final value,,"Table 14, p. 27",https://icid-ciid.org/icid_data_web/cpsp_report2_web.pdf
+S10,D,soil_moisture_depletion_multiplier,1,dimensionless,reported final value,,"Table 14, p. 27",https://icid-ciid.org/icid_data_web/cpsp_report2_web.pdf
+S10,D,groundwater_recession,0.3,time convention unspecified,reported final value,Monthly model; no exact conversion attempted,"Table 14, p. 27",https://icid-ciid.org/icid_data_web/cpsp_report2_web.pdf
+S11,Altuma,r_CN2,0.02,dimensionless,relative change: final=initial*(1+value),,"Table 2, p. 2798","https://ijcmas.com/7-5-2018/J.%20Padhiary,%20et%20al.pdf"
+S11,Altuma,v_ALPHA_BF,0.20,day^-1,replacement value,,"Table 2, p. 2798","https://ijcmas.com/7-5-2018/J.%20Padhiary,%20et%20al.pdf"
+S11,Altuma,a_GW_DELAY,250,days,additive change: final=initial+value,,"Table 2, p. 2798","https://ijcmas.com/7-5-2018/J.%20Padhiary,%20et%20al.pdf"
+S11,Altuma,a_GWQMN,2500,mm,additive change: final=initial+value,,"Table 2, p. 2798","https://ijcmas.com/7-5-2018/J.%20Padhiary,%20et%20al.pdf"
+S11,Altuma,v_ESCO,0.1,dimensionless,replacement value,,"Table 2, p. 2798","https://ijcmas.com/7-5-2018/J.%20Padhiary,%20et%20al.pdf"
+S11,Altuma,r_SOL_AWC,20,ambiguous,relative change: final=initial*(1+value),No percent sign printed; do not apply literally,"Table 2, p. 2798","https://ijcmas.com/7-5-2018/J.%20Padhiary,%20et%20al.pdf"
+S11,Altuma,v_GW_REVAP,0.19,dimensionless,replacement value,,"Table 2, p. 2798","https://ijcmas.com/7-5-2018/J.%20Padhiary,%20et%20al.pdf"
+S11,Altuma,v_REVAPMN,0.15,mm as defined,replacement value,,"Table 2, p. 2798","https://ijcmas.com/7-5-2018/J.%20Padhiary,%20et%20al.pdf"
+S11,Altuma,v_SURLAG,3,days,replacement value,,"Table 2, p. 2798","https://ijcmas.com/7-5-2018/J.%20Padhiary,%20et%20al.pdf"
+S12,Nagavali,r_CN2,-0.088,dimensionless,relative change: final=initial*(1+value),,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Nagavali,v_ALPHA_BF,0.642,day^-1,replacement value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Nagavali,a_GW_DELAY,84.3,days,additive change: final=initial+value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Nagavali,a_GWQMN,5,mm,additive change: final=initial+value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Nagavali,v_GW_REVAP,0.053,dimensionless,replacement value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Nagavali,a_REVAPMN,-498.75,mm,additive change: final=initial+value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Nagavali,v_ALPHA_BF_D,0.45,day^-1,replacement value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Nagavali,a_RCHRG_DP,-0.019,dimensionless,additive change: final=initial+value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Nagavali,r_SOL_AWC,0.04,dimensionless,relative change: final=initial*(1+value),,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Nagavali,v_ESCO,0.53,dimensionless,replacement value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Nagavali,v_CANMX,0.45,mm,replacement value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Nagavali,v_CH_N2,0.033,s/m^(1/3),replacement value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Nagavali,v_CH_K2,74.75,mm/h,replacement value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Nagavali,v_CH_K1,73.25,mm/h,replacement value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Nagavali,v_CH_N1,0.19,s/m^(1/3),replacement value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Vamsadhara,r_CN2,-0.092,dimensionless,relative change: final=initial*(1+value),,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Vamsadhara,v_ALPHA_BF,0.093,day^-1,replacement value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Vamsadhara,a_GW_DELAY,-11.1,days,additive change: final=initial+value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Vamsadhara,a_GWQMN,-345,mm,additive change: final=initial+value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Vamsadhara,v_GW_REVAP,0.172,dimensionless,replacement value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Vamsadhara,a_REVAPMN,123.75,mm,additive change: final=initial+value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Vamsadhara,v_ALPHA_BF_D,0.687,day^-1,replacement value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Vamsadhara,a_RCHRG_DP,-0.036,dimensionless,additive change: final=initial+value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Vamsadhara,r_SOL_AWC,-0.029,dimensionless,relative change: final=initial*(1+value),,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Vamsadhara,v_ESCO,0.58,dimensionless,replacement value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Vamsadhara,v_CANMX,9.35,mm,replacement value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Vamsadhara,v_CH_N2,0.084,s/m^(1/3),replacement value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Vamsadhara,v_CH_K2,24.25,mm/h,replacement value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Vamsadhara,v_CH_K1,91.75,mm/h,replacement value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S12,Vamsadhara,v_CH_N1,0.15,s/m^(1/3),replacement value,,"Table 4, PDF pp. 9–10",https://ssl.tamu.edu/media/97136/water-14-02960.pdf
+S13,Lower Damodar,n_channel,0.037,s/m^(1/3),reported final value,,"Publisher indexed methods/results, fitted roughness",https://doi.org/10.1080/02626667.2014.884718
+S13,Lower Damodar,n_floodplain,0.038,s/m^(1/3),reported final value,Not main-channel roughness,"Publisher indexed methods/results, fitted roughness",https://doi.org/10.1080/02626667.2014.884718
+S14,composite B1,CN,71,dimensionless,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,composite B1,initial_abstraction,50.9,mm,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,composite B1,impervious_area,25,percent,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,composite B1,UH_lag,2178,minutes,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,composite B1,baseflow_month_01,14.2,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,composite B1,baseflow_month_02,8.5,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,composite B1,baseflow_month_03,7.8,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,composite B1,baseflow_month_04,8.5,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,composite B1,baseflow_month_05,5.7,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,composite B1,baseflow_month_06,11.3,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,composite B1,baseflow_month_07,17,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,composite B1,baseflow_month_08,25.5,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,composite B1,baseflow_month_09,28.37,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,composite B1,baseflow_month_10,25.71,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,composite B1,baseflow_month_11,17.29,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,composite B1,baseflow_month_12,11.43,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S1,CN,74,dimensionless,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S1,initial_abstraction,34,mm,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S1,impervious_area,20,percent,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S1,UH_lag,1210,minutes,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S1,baseflow_month_01,5.7,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S1,baseflow_month_02,5.4,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S1,baseflow_month_03,3.1,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S1,baseflow_month_04,2.8,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S1,baseflow_month_05,2.3,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S1,baseflow_month_06,3.7,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S1,baseflow_month_07,5.8,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S1,baseflow_month_08,22.7,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S1,baseflow_month_09,28.37,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S1,baseflow_month_10,25.71,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S1,baseflow_month_11,14.29,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S1,baseflow_month_12,8.9,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S2,CN,67,dimensionless,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S2,initial_abstraction,40.64,mm,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S2,impervious_area,12,percent,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S2,UH_lag,2280,minutes,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S2,baseflow_month_01,6.4,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S2,baseflow_month_02,5.2,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S2,baseflow_month_03,3.4,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S2,baseflow_month_04,2.8,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S2,baseflow_month_05,2.6,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S2,baseflow_month_06,3.7,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S2,baseflow_month_07,5.6,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S2,baseflow_month_08,17,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S2,baseflow_month_09,26,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S2,baseflow_month_10,23.71,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S2,baseflow_month_11,15.6,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S2,baseflow_month_12,8.5,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S3,CN,78,dimensionless,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S3,initial_abstraction,25.4,mm,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S3,impervious_area,7,percent,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S3,UH_lag,2000,minutes,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S3,baseflow_month_01,7.1,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S3,baseflow_month_02,7.8,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S3,baseflow_month_03,4.1,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S3,baseflow_month_04,3.4,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S3,baseflow_month_05,2.5,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S3,baseflow_month_06,7.1,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S3,baseflow_month_07,7.6,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S3,baseflow_month_08,25.5,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S3,baseflow_month_09,28.03,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S3,baseflow_month_10,25,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S3,baseflow_month_11,15.6,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,distributed S3,baseflow_month_12,9.9,m3/s,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,J1–J2,Muskingum_K,10,hours,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,J1–J2,Muskingum_X,0.17,dimensionless,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,J2–outlet,Muskingum_K,7,hours,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
+S14,J2–outlet,Muskingum_X,0.3,dimensionless,reported final value,,"Tables 3–4, p. 683",https://mausamjournal.imd.gov.in/index.php/MAUSAM/article/download/56/55/230
