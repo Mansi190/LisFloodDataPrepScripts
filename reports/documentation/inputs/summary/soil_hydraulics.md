@@ -6,7 +6,7 @@ Implementation: [soil_hydraulics.py](../../../../scripts/pipeline/soil_hydraulic
 
 ## Generation status
 
-Updated 2026-11-16. Direct GEE GeoTIFF downloads configured at 250 m in the model CRS, using the shared ee_export_tiled helper. Array-based TIFF reconstruction and DNS overrides removed at user request. A fresh download was attempted, but normal hostname lookup for oauth2.googleapis.com still fails in this command session. Existing basin maps are from the previous native-grid array-download run; they have not been regenerated with this revised source workflow. Historical calibration inputs/results and the remote spreadsheet are unchanged.
+Updated 2026-11-23. Successfully downloaded all six SoilGrids predictors through the shared GEE GeoTIFF exporter at 250 m in EPSG:32645 and regenerated all 25 hydraulic maps and matching TIFFs. The run used the installed `lisflood-pcraster` environment because `lisflood-preparation` lacks `earthengine-api`. Previous products are preserved in `inputs_to_lisflood/raw/soilhyd_archive/20261122T223604580441Z/`. Current source, code and output details are recorded in `maps/soilhyd/soil_hydraulic_provenance.json`. Historical calibration inputs and results remain unchanged.
 
 ## Inputs and units
 
@@ -92,4 +92,4 @@ Tests cover all five equations, the exact sand threshold, pH/CEC sensitivity, th
 
 The DNS helper and its tests were deleted at the user's request. Normal system hostname resolution is used, just as in the other scripts. No NumPy-array download or source-TIFF reconstruction remains. A live attempt with the restored GeoTIFF workflow failed during Earth Engine authentication because `oauth2.googleapis.com` could not be resolved in this command session, before any export request. This is separate from the earlier custom-projection export error; the revised request uses the model’s ordinary EPSG CRS.
 
-Run the generator from a terminal with working DNS and Earth Engine credentials. The earlier 25 maps are retained, with their original provenance, until a successful re-export and regeneration replaces them. Their earlier validation does not validate the revised download workflow. Local verification now comprises 17 tests, including preservation of the shared exporter's downloaded TIFF bytes and the scientific/file-generation checks.
+The 2026-11-23 run succeeded using normal system hostname resolution and existing Earth Engine credentials. All six new GeoTIFF caches are now available for offline regeneration. All 24 channel and soil preparation tests passed in `lisflood-preparation`. Rebuild cropped calibration inputs and initial states before using these maps in a new calibration.

@@ -169,9 +169,11 @@ a new calibration. Existing experiment settings/results are historical.
 The soil downloader now uses the same shared GEE GeoTIFF exporter as the
 other scripts, requesting six bands per predictor at 250 m in the model CRS.
 The array-reconstruction path and DNS helper have been removed at the user's
-request. Existing basin maps are retained from the previous download workflow;
-fresh GeoTIFF re-export and regeneration remain pending because normal DNS
-lookup fails in this command session. Run from a terminal with working DNS.
-The offline option requires the new GeoTIFF cache, not the prior native cache.
-Run the 17 scientific, exporter-contract and file-generation checks with
-`python -m unittest discover -s tests -v`.
+request. The basin maps were successfully regenerated on 2026-11-23 using the installed
+`lisflood-pcraster` environment and normal DNS. All six new GeoTIFF caches are
+available for offline regeneration. The local `lisflood-preparation` environment
+currently lacks `earthengine-api`; use the complete preparation dependencies for
+network downloads. The previous maps are archived under
+`inputs_to_lisflood/raw/soilhyd_archive/20261122T223604580441Z/`.
+All 24 channel and soil scientific, exporter-contract and file-generation tests
+passed with `python -m unittest discover -s tests -v`.
