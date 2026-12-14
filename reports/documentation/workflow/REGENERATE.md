@@ -7,10 +7,23 @@ Linux environment with PCRaster support. Allocate disk space for downloaded raw
 data, aligned forcing, cropped forcing, and calibration outputs. These remain
 outside Git even when they are stored under this checkout.
 
-These commands prepare the fresh **single-gauge 4120998630** profile. The older
-multi-station launcher in `Calibration/README.md` is a different experiment.
+These commands prepare the fresh **single-gauge 4120998630** profile. The multi-station workspace allocator is `scripts/calibration/run_workspace.py`.
 Run from the repository root. Do not regenerate shared inputs in a checkout
 where calibration is already running.
+
+## Regional files
+
+Each HydroBASINS selection has its own `regions/lev<level>_<id>_<extent>/`
+directory. The boundary is in `roi/`, model inputs in `inputs/`, GRRR discharge and gauge
+location files in `GRRR/`, and standalone model results in `outputs/`. Each
+calibration workspace keeps its settings, trial discharges and calibrated
+results together under `calibration/`. Figures go in `plots/` and analyses in
+`reports/`. Sankh's historical runs are in `calibration/experiments/`.
+
+Select an ROI for the pipeline with `LISFLOOD_BASIN_LEVEL`,
+`LISFLOOD_BASIN_ID`, and `LISFLOOD_BASIN_EXTENT`. The following commands
+use the Sankh single-gauge profile. The shared model-output reference accepts
+`?region=lev12_4121059830_catchment` to display Gunupur's generated plots.
 
 ## 1. Clone and install
 
@@ -66,7 +79,7 @@ python scripts/pipeline/pipeline.py
 python scripts/pipeline/pipeline.py --check
 python scripts/calibration/grrr_discharge_for_gauges.py \
   --ids hybas_4120998630 --start 2003-01-01 --end 2020-12-31 \
-  --out Calibration/study_areas/4061001260/grrr_selected_2003_2020.csv
+  --out regions/lev6_4061001260_single/GRRR/grrr_selected_2003_2020.csv
 ```
 
 Individual pipeline steps are available through `--step` (for example `--step
@@ -78,11 +91,11 @@ Git does not carry copies of the downloaded data.
 
 ```sh
 python scripts/calibration/prepare_regenerated_single_gauge.py \
-  --reference Calibration/study_areas/4061001260/grrr_selected_2003_2020.csv \
-  --out Calibration/study_areas/4061001260/experiments/regenerated_4120998630
+  --reference regions/lev6_4061001260_single/GRRR/grrr_selected_2003_2020.csv \
+  --out regions/lev6_4061001260_single/calibration/experiments/single_gauge_new_run
 ```
 
-This uses the recorded station-1 coordinates in `Calibration/study_areas/4061001260/stations.csv`,
+This uses the recorded station-1 coordinates in `regions/lev6_4061001260_single/calibration/stations.csv`,
 derives its full upstream catchment from the regenerated LDD, crops the forcing
 and static maps, and extends channel coverage using the existing diagnostic
 method. There are no nested inflows and no dependency on an archived calibration
@@ -93,14 +106,14 @@ The fresh preparation normalizes the four land-cover classes, binds separate
 rice/irrigation fractions to zero, and checks grid alignment, forcing dates,
 channel connectivity, and reference coverage. It creates a new parameter
 population configuration and excludes previous optimizer history. Keep the
-adjacent `regenerated_4120998630_inputs/` folder: the experiment links to its
+adjacent `single_gauge_new_run_inputs/` folder: the experiment links to its
 large forcing files. Existing destination folders are never overwritten.
 
 ## 5. Preflight, calibration, and validation
 
 ```sh
 python scripts/calibration/run_fresh_single_gauge.py \
-  Calibration/study_areas/4061001260/experiments/regenerated_4120998630 start --workers 9
+  regions/lev6_4061001260_single/calibration/experiments/single_gauge_new_run start --workers 9
 ```
 
 `start` runs the full-period water-balance preflight and only starts calibration
@@ -117,7 +130,7 @@ Once calibration completes, validation is a separate command:
 
 ```sh
 python scripts/calibration/run_fresh_single_gauge.py \
-  Calibration/study_areas/4061001260/experiments/regenerated_4120998630 validate
+  regions/lev6_4061001260_single/calibration/experiments/single_gauge_new_run validate
 ```
 
 Calibration uses 2006–2015; validation uses 2016–2020 without resetting states.
@@ -128,7 +141,7 @@ screen does not establish initialization convergence or discharge accuracy.
 ## Git storage
 
 Generated `.nc`, `.map`, `.tif`, `.tss`, figures, data folders, experiment
-folders, and reports `generated/` folders are ignored. Display source scripts
+folders, and generated regional reports are ignored. Display source scripts
 and the hand-maintained HTML report shell remain tracked. Local files remain
 available after `git rm --cached`; no simulation data needs to be deleted.
 
@@ -174,6 +187,6 @@ request. The basin maps were successfully regenerated on 2026-11-23 using the in
 available for offline regeneration. The local `lisflood-preparation` environment
 currently lacks `earthengine-api`; use the complete preparation dependencies for
 network downloads. The previous maps are archived under
-`inputs_to_lisflood/raw/soilhyd_archive/20261122T223604580441Z/`.
+`regions/lev6_4061001260_single/inputs/raw/soilhyd_archive/20261122T223604580441Z/`.
 All 24 channel and soil scientific, exporter-contract and file-generation tests
 passed with `python -m unittest discover -s tests -v`.

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calibration results</title>
+  <style>
+    body { font: 1rem/1.5 system-ui, sans-serif; color: #173432; max-width: 64rem; margin: 3rem auto; padding: 0 1rem; }
+    h1 { font-size: 1.8rem; }
+    section { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; padding: .65rem; border-bottom: 1px solid #cbd7d5; }
+    a { color: #16645b; }
+  </style>
+</head>
+<body>
+  <h1>Calibration results</h1>
+  <section aria-label="Published results">
+    <table>
+      <thead><tr><th>Experiment</th><th>Date</th><th>Gauge</th><th>Best KGE</th><th>Results</th></tr></thead>
+      <tbody id="results"></tbody>
+    </table>
+  </section>
+  <script src="catalog.js"></script>
+  <script>
+    for (const entry of window.CALIBRATION_CATALOG) {
+      const row = document.getElementById('results').insertRow();
+      for (const value of [entry.title, entry.date, entry.gauge, entry.kge?.toFixed(3) ?? '—']) {
+        row.insertCell().textContent = value;
+      }
+      const cell = row.insertCell();
+      function link(label, filename) {
+        const anchor = document.createElement('a');
+        anchor.href = entry.path + '/' + filename;
+        anchor.textContent = label;
+        cell.append(anchor);
+      }
+      link('Snapshot', 'snapshot.json');
+      if (entry.flow) {
+        cell.append(' · ');
+        link('Daily discharge', 'daily_comparison.csv');
+      }
+    }
+  </script>
+</body>
+</html>

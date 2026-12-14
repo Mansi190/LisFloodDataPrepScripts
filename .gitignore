@@ -4,16 +4,7 @@ __pycache__/
 *.py[cod]
 .DS_Store
 
-# Generated calibration inputs, runs, diagnostics, and caches
-/Calibration/calibration_*/
-/Calibration/catchments/
-/Calibration/logs/
-/Calibration/temp/
-/Calibration/summary/
-/Calibration/grrr_selected_*.csv
-/Calibration/gauge_placement_audit.csv
-/Calibration/preparation_manifest.json
-/Calibration/validation_report.json
+# Generated logs, process IDs, and backups
 *.log
 *.pid
 *.bak
@@ -50,14 +41,32 @@ __pycache__/
 
 # Regenerated datasets, experiments, and simulation outputs
 /inputs/
-/inputs_to_lisflood/
+/inputs_to_lisflood
+/regions/*/*
+# Keep versioned study definitions, reference discharge, and atlas sources.
+!/regions/lev6_4061001260_single/calibration/
+/regions/*/calibration/*
+!/regions/*/calibration/FOLLOW_UP.md
+!/regions/*/calibration/grrr_selected_2003_2020.csv
+!/regions/*/calibration/settings_calibration.txt
+!/regions/*/calibration/stations.csv
+!/regions/*/calibration/study_area.json
+!/regions/*/calibration/templates/
+!/regions/lev6_4061001260_single/GRRR/
+/regions/*/GRRR/*
+!/regions/*/GRRR/grrr_selected_2003_2020.csv
+!/regions/lev6_4061001260_single/roi/
+/regions/*/roi/*
+!/regions/*/roi/calibration_footprint/
+!/regions/*/reports/
+/regions/*/reports/*
+!/regions/*/reports/calibration_dashboard/
+!/regions/*/reports/calibration_dashboard/**/*.png
+!/regions/*/reports/atlas/
+!/regions/*/reports/glofas_comparision/
+/glofas_parameter_comparision/gunupur_inputs
 /outputs/
 /shapefiles/
-/Calibration/experiments/
-/Calibration/tools/
-/Calibration/observed_discharges.csv
-/Calibration/stations_data.csv
-/Calibration/stations_links.csv
 /streamflow/**/*.csv
 *.nc4
 *.asc
@@ -79,14 +88,12 @@ venv/
 .pytest_cache/
 /Notes
 
-# Study-area calibration layout
-/Calibration/study_areas/*/experiments/
-/Calibration/study_areas/*/catchments/
-/Calibration/study_areas/*/summary/
-/Calibration/study_areas/*/temp/
-/Calibration/study_areas/*/observed_discharges.csv
-/Calibration/study_areas/*/stations_data.csv
-/Calibration/study_areas/*/stations_links.csv
-
 # Historical display migration record
 /reports/shared/migration_paths.json
+
+!/regions/lev12_4121059830_catchment/calibration/
+/regions/lev12_4121059830_catchment/calibration/*
+!/regions/lev12_4121059830_catchment/calibration/run_01/
+/regions/lev12_4121059830_catchment/calibration/run_01/*
+!/regions/lev12_4121059830_catchment/calibration/run_01/prepare.py
+!/regions/lev12_4121059830_catchment/calibration/run_01/start.py

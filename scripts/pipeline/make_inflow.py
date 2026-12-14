@@ -6,7 +6,7 @@ downstream until its water leaves the unit. That exit cell is the gauge's OUTFLO
 
     python scripts/pipeline/make_inflow.py --point 79.7255,12.7089
 
-Outputs in --out-dir (default inputs_to_lisflood/inflow/):
+Outputs in the selected region (or --out-dir):
     basin_<HYBAS_ID>.shp     the area
     gauges_in_basin.csv      gauges found inside it
     outflow_points.csv       gauge -> outflow point (lon/lat), path length, status
@@ -50,14 +50,14 @@ def parse_args():
     p.add_argument("--level", type=int, default=12, help="HydroBASINS level (default 12)")
     p.add_argument("--gauges", default=os.path.join(
         _cfg.REPO_ROOT, "streamflow", "google", "floodhub_high_conf_noncwc_gauges_india.csv"))
-    p.add_argument("--out-dir", default=os.path.join(_cfg.BASE_DIR, "inflow"))
+    p.add_argument("--out-dir", help="Override the regional inflow output directory")
     p.add_argument("--snap-m", type=float, default=150.0,
                    help="radius for putting a gauge on the channel (default 150)")
     p.add_argument("--force-dem", action="store_true")
     return p.parse_args()
 
 
-def get_basin(args, out_dir):
+def get_basin(args):
     """HydroBASINS unit at the point -> (GeoDataFrame 4326, hybas_id, shapefile path)."""
     import ee
     import geopandas as gpd
@@ -77,13 +77,16 @@ def get_basin(args, out_dir):
     hid = int(info["HYBAS_ID"])
     gdf = gpd.GeoDataFrame({"HYBAS_ID": [hid]},
                            geometry=[shape(ee.Feature(feat).geometry().getInfo())], crs=4326)
-    shp = os.path.join(out_dir, f"basin_{hid}.shp")
+    region = _cfg.region_directory(hid, args.level, "single")
+    roi = args.out_dir or os.path.join(region, "roi")
+    make_dirs(roi)
+    shp = os.path.join(roi, f"basin_{hid}.shp")
     gdf.to_file(shp)
     log(f"  basin {hid}: SUB_AREA={info['SUB_AREA']:,.1f} km2 -> {shp}")
     return gdf, hid, shp
 
 
-def build_ldd(basin_utm, crs, force, hid):
+def build_ldd(basin_utm, crs, force, hid, raw_dir):
     """SRTM 30 m over the basin -> (fdir, acc, transform, shape).
 
     The cache file is named after the basin: a different basin (or level) is a different
@@ -91,8 +94,8 @@ def build_ldd(basin_utm, crs, force, hid):
     """
     import ee
 
-    make_dirs(_cfg.DIR_RAW)
-    dem_tif = os.path.join(_cfg.DIR_RAW, f"basin_{hid}_dem_30m.tif")
+    make_dirs(raw_dir)
+    dem_tif = os.path.join(raw_dir, f"basin_{hid}_dem_30m.tif")
     if force or not os.path.exists(dem_tif):
         xmin, ymin, xmax, ymax = basin_utm.total_bounds
         xmin, ymin, xmax, ymax = xmin - 2000, ymin - 2000, xmax + 2000, ymax + 2000
@@ -144,13 +147,14 @@ def main():
     import geopandas as gpd
     from rasterio.features import rasterize
 
-    out_dir = args.out_dir
-    make_dirs(out_dir)
-    crs = _cfg.resolve_crs()
-    to_ll = Transformer.from_crs(crs, 4326, always_xy=True)
-
     log("STEP 1 — basin", "STEP")
-    basin, hid, shp = get_basin(args, out_dir)
+    basin, hid, shp = get_basin(args)
+    region = _cfg.region_directory(hid, args.level, "single")
+    out_dir = args.out_dir or os.path.join(region, "inputs", "inflow")
+    raw_dir = os.path.join(args.out_dir, "raw") if args.out_dir else os.path.join(region, "inputs", "raw")
+    make_dirs(out_dir)
+    crs = _cfg.TARGET_CRS or basin.estimate_utm_crs()
+    to_ll = Transformer.from_crs(crs, 4326, always_xy=True)
 
     log("STEP 2 — gauges inside it", "STEP")
     gcsv = os.path.join(out_dir, "gauges_in_basin.csv")
@@ -162,7 +166,7 @@ def main():
 
     log("STEP 3 — LDD", "STEP")
     basin_utm = basin.to_crs(crs)
-    fdir, acc, transform, shape_ = build_ldd(basin_utm, crs, args.force_dem, hid)
+    fdir, acc, transform, shape_ = build_ldd(basin_utm, crs, args.force_dem, hid, raw_dir)
     inside = rasterize([(g, 1) for g in basin_utm.geometry], out_shape=shape_,
                        transform=transform, fill=0, dtype="uint8").astype(bool)
     ldd_pcr = np.full(fdir.shape, 5, dtype=np.uint8)
@@ -203,7 +207,7 @@ def main():
     df = pd.DataFrame(rows)
     csv = os.path.join(out_dir, "outflow_points.csv")
     df.to_csv(csv, index=False)
-    png = os.path.join(out_dir, "outflow_points.png")
+    png = os.path.join(args.out_dir or os.path.join(region, "plots"), "outflow_points.png")
     plot(basin, gauges, df[df.status == "exited"] if "outflow_lon" in df else df.iloc[0:0],
          png, hid)
     log(f"wrote {csv} and {png}", "DONE")

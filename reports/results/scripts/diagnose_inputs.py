@@ -1,6 +1,6 @@
 """Read archived single-gauge inputs/results; never run or modify LISFLOOD.
 
-Run with the lisflood Python environment. Outputs are written under reports/archive/calibration/single_gauge_bias_review/.
+Run with the lisflood Python environment. Outputs are written under regions/lev6_4061001260_single/reports/single_gauge_bias_review/.
 """
 import ast
 import hashlib
@@ -16,7 +16,7 @@ import pcraster as pcr
 
 ROOT = Path(__file__).resolve().parents[3]
 ARCHIVE = ROOT.parent / (ROOT.name + ".worktrees") / "kge-volume-debugging-steps/archive/roi_lev6_4061001260/Calibration"
-OUT = ROOT / "reports/archive/calibration/single_gauge_bias_review"
+OUT = ROOT / "regions/lev6_4061001260_single/reports/single_gauge_bias_review"
 OUT.mkdir(parents=True, exist_ok=True)
 MAPS = ARCHIVE / "catchments/1/maps"
 MODULES = Path(sys.prefix) / "lib/python3.10/site-packages/lisflood/hydrological_modules"
@@ -91,7 +91,7 @@ summary["source_sha256"] = {str(f): hashlib.sha256(f.read_bytes()).hexdigest() f
 assert np.isclose(full_rate, area * .001 / 86400)
 assert np.isclose(current_rate / full_rate, chan[basin].mean())
 
-ref = pd.read_csv(ROOT / "Calibration/study_areas/4061001260/grrr_selected_2003_2020.csv", index_col=0, parse_dates=True)["hybas_4120998630"]
+ref = pd.read_csv(ROOT / "regions/lev6_4061001260_single/GRRR/grrr_selected_2003_2020.csv", index_col=0, parse_dates=True)["hybas_4120998630"]
 metrics, monthly = [], []
 for run in ["13_23", "0_47", "0_48"]:
     run_dir = ARCHIVE / "catchments/1/out" / run

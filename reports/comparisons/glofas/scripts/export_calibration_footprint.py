@@ -15,9 +15,9 @@ from shapely.geometry import shape, mapping
 from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parents[4]
-DEFAULT_RUN = ROOT/'Calibration/study_areas/4061001260/experiments/corestack50_4120998630_20261103'
-DEFAULT_OUT = ROOT/'glofas_parameter_comparision/footprint'
-DEFAULT_PREVIEW = Path(__file__).resolve().parents[1]/'generated/footprint/calibration_footprint_preview.png'
+DEFAULT_RUN = ROOT/'regions/lev6_4061001260_single/calibration/experiments/corestack50_4120998630_20261103'
+DEFAULT_OUT = ROOT/'regions/lev6_4061001260_single/roi/calibration_footprint'
+DEFAULT_PREVIEW = ROOT/'regions/lev6_4061001260_single/plots/footprint/calibration_footprint_preview.png'
 
 
 def sha(path):
@@ -36,7 +36,7 @@ def main():
     args = parser.parse_args()
     run, out = args.run.resolve(), args.out.resolve()
     mask_path = run/'catchments/1/maps/masksmall.map'
-    master_path = ROOT/'inputs_to_lisflood/maps/area.tif'
+    master_path = ROOT/'regions/lev6_4061001260_single/inputs/maps/area.tif'
     coordinate_path = run/'catchments/1/maps/chan.nc'
     source_hash = sha(mask_path)
     manifest = json.loads((run/'manifest.json').read_text())

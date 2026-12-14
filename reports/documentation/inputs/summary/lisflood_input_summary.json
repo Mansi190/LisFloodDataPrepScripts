@@ -83,7 +83,7 @@
       "sha256": "956ac0ac714025605cf08427cd4d141ce3f51f31bc401c06e7d315fe2b633e85"
     },
     {
-      "path": "Calibration/study_areas/4061001260/templates/settings_lisflood.xml",
+      "path": "regions/lev6_4061001260_single/calibration/templates/settings_lisflood.xml",
       "sha256": "2a7b09669be840aea43fc669a5084342e6bc41f28a8fbc4cda0c3b6f534ea837"
     }
   ],

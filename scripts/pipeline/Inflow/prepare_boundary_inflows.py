@@ -568,7 +568,9 @@ def main():
     write_json(output / "review_manifest.json", manifest)
     if not args.no_plots:
         log("Drawing overview and per-gauge maps")
-        plot_review(output, gauges, roi_frame, network, results, paths, entries, snapped, crs)
+        plot_dir = Path(cfg.DIR_PLOTS) / "inflow" if output == (Path(cfg.BASE_DIR) / "inflow").resolve() else output
+        plot_dir.mkdir(parents=True, exist_ok=True)
+        plot_review(plot_dir, gauges, roi_frame, network, results, paths, entries, snapped, crs)
     log(f"Review written to {output}")
     log(str(manifest["status_counts"]))
 

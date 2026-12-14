@@ -1,8 +1,8 @@
 """Render LISFLOOD run outputs to PNGs for reference/lisflood_outputs_reference.html.
 
 Scans outputs/cold (cold run) and outputs/warm (warm run) and the pipeline
-inputs, and produces one PNG per file under reports/inputs/generated/<category>/ and
-reports/results/generated/<category>/, plus shared/manifest.js that the HTML
+inputs, and produces one PNG per file under the regional plots/inputs/<category>/ and
+plots/results/<category>/, plus regional reports/manifest.js that the HTML
 reads to decide which cold/warm/input images to display.
 
 Generated file naming (deterministic, keyed by run + kind + variable stem):
@@ -44,12 +44,15 @@ GIF_FPS = 5
 # This script lives in reports/shared; the repository root is two levels up.
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(os.path.dirname(SCRIPT_DIR))
+sys.path.insert(0, os.path.join(REPO_ROOT, "scripts/pipeline"))
+import pipeline_config as cfg
+
 RUNS = {
-    "cold": os.path.join(REPO_ROOT, "outputs", "cold"),
-    "warm": os.path.join(REPO_ROOT, "outputs", "warm"),
+    "cold": os.path.join(cfg.REGION_DIR, "outputs", "cold"),
+    "warm": os.path.join(cfg.REGION_DIR, "outputs", "warm"),
 }
-DISPLAY_DIR = os.path.join(REPO_ROOT, "reports")
-MANIFEST_PATH = os.path.join(SCRIPT_DIR, "manifest.js")
+DISPLAY_DIR = cfg.DIR_PLOTS
+MANIFEST_PATH = os.path.join(cfg.REGION_DIR, "reports", "manifest.js")
 MANAGED_PREFIXES = ("cold_", "warm_", "tss_", "sa_")
 
 # ── image organisation: reports/inputs/<cat>/ and reports/results/<cat>/ ──
@@ -99,7 +102,7 @@ def output_category(stem):
     return "misc"
 
 # Pipeline INPUT directories (scanned non-recursively for .nc files)
-INPUT_DIRS = [os.path.join(REPO_ROOT, "inputs_to_lisflood", d) for d in (
+INPUT_DIRS = [os.path.join(cfg.BASE_DIR, d) for d in (
     "maps", "maps/fraction", "maps/soilhyd", "maps/table2map",
     "maps/safe_init", "meteo", "lai/forest", "lai/other",
 )]
@@ -410,7 +413,7 @@ def read_tss(path):
 
 # discharge series get a rainfall (hyetograph) overlay from the pr.nc forcing
 RAIN_OVERLAY_STEMS = {"dis", "chanqWin"}
-PR_FORCING = os.path.join(REPO_ROOT, "inputs_to_lisflood", "meteo", "pr.nc")
+PR_FORCING = os.path.join(cfg.BASE_DIR, "meteo", "pr.nc")
 
 
 def plot_tss(paths_by_run, out_png, stem):
@@ -510,9 +513,9 @@ def needs_update(out_png, sources, force):
 
 
 def _rel(top, cat, png):
-    """Relative path (from reports/) used both on disk and in the manifest."""
+    """Relative path (from the regional plots directory) used both on disk and in the manifest."""
     top = "results" if top == "outputs" else top
-    return f"{top}/generated/{cat}/{png}"
+    return f"{top}/{cat}/{png}"
 
 
 def generate(force=False, scope="all"):
@@ -604,9 +607,9 @@ def generate(force=False, scope="all"):
             manifest_plots[f"sa:{stem}"] = {"img": rel, "runs": ["input"]}
 
     # ── reporting station (gauge) overlaid on the channel network ──
-    outlets_nc = os.path.join(REPO_ROOT, "inputs_to_lisflood", "reportingStations", "outlets.nc")
+    outlets_nc = os.path.join(cfg.BASE_DIR, "reportingStations", "outlets.nc")
     if scope != "outputs" and os.path.exists(outlets_nc):
-        chan_nc = os.path.join(REPO_ROOT, "inputs_to_lisflood", "maps", "chan.nc")
+        chan_nc = os.path.join(cfg.BASE_DIR, "maps", "chan.nc")
         rel = _rel("inputs", "channels", "sa_outlets.png")
         expected.add(rel)
         out_path = target(rel)
@@ -619,11 +622,11 @@ def generate(force=False, scope="all"):
                 print(f"  FAILED {rel}: {e}", file=sys.stderr)
         manifest_plots["sa:outlets"] = {"img": rel, "runs": ["input"]}
 
-    # Remove managed PNGs (under inputs_to_lisflood/ & outputs/) whose source no longer exists
+    # Remove managed images whose source no longer exists
     removed = 0
     for top in (("inputs", "outputs") if scope == "all" else (scope,)):
         top = "results" if top == "outputs" else top
-        base = os.path.join(DISPLAY_DIR, top, "generated")
+        base = os.path.join(DISPLAY_DIR, top)
         for root, _dirs, files in os.walk(base):
             for fname in files:
                 if not (fname.endswith((".png", ".gif")) and fname.startswith(MANAGED_PREFIXES)):
@@ -645,6 +648,7 @@ def generate(force=False, scope="all"):
         "runs": {run: run_metadata(d) for run, d in RUNS.items()},
         "plots": manifest_plots,
     }
+    os.makedirs(os.path.dirname(MANIFEST_PATH), exist_ok=True)
     with open(MANIFEST_PATH, "w") as f:
         f.write("window.LISFLOOD_PLOTS = ")
         json.dump(manifest, f, indent=1)

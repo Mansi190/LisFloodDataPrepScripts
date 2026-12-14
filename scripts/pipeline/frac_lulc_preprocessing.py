@@ -5,6 +5,9 @@ LISFLOOD LULC FRACTIONS MAP GENERATOR (GEE Version)
 """
 
 import os
+from contextlib import ExitStack
+from datetime import datetime
+from tempfile import TemporaryDirectory
 import json
 from pathlib import Path
 import sys
@@ -20,8 +23,10 @@ from utils import (GridInfo, log, check_imports, make_dirs, ee_export_tiled,
 AREA_TIF        = _cfg.AREA_TIF
 OUTPUT_DIR      = _cfg.DIR_FRACTION
 RESOLUTION_M    = _cfg.RESOLUTION_M
+import glc_fcs_classes as glc
 from corestack_classes import (
-    ASSET, MAPPING_VERSION, FRACTION_CLASSES, OTHER_CLASSES, ZERO_FRACTIONS,
+    annual_source, STATIC_REFERENCE_YEAR, CORESTACK_START_YEAR,
+    get_lulc_asset, LULC_START_YEAR, LULC_YEARS, ANNUAL_FRACTIONS, MAPPING_VERSION, FRACTION_CLASSES, OTHER_CLASSES, CLASS_FRACTIONS, ZERO_FRACTIONS,
     VALID_CLASSES, EXPORT_BANDS, provenance, validate_fractions as check_fractions,
 )
 
@@ -44,13 +49,12 @@ def convert_to_netcdf(tif_paths: dict) -> dict:
             import netCDF4
             with netCDF4.Dataset(nc_path, 'r+') as ds:
                 ds.mapping_version = MAPPING_VERSION
-                ds.source_asset = ASSET
+                ds.source_asset = get_lulc_asset(STATIC_REFERENCE_YEAR)
                 ds.coverage_policy = 'recognized-area-v1'
             nc_paths[name] = nc_path
             log(f"  {name}.nc  V")
         else:
             raise RuntimeError(f"NetCDF conversion failed: {nc_path}")
-    _write_convert_script(tif_paths)
     return nc_paths
 
 def validate_alignment(tif_paths: dict, info: GridInfo):
@@ -96,14 +100,12 @@ def validate_alignment(tif_paths: dict, info: GridInfo):
     else:
         log("  All outputs pass alignment check  V  *", "DONE")
 
-def validate_fractions(results, mask):
-    check_fractions(results, mask > 0, require_classes=True, require_zero=True)
-
-
-def compute_and_download_gee_lulc(info):
-    cached = os.path.join(_cfg.DIR_RAW, 'lulc_raw_gee_classes.tif')
+def compute_and_download_gee_lulc(info, year, *, use_glc):
+    asset = glc.ASSET if use_glc else get_lulc_asset(year)
+    filename = f'glc_fcs30d_{year}.tif' if use_glc else f'lulc_raw_gee_classes_{year}_{year+1}.tif'
+    cached = os.path.join(_cfg.DIR_RAW, filename)
     if os.path.exists(cached):
-        log(f'Using cached CoreStack export: {cached}')
+        log(f'Using cached LULC export: {cached}')
         return cached  # Schema/source checks happen before local processing.
     log("STEP 2 - Computing LULC fractions in GEE...", "STEP")
     
@@ -127,67 +129,62 @@ def compute_and_download_gee_lulc(info):
         geodesic=False
     )
 
-    lulc10m = ee.Image(ASSET)
-    lulc_label = lulc10m.select('predicted_label')
-
-    # Include background/masked pixels in the coverage audit.
-    lulc_label = lulc_label.unmask(0)
-    def class_mask(classes):
-        return lulc_label.remap(list(classes), [1] * len(classes), 0)
-
-    # Process categorical LULC (Mode)
-    lulc30m = lulc_label \
-        .reduceResolution(reducer=ee.Reducer.mode(), maxPixels=1024) \
-        .reproject(crs=str(info.crs), scale=_cfg.RESOLUTION_M) \
-        .rename('lulc')
-
-    # Function to process Fractions (Mean)
-    def calculateFraction(image, name):
-        return image.reduceResolution(reducer=ee.Reducer.mean(), maxPixels=1024) \
-                    .reproject(crs=str(info.crs), scale=_cfg.RESOLUTION_M) \
-                    .rename(name)
-
-    combined = lulc30m.toFloat()
-    for name, classes in FRACTION_CLASSES.items():
-        combined = combined.addBands(calculateFraction(class_mask(classes), name).toFloat())
-    for class_id in OTHER_CLASSES:
-        combined = combined.addBands(calculateFraction(
-            lulc_label.eq(class_id), f"fracother_class{class_id}").toFloat())
-    combined = combined.addBands(calculateFraction(class_mask(VALID_CLASSES), 'fracvalid').toFloat())
-
-    raw_dir = _cfg.DIR_RAW
-    make_dirs(raw_dir)
-    make_dirs(OUTPUT_DIR)
-    
-    raw_tif = os.path.join(raw_dir, "lulc_raw_gee_classes.tif")
-    if not os.path.exists(raw_tif):
-        log(f"Downloading GEE LULC data to {raw_tif}...")
-        ee_export_tiled(combined, raw_tif, _cfg.RESOLUTION_M, info.crs, region)
-        import rasterio
-        with rasterio.open(raw_tif, 'r+') as dst:
-            if dst.count != len(EXPORT_BANDS):
-                raise ValueError('Incomplete CoreStack export')
-            dst.descriptions = EXPORT_BANDS
-            dst.update_tags(mapping_version=MAPPING_VERSION, source_asset=ASSET)
+    if use_glc:
+        labels = glc.labels(ee, region, year)
+        groups, valid, bands = glc.FRACTION_CLASSES, glc.VALID_CLASSES, glc.EXPORT_BANDS
     else:
-        log(f"Raw GEE data already exists: {raw_tif}")
-        
-    return raw_tif
+        labels = ee.Image(asset).select('predicted_label')
+        groups, valid, bands = FRACTION_CLASSES, VALID_CLASSES, EXPORT_BANDS
+    labels = labels.unmask(0)
 
-def process_local_lulc(raw_tif, mask_arr, info):
-    log("STEP 3 - Aligning and masking outputs to area.tif...", "STEP")
+    def class_mask(classes):
+        return labels.remap(list(classes), [1] * len(classes), 0)
+
+    def aggregate(image, name, reducer):
+        return (image.reduceResolution(reducer=reducer, maxPixels=1024)
+                .reproject(crs=str(info.crs), scale=_cfg.RESOLUTION_M).rename(name).toFloat())
+
+    masks = {name: class_mask(classes) for name, classes in groups.items()}
+    if not use_glc:
+        masks.update({f'fracother_class{c}': labels.eq(c) for c in OTHER_CLASSES})
+    masks['fracvalid'] = class_mask(valid)
+    if use_glc:
+        masks['ice'] = labels.eq(220)
+        masks['unknown'] = class_mask((*valid, *glc.FILL_CLASSES, 220)).Not()
+    images = [aggregate(image, name, ee.Reducer.mean()) for name, image in masks.items()]
+    if not use_glc:
+        images.insert(0, aggregate(labels, 'lulc', ee.Reducer.mode()))
+    combined = ee.Image.cat(*images)
+
     import rasterio
+    make_dirs(_cfg.DIR_RAW)
+    log(f"Downloading GEE LULC data to {cached}...")
+    with TemporaryDirectory(dir=_cfg.DIR_RAW) as tmp:
+        raw_tif = os.path.join(tmp, os.path.basename(cached))
+        ee_export_tiled(combined, raw_tif, _cfg.RESOLUTION_M, info.crs, region)
+        with rasterio.open(raw_tif, 'r+') as dst:
+            if dst.count != len(bands):
+                raise ValueError('Incomplete LULC export')
+            dst.descriptions = bands
+            dst.update_tags(mapping_version=glc.MAPPING_VERSION if use_glc else MAPPING_VERSION,
+                            source_asset=asset, source_band=glc.band(year) if use_glc else 'predicted_label')
+        os.replace(raw_tif, cached)
+    return cached
+
+
+def process_local_lulc(raw_tif, mask_arr, year, maps_dir, *, use_glc):
+    import rasterio
+    asset = glc.ASSET if use_glc else get_lulc_asset(year)
+    band_names = glc.EXPORT_BANDS if use_glc else EXPORT_BANDS
+    version = glc.MAPPING_VERSION if use_glc else MAPPING_VERSION
     tif_paths = {}
-    maps_dir = OUTPUT_DIR
-    
-    band_names = EXPORT_BANDS
     aligned_bands = {}
-    
     with rasterio.open(raw_tif) as src:
-        if (src.count != len(EXPORT_BANDS) or src.descriptions != EXPORT_BANDS or
-                src.tags().get('mapping_version') != MAPPING_VERSION or
-                src.tags().get('source_asset') != ASSET):
-            raise ValueError('Stale CoreStack cache: move the raw export aside and regenerate it')
+        tags = src.tags()
+        if (src.descriptions != band_names or tags.get('mapping_version') != version
+                or tags.get('source_asset') != asset
+                or (use_glc and tags.get('source_band') != glc.band(year))):
+            raise ValueError(f'Stale LULC cache: {raw_tif}')
         raw_data = src.read().astype('float32')
         for i, name in enumerate(band_names):
             band_arr = raw_data[i]
@@ -209,36 +206,42 @@ def process_local_lulc(raw_tif, mask_arr, info):
             aligned_bands[name] = aligned
 
     domain = mask_arr > 0
+    if use_glc:
+        for key, label in [('ice', 'permanent ice/snow (220)'), ('unknown', 'unmapped labels')]:
+            count = np.count_nonzero(aligned_bands.pop(key)[domain] > 0)
+            if count:
+                raise ValueError(f'GLC_FCS30D {year}: review {label} in {count} active cells')
     coverage = aligned_bands['fracvalid']
     if not np.all(np.isfinite(coverage[domain]) & (coverage[domain] > 0) & (coverage[domain] <= 1)):
-        raise ValueError('Zero or invalid CoreStack coverage inside model domain')
+        raise ValueError('Zero or invalid LULC coverage inside model domain')
     # Ratio of aggregated class area to recognized area is the masked weighted
     # mean. Retain numerator/denominator separately through alignment so cells
     # with less coverage do not receive the same weight as complete cells.
     total = sum(aligned_bands[n] for n in FRACTION_CLASSES)
     if not np.allclose(total[domain], coverage[domain], atol=1e-4, rtol=0):
         raise ValueError('Class area does not match valid coverage')
-    for name in (*FRACTION_CLASSES, *(f'fracother_class{c}' for c in OTHER_CLASSES)):
+    fractions = tuple(FRACTION_CLASSES) if use_glc else (*FRACTION_CLASSES, *CLASS_FRACTIONS)
+    for name in fractions:
         normalized = np.full(coverage.shape, np.nan, dtype='float32')
         np.divide(aligned_bands[name], coverage, out=normalized, where=domain)
         aligned_bands[name] = normalized
     partial = domain & (coverage < 1 - 1e-6)
     log(f'Recognized-area fractions: {int(partial.sum())} partial cells; '
         f'minimum coverage {float(coverage[domain].min()):.6f}')
-    if not np.all(np.isin(aligned_bands['lulc'][domain], VALID_CLASSES)):
+    if not use_glc and not np.all(np.isin(aligned_bands['lulc'][domain], VALID_CLASSES)):
         raise ValueError('Unknown CoreStack label inside model domain')
     results = {name: np.where(domain, arr, -9999).astype('float32')
                for name, arr in aligned_bands.items()}
     for name in ZERO_FRACTIONS:
         results[name] = np.where(domain, 0, -9999).astype('float32')
-    validate_fractions(results, mask_arr)
-    # Validate the complete partition before writing any output.
-    for name, final in results.items():
-        tif_paths[name] = os.path.join(maps_dir, f'{name}.tif')
-        save_aligned(final, tif_paths[name], 'float32', -9999, like=AREA_TIF)
-        with rasterio.open(tif_paths[name], 'r+') as dst:
-            dst.update_tags(mapping_version=MAPPING_VERSION, source_asset=ASSET, coverage_policy='recognized-area-v1')
-    report = provenance()
+    check_fractions(results, domain, require_classes=not use_glc, require_zero=True)
+    if not use_glc and year == STATIC_REFERENCE_YEAR:
+        for name, final in results.items():
+            tif_paths[name] = os.path.join(maps_dir, f'{name}.tif')
+            save_aligned(final, tif_paths[name], 'float32', -9999, like=AREA_TIF)
+            with rasterio.open(tif_paths[name], 'r+') as dst:
+                dst.update_tags(mapping_version=MAPPING_VERSION, source_asset=asset, coverage_policy='recognized-area-v1')
+    report = glc.provenance(year) if use_glc else provenance(year)
     report['domain_cells'] = int(domain.sum())
     report['coverage'] = dict(partial_cells=int(partial.sum()),
         minimum=float(coverage[domain].min()), mean=float(coverage[domain].mean()),
@@ -248,24 +251,69 @@ def process_local_lulc(raw_tif, mask_arr, info):
         source_cache=str(raw_tif))
     report['mean_fractions'] = {n: float(results[n][domain].mean())
                                 for n in (*FRACTION_CLASSES, *ZERO_FRACTIONS)}
-    Path(maps_dir, 'corestack_provenance.json').write_text(json.dumps(report, indent=2) + '\n')
+    return tif_paths, results, report
 
-    return tif_paths, results
 
-def print_summary(tif_paths: dict, map_paths: dict, info: GridInfo):
-    print("\n" + "=" * 62)
-    print("  *  DONE - All LISFLOOD LULC Maps perfectly aligned")
-    print("=" * 62)
-    print(f"\n  Grid    : {info.width} cols x {info.height} rows @ {RESOLUTION_M}m")
-    print(f"  CRS     : {info.crs}")
-    print(f"  Origin  : ({info.transform.c:.2f} m E, {info.transform.f:.2f} m N)\n")
+def create_annual_stack(stack, directory, name, info):
+    import netCDF4
+    ds = stack.enter_context(netCDF4.Dataset(directory / f'{name}_annual.nc', 'w'))
+    ds.crs = str(info.crs)
+    ds.mapping_version = MAPPING_VERSION
+    ds.glc_mapping_version = glc.MAPPING_VERSION
+    ds.source_assets = json.dumps([annual_source(y) for y in LULC_YEARS])
+    ds.createDimension('time', len(LULC_YEARS))
+    time = ds.createVariable('time', 'i4', ('time',))
+    time.units = f'days since {LULC_START_YEAR}-01-01 00:00:00'
+    time.calendar = 'standard'
+    time[:] = netCDF4.date2num([datetime(y, 1, 1) for y in LULC_YEARS], time.units)
+    t = info.transform
+    for axis, size, origin, step in [('y', info.height, t.f, t.e), ('x', info.width, t.c, t.a)]:
+        ds.createDimension(axis, size)
+        ds.createVariable(axis, 'f8', (axis,))[:] = origin + (np.arange(size) + .5) * step
+    data = ds.createVariable(name, 'f4', ('time', 'y', 'x'), fill_value=-9999.,
+                             zlib=True, chunksizes=(1, min(512, info.height), min(512, info.width)))
+    data.units = '1'
+    return data
 
-    print("  LISFLOOD .ini (LULC section):")
-    for key in ["lulc", "fracsealed", "fracwater", "fracforest", "fracother"]:
-        val = map_paths.get(key, f"W  run manual_convert.sh for {key}.nc")
-        print(f"    {key} = {val}")
-    print(f"\n  Output : {OUTPUT_DIR}/maps/")
-    print("=" * 62 + "\n")
+
+def generate_fractions(info, mask):
+    # Publish only after every year has passed the grid and partition checks.
+    with TemporaryDirectory(dir=OUTPUT_DIR) as tmp:
+        directory = Path(tmp)
+        reports = {}
+        overlap = {}
+        domain = mask > 0
+        with ExitStack() as stack:
+            outputs = {n: create_annual_stack(stack, directory, n, info) for n in ANNUAL_FRACTIONS}
+            for i, year in enumerate(LULC_YEARS):
+                use_glc = year < CORESTACK_START_YEAR
+                raw = compute_and_download_gee_lulc(info, year, use_glc=use_glc)
+                paths, results, reports[year] = process_local_lulc(raw, mask, year, directory, use_glc=use_glc)
+                if year == STATIC_REFERENCE_YEAR:
+                    validate_alignment(paths, info)
+                    reference = paths
+                if CORESTACK_START_YEAR <= year <= glc.LAST_YEAR:
+                    raw = compute_and_download_gee_lulc(info, year, use_glc=True)
+                    _, comparison, audit = process_local_lulc(raw, mask, year, directory, use_glc=True)
+                    differences = {}
+                    for name in FRACTION_CLASSES:
+                        diff = comparison[name][domain] - results[name][domain]
+                        differences[name] = dict(mean_glc_minus_corestack=float(diff.mean()),
+                                                 mean_absolute_difference=float(np.abs(diff).mean()))
+                    overlap[year] = dict(glc=audit, differences=differences)
+                    del comparison
+                for name, variable in outputs.items():
+                    variable[i] = results[name]
+                del results
+        report = dict(reports[STATIC_REFERENCE_YEAR], annual=reports, overlap=overlap)
+        (directory / 'corestack_provenance.json').write_text(json.dumps(report, indent=2) + '\n')
+        convert_to_netcdf(reference)
+        for path in directory.iterdir():
+            path.replace(Path(OUTPUT_DIR) / path.name)
+    tif_paths = {name: os.path.join(OUTPUT_DIR, f'{name}.tif') for name in reference}
+    _write_convert_script(tif_paths)
+    log(f"Static reference: {STATIC_REFERENCE_YEAR}. Annual fractions: {LULC_YEARS[0]}–{LULC_YEARS[-1]} in {OUTPUT_DIR}", "DONE")
+
 
 def main():
     print("\n" + "=" * 62)
@@ -279,13 +327,7 @@ def main():
     log("STEP 1 - Load canonical grid (locks all alignment to area.tif)", "STEP")
     info, mask = load_grid(AREA_TIF)
 
-    raw_tif = compute_and_download_gee_lulc(info)
-    tif_paths, results = process_local_lulc(raw_tif, mask, info)
-    map_paths = convert_to_netcdf(tif_paths)
-    validate_alignment(tif_paths, info)
-    validate_fractions(results, mask)
-    
-    print_summary(tif_paths, map_paths, info)
+    generate_fractions(info, mask)
 
 if __name__ == "__main__":
     main()

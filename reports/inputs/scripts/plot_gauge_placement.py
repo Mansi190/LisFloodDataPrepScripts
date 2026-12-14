@@ -1,10 +1,13 @@
 """Plotting helper used by the data preparation pipeline."""
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts/pipeline"))
+from pipeline_config import region_for_path
 import os
 ROOT = Path(__file__).resolve().parents[3]
 
 def plot(out, roi, audit, channel_x, channel_y):
-    out = ROOT / "reports/inputs/generated/gauges" / Path(out).name
+    out = region_for_path(out) / "plots/gauges" / Path(out).name
     out.mkdir(parents=True, exist_ok=True)
     os.environ.setdefault('MPLCONFIGDIR', str(out / 'cache/matplotlib'))
     import matplotlib

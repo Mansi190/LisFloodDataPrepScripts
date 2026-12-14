@@ -15,14 +15,6 @@
       "destination": "reports/results/scripts"
     },
     {
-      "source": "display/calibration/generated/calibration_4061001260_1",
-      "destination": "reports/archive/calibration/calibration_4061001260_1"
-    },
-    {
-      "source": "display/calibration/generated/channel_inputs_fixed_4061001260_20261011",
-      "destination": "reports/archive/calibration/channel_inputs_fixed_4061001260_20261011"
-    },
-    {
       "source": "display/calibration/generated/single_gauge_bias_review",
       "destination": "reports/archive/calibration/single_gauge_bias_review"
     },
@@ -176,19 +168,6 @@
     "display/calibration/generated/single_gauge_4120998630_20261012_v2/diagnosis/snapshots/trial_6_17/daily_diagnostics.csv": "58018c0a85b3512cb3212c3e97ad5f1c5bb2217b0b9272fe64c187530491e9b5",
     "display/calibration/generated/single_gauge_4120998630_20261012_v2/diagnosis/snapshots/trial_6_17/event_comparison.pdf": "d81ee6c2aa5bc9ffd65a81974242dd5b4afc7ad1a8296cf2f75eec699f22fed8",
     "display/calibration/generated/single_gauge_4120998630_20261012_v2/diagnosis/snapshots/trial_6_17/monthly_climatology.csv": "eead39a4988543ae3a494c97f4e87c19d96a50c5c870a754679ceeebccb58517",
-    "display/calibration/generated/channel_inputs_fixed_4061001260_20261011/corrected_annual_budget.csv": "60d055448e5016adfde4152a724df48f25ef2b94350b2fadbcbc89833069a4dd",
-    "display/calibration/generated/channel_inputs_fixed_4061001260_20261011/results.json": "4d3051238cd16f4b5d93686823f44fb22ee10fb11a3cd2c802585dc27460af4c",
-    "display/calibration/generated/channel_inputs_fixed_4061001260_20261011/comparison.png": "c217fa94ff563fc986ba795ed60b062816b3172c1678882194f33de0b7a7b2bd",
-    "display/calibration/generated/channel_inputs_fixed_4061001260_20261011/baseline_annual_budget.csv": "3beefc3afd18c7f334e8575b5e0d843408020ead3963f53025be8d5c256bdae6",
-    "display/calibration/generated/calibration_4061001260_1/discharge_comparison/daily_2018_2020.png": "aa30a5e6b4e774f6b0226324af36d4ab887b90814c151ee7739239e11a16fb33",
-    "display/calibration/generated/calibration_4061001260_1/discharge_comparison/station_1_daily.csv": "5d66db2d88c1ab83ef2fd7dd9bc39da5df1254127c0e9b1b85d4527456e97313",
-    "display/calibration/generated/calibration_4061001260_1/discharge_comparison/daily_2018_2020.pdf": "b13dae336abcda68c1bb035e7d1562b96fcd753e85d950d8b97d300a78aad466",
-    "display/calibration/generated/calibration_4061001260_1/discharge_comparison/monthly_2004_2020.pdf": "1ba9dd9078e7e083d33538147df6d9dc051a69399fc45219117e621f96f590f6",
-    "display/calibration/generated/calibration_4061001260_1/discharge_comparison/monthly_2004_2020.png": "773caa5413372e4a4a3a509fde94391dfc2a253287e7f9b8a37d0ea53fb9a041",
-    "display/calibration/generated/calibration_4061001260_1/discharge_comparison/station_5_daily.csv": "bb86875fa397ccabbd27ac76d7ae41e6b6b6576560668ed9b781176bb94c7d2e",
-    "display/calibration/generated/calibration_4061001260_1/discharge_comparison/station_3_daily.csv": "2da0cc904115f34476bbca20ffabd220f5c3ebd379f161d968da4b54e1292682",
-    "display/calibration/generated/calibration_4061001260_1/discharge_comparison/station_4_daily.csv": "1420b345e99bfb34594668e4ea4f1f2ece168f14ebd9620a1beec91948dac24e",
-    "display/calibration/generated/calibration_4061001260_1/discharge_comparison/station_2_daily.csv": "0e71a531e94121b7d483b2ef48fb71eb7fa1c27c69e914539c52e851046f9ab4",
     "display/calibration/dashboard/.gitignore": "9aae9f23d3f00ea933f6a1a7655dffda9fa0438129c2085aa5304c567387beca",
     "display/calibration/dashboard/dist/research.css": "b93a4c1164a8dd042929e2f22889181b36be88262ec8d64903dd2ad1207e5aa3",
     "display/calibration/dashboard/dist/daily_comparison.csv": "3d39f275a7b529216e4f527384fc9340e9c4ade8c869a42853d9b9f81b5242f4",
@@ -504,18 +483,13 @@
       "at": "2026-11-11T22:08:18.626960+00:00",
       "removed": [
         {
-          "path": "reports/archive/calibration/calibration_4061001260_1",
-          "files": 9,
-          "bytes": 2416610
-        },
-        {
           "path": "reports/archive/documentation/lisflood_outputs_reference_source.md",
           "files": 1,
           "bytes": 22732
         }
       ],
       "preserved_archive_files_verified": 11,
-      "reason": "User requested archive cleanup; retain channel diagnostic consumed by exporter, input-bias diagnosis and weekly updates."
+      "reason": "User requested archive cleanup; retain input-bias diagnosis and weekly updates."
     }
   ]
 }

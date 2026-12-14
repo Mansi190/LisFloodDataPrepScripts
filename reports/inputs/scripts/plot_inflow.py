@@ -4,7 +4,7 @@ import os
 ROOT = Path(__file__).resolve().parents[3]
 
 def plot(basin, gauges, points, png, hid):
-    png = ROOT / "reports/inputs/generated/inflow" / Path(png).parent.name / Path(png).name
+    png = Path(png)
     png.parent.mkdir(parents=True, exist_ok=True)
     import matplotlib
     matplotlib.use("Agg")

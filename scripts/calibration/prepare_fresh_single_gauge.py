@@ -24,7 +24,8 @@ from liscal import config, templates
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts/pipeline'))
-from corestack_classes import FRACTION_CLASSES, validate_fractions, provenance
+from corestack_classes import (FRACTION_CLASSES, LULC_YEARS, annual_source,
+                               validate_fractions, provenance, validate_annual_maps)
 PARAMETER_SOURCE = 'https://ec-jrc.github.io/lisflood-code/5_annex_parameters/'
 FRACTION_SOURCE = 'https://ec-jrc.github.io/lisflood-code/4_Static-Maps_land-use/'
 INITIALIZATION_SOURCE = 'https://ec-jrc.github.io/lisflood-code/3_step4_model-initialisation/'
@@ -82,7 +83,7 @@ def change_xml(path, values=None, options=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--study-area', type=Path, default=ROOT/'Calibration/study_areas/4061001260',
+    parser.add_argument('--study-area', type=Path, default=ROOT/'regions/lev6_4061001260_single/calibration',
                         help='Area folder containing shared discharge, settings and templates')
     parser.add_argument('--out', type=Path, help='Default: a dated calibration folder inside this area/experiments')
     parser.add_argument('--source-maps', type=Path, required=True,
@@ -138,6 +139,7 @@ def main():
             if not (np.array_equal(ds['x'][:], x) and np.array_equal(ds['y'][:], y)):
                 raise ValueError(f'{name}: fraction coordinates do not match calibration grid')
     original = [read_nc(source/f'{name}.nc') for name in FRACTIONS]
+    validate_annual_maps(maps, x, y, active, dict(zip(FRACTIONS, original)))
     total = sum(original)
     assert all(np.isfinite(a[active]).all() and (a[active] >= 0).all() and (a[active] <= 1).all() for a in original)
     validate_fractions(dict(zip(FRACTIONS, original)), active)
@@ -155,6 +157,7 @@ def main():
         assumption='Agriculture remains within other land. No separate irrigated/rice class or irrigation water use is represented.',
         method='Preserve validated forest/other/sealed/water fractions; bind irrigation/rice to a zero raster.',
         mapping_policy=provenance(),
+        annual_sources={year: annual_source(year) for year in LULC_YEARS},
         reference=FRACTION_SOURCE)
     (dest/'fraction_audit.json').write_text(json.dumps(fraction_audit, indent=2)+'\n')
     # Check alignment and representative forcing values, without pretending to
@@ -203,7 +206,7 @@ def main():
     for name, value in FIXED.items():
         text = text.replace('%'+name, str(value))
     template.write_text(text)
-    overrides = {name: '$(PathMaps)/fraczero.nc' for name in ['IrrigationFraction','RiceFraction','IrrigationFractionMaps','RiceFractionMaps']}
+    overrides = {name: '$(PathMaps)/fraczero.nc' for name in ['IrrigationFraction','RiceFraction']}
     overrides.update(proj4_params='+proj=utm +zone=45 +datum=WGS84 +units=m +no_defs',
                      MBErrorStorageRatioTSS='$(PathOut)/mb_storage_ratio.tss', AverageFractionsCatchmentTSS='$(PathOut)/fraction_sum.tss',
                      LZInitValue='-9999')

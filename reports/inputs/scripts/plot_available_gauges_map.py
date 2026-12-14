@@ -15,14 +15,14 @@ from osgeo import gdal, ogr, osr
 
 
 ROOT = Path(__file__).resolve().parents[3]
-ROI_FILE = ROOT / "shapefiles/hydrobasins_roi_lev6_4061001260/hydrobasins_roi_lev6_4061001260.shp"
-GAUGES_FILE = ROOT / "shapefiles/floodhub_all_noncwc_gauges_india_in_hydrobasins_roi_lev6_4061001260.csv"
-SHORTLIST_FILE = ROOT / "shapefiles/recommended_non_cwc_gauges_4061001260.csv"
-STATIONS_FILE = ROOT / "Calibration/study_areas/4061001260/stations.csv"
-UPAREA_FILE = ROOT / "inputs_to_lisflood/maps/uparea.tif"
+ROI_FILE = ROOT / "regions/lev6_4061001260_single/roi/hydrobasins_roi_lev6_4061001260/hydrobasins_roi_lev6_4061001260.shp"
+GAUGES_FILE = ROOT / "regions/lev6_4061001260_single/GRRR/floodhub_all_noncwc_gauges_india_in_hydrobasins_roi_lev6_4061001260.csv"
+SHORTLIST_FILE = ROOT / "regions/lev6_4061001260_single/GRRR/recommended_non_cwc_gauges_4061001260.csv"
+STATIONS_FILE = ROOT / "regions/lev6_4061001260_single/calibration/stations.csv"
+UPAREA_FILE = ROOT / "regions/lev6_4061001260_single/inputs/maps/uparea.tif"
 sys.path.insert(0, str(ROOT / "scripts/pipeline"))
 from channels import load_upstream_area
-OUTPUT_FILE = ROOT / "reports/inputs/generated/gauges/recommended_non_cwc_gauges_4061001260.png"
+OUTPUT_FILE = ROOT / "regions/lev6_4061001260_single/plots/gauges/recommended_non_cwc_gauges_4061001260.png"
 
 
 def projected_roi(roi_layer, transform):

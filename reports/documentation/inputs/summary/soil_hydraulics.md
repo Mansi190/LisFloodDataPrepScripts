@@ -6,7 +6,7 @@ Implementation: [soil_hydraulics.py](../../../../scripts/pipeline/soil_hydraulic
 
 ## Generation status
 
-Updated 2026-11-23. Successfully downloaded all six SoilGrids predictors through the shared GEE GeoTIFF exporter at 250 m in EPSG:32645 and regenerated all 25 hydraulic maps and matching TIFFs. The run used the installed `lisflood-pcraster` environment because `lisflood-preparation` lacks `earthengine-api`. Previous products are preserved in `inputs_to_lisflood/raw/soilhyd_archive/20261122T223604580441Z/`. Current source, code and output details are recorded in `maps/soilhyd/soil_hydraulic_provenance.json`. Historical calibration inputs and results remain unchanged.
+Updated 2026-11-23. Successfully downloaded all six SoilGrids predictors through the shared GEE GeoTIFF exporter at 250 m in EPSG:32645 and regenerated all 25 hydraulic maps and matching TIFFs. The run used the installed `lisflood-pcraster` environment because `lisflood-preparation` lacks `earthengine-api`. Previous products are preserved in `regions/lev6_4061001260_single/inputs/raw/soilhyd_archive/20261122T223604580441Z/`. Current source, code and output details are recorded in `maps/soilhyd/soil_hydraulic_provenance.json`. Historical calibration inputs and results remain unchanged.
 
 ## Inputs and units
 

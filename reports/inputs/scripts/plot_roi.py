@@ -1,10 +1,8 @@
 """Plotting helper used by the data preparation pipeline."""
 from pathlib import Path
-import os
-ROOT = Path(__file__).resolve().parents[3]
 
-def visualize(shp_path, level, mode, POINT_LONLAT=None):
-    """Plot the extracted shapefile (+ outlet point + area) and save a PNG under reports/inputs/generated/roi."""
+def visualize(shp_path, level, mode, POINT_LONLAT=None, *, plot_dir):
+    """Plot the extracted shapefile (+ outlet point + area) and save a PNG in the regional plots directory."""
     import geopandas as gpd
     import matplotlib
     matplotlib.use("Agg")
@@ -27,7 +25,7 @@ def visualize(shp_path, level, mode, POINT_LONLAT=None):
     ax.set_xlabel("Longitude"); ax.set_ylabel("Latitude")
     ax.grid(True, ls=":", lw=0.4, alpha=0.5)
 
-    png = ROOT / "reports/inputs/generated/roi" / (Path(shp_path).stem + ".png")
+    png = Path(plot_dir) / (Path(shp_path).stem + ".png")
     png.parent.mkdir(parents=True, exist_ok=True)
     plt.savefig(png, dpi=140, bbox_inches="tight")
     plt.close()

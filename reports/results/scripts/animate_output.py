@@ -14,6 +14,9 @@ AND ReportSteps writes every timestep (not "endtime"). See generate note below.
 
 import argparse
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts/pipeline"))
+from pipeline_config import region_for_path
 import os
 import shutil
 
@@ -97,7 +100,7 @@ def main():
     if not out:
         base = os.path.splitext(os.path.basename(args.ncfile))[0]
         ext = ".mp4" if shutil.which("ffmpeg") else ".gif"
-        out = str(Path(__file__).resolve().parents[1] / "generated/animations" / Path(args.ncfile).resolve().parent.name / (base + "_movie" + ext))
+        out = str(region_for_path(args.ncfile) / "plots/animations" / Path(args.ncfile).resolve().parent.name / (base + "_movie" + ext))
     Path(out).parent.mkdir(parents=True, exist_ok=True)
 
     if out.endswith(".mp4") and shutil.which("ffmpeg"):

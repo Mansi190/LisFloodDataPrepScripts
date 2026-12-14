@@ -3,6 +3,9 @@ import argparse
 import json
 import os
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts/pipeline"))
+from pipeline_config import region_for_path
 
 import numpy as np
 import pandas as pd
@@ -25,9 +28,9 @@ def main():
     p.add_argument('experiment', type=Path)
     args = p.parse_args()
     root = args.experiment.resolve()
-    out = ROOT/'reports/archive/calibration'/root.name
+    out = region_for_path(root)/'reports'/root.name
     out.mkdir(parents=True, exist_ok=True)
-    ref = pd.read_csv(ROOT/'Calibration/study_areas/4061001260/grrr_selected_2003_2020.csv', index_col=0, parse_dates=True)['hybas_4120998630']
+    ref = pd.read_csv(ROOT/'regions/lev6_4061001260_single/GRRR/grrr_selected_2003_2020.csv', index_col=0, parse_dates=True)['hybas_4120998630']
     report, budgets = {}, {}
     for case in ['baseline','corrected']:
         for stage in ['prerun','run']:

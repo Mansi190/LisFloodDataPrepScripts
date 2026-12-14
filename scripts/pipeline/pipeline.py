@@ -4,6 +4,10 @@ Usage from the project folder:
     python scripts/pipeline/pipeline.py              # Prepare all inputs.
     python scripts/pipeline/pipeline.py --check      # List missing output files.
     python scripts/pipeline/pipeline.py --step topo  # Run one preparation step.
+    python scripts/pipeline/pipeline.py --step plots # Render the regional input maps.
+
+Each region uses regions/lev<level>_<basin-id>_<extent>/{roi,inputs,plots}.
+Select it with LISFLOOD_BASIN_LEVEL, LISFLOOD_BASIN_ID and LISFLOOD_BASIN_EXTENT.
 
 The steps below prepare terrain, land cover, soil, channels, gauges, weather,
 leaf area, and evaporation inputs. This file does not run LISFLOOD calibration.
@@ -15,7 +19,7 @@ import subprocess
 import argparse
 
 import pipeline_config as cfg
-from corestack_classes import OTHER_CLASSES, ZERO_FRACTIONS
+from corestack_classes import ANNUAL_FRACTIONS, OTHER_CLASSES, ZERO_FRACTIONS
 from soil_hydraulics import MAP_NAMES as SOIL_HYDRAULIC_MAPS
 
 # Step definitions
@@ -29,6 +33,7 @@ STEPS = [
     ("soil",       "soil_preprocessing.py"),
     ("chan",       "channels.py"),
     ("outlets",    "make_outlets.py"),
+    ("plots",      "plot_input_maps.py"),
     ("meteo",      "meteo_forcing.py"),
     ("lai",        "lai_forcing.py"),
     ("lisvap_lat", "LisVap/generate_lat_nc.py"),
@@ -54,7 +59,8 @@ EXPECTED_OUTPUTS = {
             for extension in [".shp", ".shx", ".dbf", ".prj"]],
     "topo": _nc(cfg.DIR_MAPS, "area", "dem_300m", "ldd", "gradient", "elvstd") + [os.path.join(cfg.DIR_MAPS, "ldd.map")],
     "lulc": _nc(cfg.DIR_FRACTION, "fracwater", "fracsealed", "fracforest", "fracother",
-                *ZERO_FRACTIONS, *[f"fracother_class{c}" for c in OTHER_CLASSES]),
+                *ZERO_FRACTIONS, *[f"{n}_annual" for n in ANNUAL_FRACTIONS],
+                *[f"fracother_class{c}" for c in OTHER_CLASSES]),
     "lulc_cover": _nc(cfg.DIR_TABLE2MAP,
                       "cropcoef_forest", "cropcoef_other",
                       "crgrnum_forest",  "crgrnum_other",
@@ -68,6 +74,7 @@ EXPECTED_OUTPUTS = {
                  "chan", "changrad", "chanman", "chanleng",
                  "chanbw", "chans", "chanbnkf", "uparea") + [os.path.join(cfg.DIR_MAPS, "uparea.tif"), os.path.join(cfg.DIR_MAPS, "uparea.json")],
     "outlets": [os.path.join(cfg.BASE_DIR, "reportingStations", "outlets.nc")],
+    "plots": [os.path.join(cfg.DIR_PLOTS, "input_maps.png")],
     "meteo": _nc(cfg.DIR_METEO, "pr", "ta"),
     "lai": [os.path.join(cfg.DIR_LAI_FOREST, "laif.nc"), os.path.join(cfg.DIR_LAI_OTHER, "laio.nc")],
     "lisvap_lat": _nc(cfg.DIR_MAPS, "lat"),
@@ -86,6 +93,7 @@ STEP_DEPS = {
     "lulc_cover": ["topo", "lulc"],
     "chan":   ["topo"],
     "outlets":["topo", "chan"],
+    "plots": ["topo", "lulc", "soil_depth", "chan"],
     "meteo":  ["topo"],
     "lai":    ["topo", "lulc"],
 }
@@ -124,7 +132,7 @@ def check_outputs(step_name):
 def run_step(step_name, script_file, dry_run=False):
     if step_name == "roi":
         present, missing = check_outputs("roi")
-        if not missing:
+        if not missing and os.path.isfile(os.path.join(cfg.DIR_PLOTS, cfg.BASIN_NAME + ".png")):
             print(f"  ✔  Using existing basin boundary: {cfg.ROI_SHAPEFILE}")
             return True
 
@@ -210,6 +218,7 @@ def print_status():
 def main():
     # Create input folders used by the preparation scripts.
     folders = [
+        *(os.path.join(cfg.REGION_DIR, name) for name in ("outputs", "calibration", "GRRR", "reports", "plots", "roi")),
         cfg.DIR_MAPS,
         cfg.DIR_FRACTION,
         cfg.DIR_SOILHYD,

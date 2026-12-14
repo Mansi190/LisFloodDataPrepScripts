@@ -1,8 +1,11 @@
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts/pipeline"))
+from pipeline_config import region_for_path
 import os
 ROOT = Path(__file__).resolve().parents[3]
 
-def plot_gauges(roi, pts, inside, lon, lat, stem_r, out):
+def plot_gauges(roi, pts, inside, lon, lat, stem_r, out, roi_path=None):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -17,7 +20,7 @@ def plot_gauges(roi, pts, inside, lon, lat, stem_r, out):
     ax.set_xlabel("Longitude"); ax.set_ylabel("Latitude")
     ax.legend(loc="best", fontsize=8)
     ax.grid(True, ls=":", lw=0.4, alpha=0.5)
-    png = ROOT / "reports/inputs/generated/gauges" / (Path(out).stem + ".png")
+    png = region_for_path(roi_path or out) / "plots/gauges" / (Path(out).stem + ".png")
     png.parent.mkdir(parents=True, exist_ok=True)
     plt.savefig(png, dpi=140, bbox_inches="tight"); plt.close()
     print(f"map    : {png}")

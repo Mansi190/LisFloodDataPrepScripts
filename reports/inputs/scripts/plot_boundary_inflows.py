@@ -7,7 +7,7 @@ from shapely.geometry import box
 from shapely.strtree import STRtree
 
 def plot_review(output, gauges, roi_frame, network, results, paths, entries, snapped, crs):
-    output = ROOT / "reports/inputs/generated/inflow" / Path(output).name
+    output = Path(output)
     # Keep all plotting caches with generated outputs, not in the user's home.
     os.environ.setdefault("MPLCONFIGDIR", str(output / "cache" / "matplotlib"))
     os.environ.setdefault("XDG_CACHE_HOME", str(output / "cache"))

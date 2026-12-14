@@ -7,7 +7,7 @@ import shutil
 
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE = ROOT / 'reports/documentation/research/regional_calibration_comparison_20261018'
-DEST = ROOT / 'reports/results/dashboard/dist'
+DEST = ROOT / 'regions/lev6_4061001260_single/reports/calibration_dashboard/dist'
 SWAT = 'https://swat.tamu.edu/media/99192/swat2009-theory.pdf'
 JRC = 'https://ec-jrc.github.io/lisflood-model/2_13_stdLISFLOOD_groundwater/'
 

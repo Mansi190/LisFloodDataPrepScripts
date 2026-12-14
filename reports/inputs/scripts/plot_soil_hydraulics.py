@@ -1,6 +1,7 @@
 """Render current soil hydraulic GeoTIFFs without modifying model inputs."""
 from pathlib import Path
 import os
+import sys
 import json
 
 os.environ.setdefault('MPLCONFIGDIR', '/tmp/lisflood-matplotlib')
@@ -12,7 +13,10 @@ import numpy as np
 import rasterio
 
 ROOT = Path(__file__).resolve().parents[3]
-OUT = ROOT / 'reports/inputs/generated/soil_hydraulics'
+sys.path.insert(0, str(ROOT / "scripts/pipeline"))
+import pipeline_config as cfg
+
+OUT = Path(cfg.DIR_PLOTS) / 'soil_hydraulics'
 PROPERTIES = [
     ('thetas', 'Saturated water content', 'm³/m³'),
     ('thetar', 'Residual water content', 'm³/m³'),
@@ -27,7 +31,7 @@ LAYERS = [('1_forest', 'Layer 1 · forest'), ('1_other', 'Layer 1 · other'),
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    with rasterio.open(ROOT / 'inputs_to_lisflood/maps/area.tif') as src:
+    with rasterio.open(Path(cfg.AREA_TIF)) as src:
         active = src.read(1, masked=True).filled(0) > 0
         grid = (src.shape, src.transform, src.crs)
         extent = [src.bounds.left/1000, src.bounds.right/1000,
@@ -45,7 +49,7 @@ def main():
         arrays = []
         for suffix, label in LAYERS:
             name = key + suffix
-            with rasterio.open(ROOT / 'inputs_to_lisflood/maps/soilhyd' / (name+'.tif')) as src:
+            with rasterio.open(Path(cfg.DIR_SOILHYD) / (name+'.tif')) as src:
                 assert (src.shape, src.transform, src.crs) == grid, name
                 data = src.read(1, masked=True).astype(float).filled(np.nan)
             assert np.isfinite(data[active]).all(), name
@@ -82,14 +86,14 @@ def main():
         cb.set_label(units)
         if lo == hi:
             cb.set_ticks([lo])
-        single.text(.5, .045, 'All active basin cells · EPSG:32645 · north up\n'
-                    'Source: inputs_to_lisflood/maps/soilhyd · JRC / Tóth et al. (2015)',
+        single.text(.5, .045, 'All active basin cells · north up\n'
+                    'Source: regional soil hydraulic maps · JRC / Tóth et al. (2015)',
                     ha='center', fontsize=10, linespacing=1.5)
         single.savefig(OUT / f'{key}_maps.png', dpi=200, facecolor='white')
         plt.close(single)
     overview.text(.5, .025, 'Common linear colour scale within each property row; scales differ between properties.\n'
-                  'All active basin cells · north up · EPSG:32645 · Layer 3 is shared between forest and other cover.\n'
-                  'Source: inputs_to_lisflood/maps/soilhyd · JRC / Tóth et al. (2015)',
+                  'All active basin cells · north up · Layer 3 is shared between forest and other cover.\n'
+                  'Source: regional soil hydraulic maps · JRC / Tóth et al. (2015)',
                   ha='center', fontsize=11, linespacing=1.6)
     overview.savefig(OUT / 'soil_hydraulic_properties.png', dpi=200, facecolor='white')
     plt.close(overview)

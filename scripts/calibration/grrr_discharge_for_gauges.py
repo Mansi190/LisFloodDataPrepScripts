@@ -9,8 +9,8 @@ Gauge ids are HydroBASINS ids (`hybas_<HYBAS_ID>`), which is exactly what the Fl
 gauge CSVs carry, so no snapping or matching is needed.
 
     python scripts/calibration/grrr_discharge_for_gauges.py \
-        --gauges shapefiles/floodhub_high_conf_noncwc_gauges_india_in_<roi>.csv \
-        --out shapefiles/grrr_discharge_<roi>.csv
+        --gauges regions/lev6_4061001260_single/GRRR/floodhub_high_conf_noncwc_gauges_india_in_<roi>.csv \
+        --out regions/lev6_4061001260_single/GRRR/grrr_discharge_<roi>.csv
 
 Plot the result with plot_grrr_discharge.py.
 

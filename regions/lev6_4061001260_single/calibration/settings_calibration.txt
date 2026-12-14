@@ -1,0 +1,61 @@
+# Shared preparation settings. The launcher creates a run-specific settings file
+# with isolated catchments/output paths; do not run CAL_6/7 against this file.
+# lisflood-calibration settings -- targets liscal 1.1.0 (tag 141e176).
+# Key names taken from liscal/config.py, bin/CAL_*.py and docs/3_data/index.md at
+# that tag. NOT from the repo README or the published docs site: both still
+# describe the pre-1.0 Python-2.7 workflow (Root / Qgis / Qtss / WarmupDays).
+# Previous versions kept as settings_calibration.v1.0.0.bak and .pre1.0.bak
+# Dates are day-first: %d/%m/%Y %H:%M
+
+[Main]
+# Span of the meteo forcing in regions/lev6_4061001260_single/inputs/meteo (pipeline_config.FORCING_START/END).
+forcing_start = 01/01/2003 00:00
+forcing_end = 31/12/2020 00:00
+# minutes; liscal accepts only 360 (6-hourly) or 1440 (daily). Our runs are daily.
+timestep = 1440
+
+# LISFLOOD prerun spinning up the slow storages ahead of each calibration run.
+# 6-year spin-up (2003-2008). A 3-year prerun was tried and reverted: the prerun
+# runs in InitLisflood mode and is only ~4% of an evaluation (~3 min of ~82),
+# so shortening it saved almost nothing and cost groundwater spin-up.
+prerun_start = 01/01/2003 00:00
+prerun_end = 31/12/2008 00:00
+prerun_timestep = 1440
+
+fast_debug = 0
+min_obs_years = 4
+
+[Stations]
+# BOTH of these are WRITTEN by the tool, not supplied by us:
+#   stations_data  <- output of CAL_1_FILTER_STATIONS.py
+#   stations_links <- output of CAL_2_HYDRO_DEPENDENCIES.py
+stations_data = /home/mansi/Documents/Lisflood/Automated code/LisFloodDataPrepScripts/regions/lev6_4061001260_single/calibration/stations_data.csv
+stations_links = /home/mansi/Documents/Lisflood/Automated code/LisFloodDataPrepScripts/regions/lev6_4061001260_single/calibration/stations_links.csv
+observed_discharges = /home/mansi/Documents/Lisflood/Automated code/LisFloodDataPrepScripts/regions/lev6_4061001260_single/calibration/observed_discharges.csv
+
+[Path]
+param_ranges = /home/mansi/Documents/Lisflood/Automated code/LisFloodDataPrepScripts/regions/lev6_4061001260_single/calibration/param_ranges.csv
+subcatchment_path = /home/mansi/Documents/Lisflood/Automated code/LisFloodDataPrepScripts/regions/lev6_4061001260_single/calibration/catchments
+summary_path = /home/mansi/Documents/Lisflood/Automated code/LisFloodDataPrepScripts/regions/lev6_4061001260_single/calibration/summary
+# written by CAL_2_HYDRO_DEPENDENCIES.py, read by CAL_3_MASK.py
+gauges_path = /home/mansi/Documents/Lisflood/Automated code/LisFloodDataPrepScripts/regions/lev6_4061001260_single/calibration/catchments/gauges.map
+interstation_regions = /home/mansi/Documents/Lisflood/Automated code/LisFloodDataPrepScripts/regions/lev6_4061001260_single/calibration/catchments/interstation_regions.map
+inlets = /home/mansi/Documents/Lisflood/Automated code/LisFloodDataPrepScripts/regions/lev6_4061001260_single/calibration/catchments/inlets.map
+# read by CAL_3_MASK.py
+Temp = /home/mansi/Documents/Lisflood/Automated code/LisFloodDataPrepScripts/regions/lev6_4061001260_single/calibration/temp
+# read only by CAL_6-7_PERFORM_CAL_PBS.py, the PBS dispatcher (unusable on macOS;
+# call CAL_6_CALIBRATION.py per station instead). Kept for completeness.
+PYTHONCMD = /opt/homebrew/Caskroom/miniconda/base/envs/lisflood/bin/python
+
+[Templates]
+LISFLOODSettings = /home/mansi/Documents/Lisflood/Automated code/LisFloodDataPrepScripts/regions/lev6_4061001260_single/calibration/templates/settings_lisflood.xml
+
+[DEAP]
+numCPUs = 6
+min_gen = 6
+max_gen = 16
+mu = 18
+lambda_ = 36
+pop = 72
+gen_offset = 3
+effmax_tol = 0.003

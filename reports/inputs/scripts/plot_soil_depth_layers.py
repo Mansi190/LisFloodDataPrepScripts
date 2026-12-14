@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import os
+import sys
 
 os.environ.setdefault('MPLCONFIGDIR', '/tmp/lisflood-matplotlib')
 import matplotlib
@@ -12,12 +13,15 @@ import numpy as np
 import rasterio
 
 ROOT = Path(__file__).resolve().parents[3]
-OUT = ROOT / 'reports/inputs/generated/soil_depth'
+sys.path.insert(0, str(ROOT / "scripts/pipeline"))
+import pipeline_config as cfg
+
+OUT = Path(cfg.DIR_PLOTS) / 'soil_depth'
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    with rasterio.open(ROOT / 'inputs_to_lisflood/maps/area.tif') as src:
+    with rasterio.open(Path(cfg.AREA_TIF)) as src:
         domain = src.read(1, masked=True).filled(0) > 0
         grid = (src.crs, src.transform, src.shape)
         extent = [src.bounds.left / 1000, src.bounds.right / 1000,
@@ -26,14 +30,14 @@ def main():
     for cover in ('forest', 'other'):
         for layer in (1, 2, 3):
             name = f'soildep{layer}_{cover}'
-            path = ROOT / 'inputs_to_lisflood/maps/table2map' / (name + '.tif')
+            path = Path(cfg.DIR_TABLE2MAP) / (name + '.tif')
             with rasterio.open(path) as src:
                 assert (src.crs, src.transform, src.shape) == grid, name
                 data = src.read(1, masked=True).astype('float64').filled(np.nan)
             assert np.isfinite(data[domain]).all(), name
             maps[cover, layer] = np.ma.masked_where(~domain, data)
             vals = data[domain]
-            stats[name] = dict(source=str(path.relative_to(ROOT)), cells=int(vals.size),
+            stats[name] = dict(source=os.path.relpath(path, ROOT), cells=int(vals.size),
                                min_mm=float(vals.min()), mean_mm=float(vals.mean()),
                                max_mm=float(vals.max()))
 

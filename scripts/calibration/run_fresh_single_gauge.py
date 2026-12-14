@@ -101,10 +101,9 @@ def diagnostic(run, case, env, adopt_running=False):
 
 def prepare_selected(run, manifest):
     import pandas as pd
-    from types import SimpleNamespace
-    import re
+    import shutil
     import xml.etree.ElementTree as ET
-    from liscal import config, templates
+    from liscal import config
     from prepare_fresh_single_gauge import change_xml
     assert (run/'.calibration_completed').exists(), 'Finish the new calibration before validation'
     history = pd.read_csv(run/'catchments/1/paramsHistory.csv').iloc[3:]
@@ -117,21 +116,24 @@ def prepare_selected(run, manifest):
     (case/'maps').symlink_to(run/'catchments/1/maps', target_is_directory=True)
     for stage in ['prerun', 'run']:
         (case/'out'/stage).mkdir(parents=True)
-    sub = SimpleNamespace(obsid=1, path=str(case), gaugeloc='242850.0 2473350.0', inflowflag='0')
-    tpl = templates.LisfloodSettingsTemplate(cfg, sub)
-    files = tpl.write_template('NEW_SELECTED', '01/01/2003 00:00', '31/12/2020 00:00',
-                              '01/01/2003 00:00', '31/12/2020 00:00', cfg.param_ranges, parameters)
-    for stage, source in zip(['prerun', 'run'], files):
+    template = ET.parse(run/'templates/settings_lisflood.xml')
+    bindings = {}
+    for name, value in zip(cfg.param_ranges.index, parameters):
+        nodes = template.findall(f".//textvar[@value='%{name}']")
+        if not nodes:
+            raise ValueError(f'Missing calibration template binding for {name}')
+        bindings.update({node.attrib['name']: value for node in nodes})
+    (case/'settings').mkdir()
+    for stage in ['prerun', 'run']:
+        source = run/'preflight/settings'/f'{stage}.xml'
         target = case/'settings'/f'{stage}.xml'
-        Path(source).rename(target)
-        tree = ET.parse(target)
-        for e in tree.iter('textvar'):
-            value = e.get('value', '')
-            if re.fullmatch(r'\$\(PathOut\)/(uz|uzf|uzi|lz|tha|thb|thc|thfa|thfb|thfc|thia|thib|thic)\.end\.nc', value):
-                e.set('value', value.replace('$(PathOut)', '$(PathInit)'))
-        tree.write(target, encoding='utf-8', xml_declaration=True)
-        change_xml(target, dict(PathOut=str(case/'out'/stage), PathInit=str(case/'out/prerun')),
-                   dict(repMBTs=int(stage == 'run'), repStateUpsGauges=int(stage == 'run')))
+        root = Path(ET.parse(source).find(".//textvar[@name='PathRoot']").get('value'))
+        assert root.resolve() == run/'preflight'
+        model_case = root.parent/case.name
+        shutil.copyfile(source, target)
+        change_xml(target, dict(bindings,
+                                PathRoot=str(model_case), PathOut=str(model_case/'out'/stage),
+                                PathInit=str(model_case/'out/prerun')))
     (case/'parameters.json').write_text(json.dumps(dict(zip(cfg.param_ranges.index, parameters)), indent=2)+'\n')
     (case/'selection.json').write_text(json.dumps(dict(trial=str(selected.randId),
         criterion='Maximum calibration-period KGE; full-precision values from this new run history.'), indent=2)+'\n')
@@ -246,6 +248,11 @@ def main():
         (run/'summary/selected_results.json').write_text(json.dumps(report, indent=2)+'\n')
         print(json.dumps(report, indent=2))
     write_status(run, status='completed', phase=args.action+'_completed', child_pid=None)
+    if args.action in ('start', 'calibrate', 'validate'):
+        exporter = ROOT/'reports/results/scripts/export_dashboard.py'
+        result = subprocess.run([sys.executable, str(exporter), str(run)], check=False)
+        if result.returncode:
+            print(f'Dashboard export failed. Retry with {sys.executable} {exporter} "{run}".', file=sys.stderr)
 
 
 if __name__ == '__main__':

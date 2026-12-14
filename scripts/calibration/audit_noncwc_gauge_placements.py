@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts/pipeline'))
 from channels import load_upstream_area
 
-DEFAULT = ROOT / 'Calibration/study_areas/4061001260/experiments/noncwc_all_4061001260'
+DEFAULT = ROOT / 'regions/lev6_4061001260_single/calibration/experiments/noncwc_all_4061001260'
 OFFSETS = {1: (1, -1), 2: (1, 0), 3: (1, 1), 4: (0, -1),
            6: (0, 1), 7: (-1, -1), 8: (-1, 0), 9: (-1, 1)}
 
@@ -59,21 +59,21 @@ def main():
         raise ValueError('Duplicate gauge IDs')
     gauges.insert(0, 'ObsID', np.arange(1, len(gauges) + 1))
     gauges['HYBAS_ID'] = gauges.gauge_id.str.replace('hybas_', '', regex=False).astype('int64')
-    gauges = gauges.merge(pd.read_csv(ROOT / 'shapefiles/gauge_hydrobasins_metadata_4061001260.csv'),
+    gauges = gauges.merge(pd.read_csv(ROOT / 'regions/lev6_4061001260_single/GRRR/gauge_hydrobasins_metadata_4061001260.csv'),
                            on='HYBAS_ID', validate='one_to_one', how='left')
     if gauges.UP_AREA.isna().any() or (gauges.UP_AREA <= 0).any():
         raise ValueError('Missing or invalid published upstream area')
-    roi = gpd.read_file(ROOT / 'shapefiles/hydrobasins_roi_lev6_4061001260/hydrobasins_roi_lev6_4061001260.shp')
+    roi = gpd.read_file(ROOT / 'regions/lev6_4061001260_single/roi/hydrobasins_roi_lev6_4061001260/hydrobasins_roi_lev6_4061001260.shp')
     points = gpd.GeoDataFrame(gauges, geometry=gpd.points_from_xy(gauges.longitude, gauges.latitude), crs=4326)
     if not points.geometry.apply(roi.to_crs(4326).geometry.union_all().covers).all():
         raise ValueError('Catalogue contains gauges outside the requested ROI')
-    with rasterio.open(ROOT / 'inputs_to_lisflood/maps/area.tif') as src:
+    with rasterio.open(ROOT / 'regions/lev6_4061001260_single/inputs/maps/area.tif') as src:
         transform, crs, mask = src.transform, src.crs, src.read(1) > 0
-    with rasterio.open(ROOT / 'inputs_to_lisflood/maps/chan.tif') as src:
+    with rasterio.open(ROOT / 'regions/lev6_4061001260_single/inputs/maps/chan.tif') as src:
         if src.transform != transform or src.crs != crs or src.shape != mask.shape:
             raise ValueError('Channel map does not match the model grid')
         channels = src.read(1) > 0
-    ldd_path = ROOT / 'inputs_to_lisflood/maps/ldd.map'
+    ldd_path = ROOT / 'regions/lev6_4061001260_single/inputs/maps/ldd.map'
     pcr.setclone(str(ldd_path))
     clone = pcr.clone()
     if (clone.nrRows(), clone.nrCols()) != mask.shape or not np.allclose(
@@ -81,7 +81,7 @@ def main():
         raise ValueError('LDD and geographic grid are not aligned')
     ldd = pcr.readmap(str(ldd_path))
     ldd_array = pcr.pcr2numpy(ldd, 255)
-    accumulation = load_upstream_area(ROOT / "inputs_to_lisflood/maps")
+    accumulation = load_upstream_area(ROOT / "regions/lev6_4061001260_single/inputs/maps")
     rr, cc = np.where(mask & channels & np.isfinite(accumulation))
     xx, yy = (np.asarray(a) for a in rasterio.transform.xy(transform, rr, cc))
     to_model = Transformer.from_crs(4326, crs, always_xy=True)

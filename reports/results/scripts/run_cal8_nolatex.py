@@ -22,8 +22,10 @@ Usage (from the lisflood-calibration checkout, same env as run_full_calibration.
 import importlib.util
 import copy
 from pathlib import Path
-import os
 import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts/pipeline"))
+from pipeline_config import region_for_path
+import os
 
 CAL_8 = os.path.join(
     "/Users/mansi/Documents/LisFlood/lisflood-calibration",
@@ -84,7 +86,7 @@ if __name__ == "__main__":
 
     obj = objective.ObjectiveKGE(cfg, subcatch)
     display_subcatch = copy.copy(subcatch)
-    destination = Path(__file__).resolve().parents[1] / "generated" / Path(settings_file).resolve().parent.name / f"station_{station}"
+    destination = region_for_path(settings_file) / "plots" / Path(settings_file).resolve().parent.name / f"station_{station}"
     destination.mkdir(parents=True, exist_ok=True)
     display_subcatch.path_out = str(destination)
     cfg.summary_path = str(destination)

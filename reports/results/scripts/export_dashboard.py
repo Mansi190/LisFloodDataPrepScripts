@@ -1,4 +1,5 @@
 """Export a read-only, reproducible snapshot of completed calibration candidates."""
+from calibration_catalog import dashboard_for_run, single_gauge_timing, PREFIX, parameter_maps, publish
 import argparse
 import datetime as dt
 import io
@@ -9,8 +10,6 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[3]
-ARCHIVE = ROOT.parent / (ROOT.name + '.worktrees') / 'kge-volume-debugging-steps/archive/roi_lev6_4061001260/Calibration'
-CHANNEL_EXPERIMENT = ROOT/'Calibration/study_areas/4061001260/experiments/channel_inputs_fixed_4061001260_20261011'
 
 def discharge_metrics(sim, ref):
     if (not sim.index.equals(ref.index) or not np.isfinite(sim).all() or not np.isfinite(ref).all()
@@ -23,7 +22,7 @@ def discharge_metrics(sim, ref):
                 r=r,beta=beta,gamma=gamma,biasPercent=100*(beta-1),
                 rmse=float(np.sqrt(((sim-ref)**2).mean())),meanSim=float(sim.mean()),meanRef=float(ref.mean()))
 
-def previous_results(archive, experiment, run, current, reference):
+def previous_results(archive, run, current, reference):
     path = archive/'backups/streamflow_simulated_best_run1.csv'
     frame = pd.read_csv(path,index_col=0)
     frame.index = pd.to_datetime(frame.index,format='%d/%m/%Y %H:%M')
@@ -39,8 +38,6 @@ def previous_results(archive, experiment, run, current, reference):
     if not np.array_equal(shared_ref.values,reference.reindex(common_dates).values):
         raise ValueError('Historical comparison reference differs from calibration reference')
     front = pd.read_csv(archive/'catchments/1/front_history.csv')
-    manifest = json.loads((experiment/'manifest.json').read_text())
-    paired = json.loads((ROOT/'reports/archive/calibration'/experiment.name/'results.json').read_text())
     previous = dict(label='Archived selected simulation · original channel mask',
         source=str(path),nativePeriod=['2012-07-02','2020-12-31'],metrics=discharge_metrics(native,full.reindex(native.index)),
         optimizerMax=float(front.effmax_R.max()),days=native.index.strftime('%Y-%m-%d').tolist(),
@@ -49,50 +46,55 @@ def previous_results(archive, experiment, run, current, reference):
         days=common_dates.strftime('%Y-%m-%d').tolist(),previousDaily=old.reindex(common_dates).round(5).tolist(),
         currentDaily=current.reindex(common_dates).round(5).tolist(),referenceDaily=shared_ref.round(5).tolist(),
         previous=discharge_metrics(old.reindex(common_dates),shared_ref),current=discharge_metrics(current.reindex(common_dates),shared_ref))
-    change = dict(originalCells=manifest['original_channel_cells'],activeCells=manifest['active_cells'],
-        sourceTitle='Official LISFLOOD user guide · Channel mask (chan)',
-        sourceUrl='https://ec-jrc.github.io/lisflood-code/4_Static-Maps_channel-geometry/#channel-mask-chan',
-        implementation='scripts/calibration/prepare_channel_diagnostic.py',
-        diagnosticPeriod=manifest['evaluation_dates'],
-        pairedBaseline=paired['baseline']['discharge_metrics'],pairedCorrected=paired['corrected']['discharge_metrics'],
-        pairedCorrectedClosurePassed=paired['corrected_passes_net_closure_screen'])
-    return previous,comparison,change
+    return previous, comparison
 
-def export_masks(archive,run,out):
-    import os
-    import netCDF4
-    os.environ.setdefault('MPLCONFIGDIR',str(ROOT/'reports/.cache/matplotlib'))
-    import matplotlib
-    matplotlib.use('Agg')
-    import matplotlib.pyplot as plt
-    from matplotlib.colors import ListedColormap
-    def raster(path):
-        with netCDF4.Dataset(path) as ds:
-            return np.ma.filled(next(v for v in ds.variables.values() if v.ndim==2)[:].astype(float),np.nan)
-    current_path=run/'catchments/1/maps/chan.nc'
-    active=np.isfinite(raster(current_path))
-    with netCDF4.Dataset(current_path) as ds:
-        grid_x,grid_y=ds['x'][:],ds['y'][:]
-    for label,path in [('previous',archive/'catchments/1/maps/chan.nc'),('current',run/'catchments/1/maps/chan.nc')]:
-        with netCDF4.Dataset(path) as ds:
-            if not np.array_equal(ds['x'][:],grid_x) or not np.array_equal(ds['y'][:],grid_y):
-                raise ValueError('Channel-mask comparison coordinates differ')
-        chan=raster(path)>0
-        if chan.shape!=active.shape:raise ValueError('Channel-mask comparison grids differ')
-        fig,ax=plt.subplots(figsize=(5,5),layout='constrained')
-        ax.imshow(np.where(active,np.where(chan,1.,0.),np.nan),cmap=ListedColormap(['#dfe5dc','#087f82']),vmin=0,vmax=1,interpolation='nearest')
-        ax.set_axis_off();fig.patch.set_alpha(0)
-        fig.savefig(out/f'channel_mask_{label}.png',dpi=150,transparent=True);plt.close(fig)
+def saved_baseline(snapshot, current, reference, manifest):
+    saved = json.loads(snapshot.read_text())
+    previous = saved['previous']
+    if manifest['gauge'] != 'hybas_' + saved['basin']:
+        raise ValueError('Archived dashboard covers a different gauge')
+    old = pd.Series(previous['daily'], index=pd.to_datetime(previous['days']))
+    dates = current.index.intersection(old.index)
+    shared = reference.loc[dates]
+    old_ref = pd.Series(previous['referenceDaily'], index=old.index)
+    if dates.empty or not np.array_equal(shared.round(5), old_ref.loc[dates]):
+        raise ValueError('Archived reference differs on the shared evaluation dates')
+    comparison = dict(period=[str(dates[0].date()), str(dates[-1].date())],
+                      days=dates.strftime('%Y-%m-%d').tolist(), referenceDaily=shared.round(5).tolist(),
+                      previousDaily=old.loc[dates].tolist(), currentDaily=current.loc[dates].round(5).tolist(),
+                      previous=discharge_metrics(old.loc[dates], shared),
+                      current=discharge_metrics(current.loc[dates], shared))
+    return previous, comparison
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('run', type=Path)
-    parser.add_argument('--out', type=Path, default=ROOT/'reports/results/dashboard/dist')
-    parser.add_argument('--previous-run',type=Path,default=ARCHIVE)
-    parser.add_argument('--channel-experiment',type=Path,default=CHANNEL_EXPERIMENT)
+    parser.add_argument('--out', type=Path, help='Override the regional dashboard output directory')
+    parser.add_argument('--previous-run',type=Path)
+    parser.add_argument('--maps-dir', type=Path, help='GloFAS comparison PNGs for this fitted trial, named by parameter')
+    parser.add_argument('--title', help='Experiment name shown in the dashboard')
+    parser.add_argument('--date', help='Experiment date (YYYY-MM-DD)')
+    parser.add_argument('--baseline-snapshot', type=Path, help='Reuse the archived baseline discharge')
     args = parser.parse_args()
-    run, out = args.run.resolve(), args.out.resolve()
-    manifest = json.loads((run/'manifest.json').read_text())
+    run = args.run.resolve()
+    out = args.out.resolve() if args.out else dashboard_for_run(run)
+    manifest_path = run/'manifest.json'
+    if manifest_path.exists():
+        manifest = json.loads(manifest_path.read_text())
+    else:
+        manifest = json.loads((run/'preparation.json').read_text())
+        manifest['dates'] = dict(calibration=manifest['calibration'], validation=manifest['held_out'])
+    if not (run/'catchments/1/paramsHistory.csv').exists():
+        if not args.date:
+            parser.error('Supply --date for a workspace without scored trials')
+        data = dict(run=run.name, basin=manifest['gauge'].removeprefix('hybas_'), reference='GRRR modeled discharge',
+                    areaKm2=manifest.get('area_km2'), dates=manifest['dates'], capturedAt=dt.datetime.now().astimezone().isoformat(),
+                    candidates=[], parameters=[], history=[], days=[], validation=None, validationStatus='No archived result',
+                    provenance='Prepared single-gauge workspace. No scored candidate history is present.')
+        data['timing'] = single_gauge_timing(run)
+        publish(out, data, args.title or run.name, args.date)
+        return
     # Capture text once; a partially appended final row is excluded below.
     text = (run/'catchments/1/paramsHistory.csv').read_text()
     text = text[:text.rfind('\n')+1]
@@ -137,11 +139,19 @@ def main():
             rmse=float(np.sqrt(((sim-ref)**2).mean())),biasPercent=100*(beta-1),
             parameters={k:float(row[k]) for k in bounds.ParameterName},
             daily=sim.round(5).tolist()))
-    previous,comparison,change = previous_results(args.previous_run,args.channel_experiment,run,sim,ref)
+    previous = comparison = None
+    if args.baseline_snapshot:
+        previous,comparison = saved_baseline(args.baseline_snapshot,sim,ref,manifest)
+    elif args.previous_run:
+        previous,comparison = previous_results(args.previous_run,run,sim,ref)
     completed = (run/'.calibration_completed').exists()
     captured = dt.datetime.now().astimezone()
     workflow_path = run/'workflow_status.json'
+    if not workflow_path.exists():
+        workflow_path = run/'launch.json'
     workflow = json.loads(workflow_path.read_text()) if workflow_path.exists() else {}
+    if workflow.get('action') == 'validate':
+        workflow = {}  # Validation timing and workers describe a separate job.
     generations = [int(p.name.split('_')[0]) for p in (run/'catchments/1/out').iterdir()
                    if p.name.split('_')[0].isdigit() and '_' in p.name]
     started = workflow.get('started_at')
@@ -151,25 +161,70 @@ def main():
     progress = dict(currentGeneration=max(generations, default=int(history.generation.max())),
                     workers=workflow.get('workers'), elapsedHours=elapsed/3600 if elapsed is not None else None,
                     reportedStatus=workflow.get('status'), startedAt=started)
-    data = dict(title='LISFLOOD calibration',basin='4120998630',run=run.name,
+    data = dict(title='LISFLOOD calibration',basin=manifest['gauge'].removeprefix('hybas_'),run=run.name,
         capturedAt=captured.isoformat(timespec='seconds'),progress=progress,
         calibrationComplete=completed,dates=manifest['dates'],reference='GRRR modeled discharge',
         history=[dict(id=str(x.randId),generation=int(x.generation),run=int(x.runNumber),kge=float(x[metric])) for _,x in history.iterrows()],
         candidates=candidates,parameters=bounds.to_dict(orient='records'),days=dates,referenceDaily=ref.round(5).tolist(),
-        previous=previous,comparison=comparison,channelChange=change,validation=None)
+        previous=previous,comparison=comparison,validation=None)
     validation = run/'summary/selected_results.json'
     if validation.exists():
-        data['validation'] = json.loads(validation.read_text()).get('validation')
-    out.mkdir(parents=True,exist_ok=True)
-    payload = json.dumps(data,allow_nan=False,separators=(',',':'))
-    for name, content in [('snapshot.json',payload),('data.js','window.CALIBRATION_DATA = '+payload+';\n')]:
-        tmp=out/(name+'.tmp');tmp.write_text(content);tmp.replace(out/name)
-    daily=pd.DataFrame({'date':dates,'grrr_m3_s':ref.values,'best_m3_s':candidates[0]['daily']})
-    daily.to_csv(out/'daily_comparison.csv',index=False)
-    pd.DataFrame({'date':comparison['days'],'grrr_m3_s':comparison['referenceDaily'],
-                  'previous_m3_s':comparison['previousDaily'],'current_m3_s':comparison['currentDaily']}).to_csv(out/'previous_current_comparison.csv',index=False)
-    export_masks(args.previous_run,run,out)
-    history.to_csv(out/'candidate_history.csv',index=False)
+        results = json.loads(validation.read_text())
+        data['validation'] = results.get('validation')
+        budget = run/'selected_validation/out/run/water_budget.csv'
+        if data['validation'] and budget.exists():
+            start, end = manifest['dates']['validation']
+            days = pd.date_range(start, end)
+            discharge = pd.read_csv(budget, index_col='date', parse_dates=True)['outlet_discharge_m3_s'].reindex(days)
+            target = pd.read_csv(run/'reference/grrr_full.csv', index_col=0, parse_dates=True).iloc[:,0].reindex(days)
+            metrics = discharge_metrics(discharge, target)
+            if not np.isclose(metrics['kge'], data['validation']['kge_components'][0], atol=1e-6):
+                raise ValueError('Validation hydrograph differs from the selected validation summary')
+            data['validationFlow'] = dict(days=days.strftime('%Y-%m-%d').tolist(),
+                                          daily=discharge.round(5).tolist(), referenceDaily=target.round(5).tolist())
+        selection = run/'selected_validation/selection.json'
+        if selection.exists() and json.loads(selection.read_text())['trial'] != best.randId:
+            raise ValueError('Held-out validation belongs to a different candidate')
+        if 'calibration' in results and not np.isclose(results['calibration']['kge_components'][0], kge, atol=1e-5):
+            raise ValueError('Selected rerun calibration score differs from candidate history')
+    data['validationStatus'] = 'Pending' if not data['validation'] else 'Evaluated'
+    data['provenance'] = 'Best trial selected by calibration KGE. Discharge from the trial XML and dis.tss was checked against paramsHistory.csv.'
+    if manifest.get('area_km2'):
+        data['areaKm2'] = manifest['area_km2']
+    # Preserve the experiment identity when validation updates a published run.
+    catalog = out/'catalog.js'
+    entries = json.loads(catalog.read_text()[len(PREFIX):].rstrip(';\n')) if catalog.exists() else []
+    prior = next((e for e in entries if e['run'] == run.name and e['gauge'] == data['basin']), {})
+    date = args.date or prior.get('date') or (started or captured.isoformat())[:10]
+    # Published maps describe a particular fit and can be reused for that fit.
+    assets = {}
+    if prior:
+        previous_dir = out/prior['path']
+        published = json.loads((previous_dir/'snapshot.json').read_text())
+        same_fit = bool(published.get('candidates')) and published['candidates'][0]['parameters'] == candidates[0]['parameters']
+        if same_fit and published.get('maps'):
+            data['maps'] = published['maps']
+            for name in data['maps']:
+                path = 'glofas/'+name+'.png'
+                assets[path] = (previous_dir/path).read_bytes()
+        if same_fit and published.get('historicalNotes') and not comparison and published['days'] == dates and published['candidates'][0]['daily'] == candidates[0]['daily']:
+            for key in ('historicalNotes', 'previous', 'comparison'):
+                data[key] = published[key]
+            name = 'previous_current_comparison.csv'
+            assets[name] = (previous_dir/name).read_bytes()
+        if published.get('methodNotes'):
+            data['methodNotes'] = published['methodNotes']
+    if comparison:
+        assets['previous_current_comparison.csv'] = pd.DataFrame(dict(
+            date=comparison['days'], grrr_m3_s=comparison['referenceDaily'],
+            previous_m3_s=comparison['previousDaily'], current_m3_s=comparison['currentDaily']
+        )).to_csv(index=False).encode()
+    if args.maps_dir:
+        assets.update(parameter_maps(args.maps_dir, data))
+    assets['daily_comparison.csv'] = pd.DataFrame(dict(date=dates, grrr_m3_s=ref.values,
+                                                       best_m3_s=candidates[0]['daily'])).to_csv(index=False).encode()
+    data['timing'] = single_gauge_timing(run)
+    publish(out, data, args.title or prior.get('title') or run.name, date, history=history, assets=assets)
     print(json.dumps(dict(evaluations=len(history),best=best.randId,kge=float(best[metric]),daily_days=len(ref),out=str(out)),indent=2))
 
 if __name__ == '__main__':

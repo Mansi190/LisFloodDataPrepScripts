@@ -1,6 +1,7 @@
 """Compare the former 3400 mm total with current cover-weighted soil depth."""
 from pathlib import Path
 import os
+import sys
 os.environ.setdefault('MPLCONFIGDIR', '/tmp/lisflood-matplotlib')
 import matplotlib
 matplotlib.use('Agg')
@@ -11,8 +12,11 @@ import rasterio
 import json
 
 ROOT = Path(__file__).resolve().parents[3]
-MAPS = ROOT / 'inputs_to_lisflood/maps'
-OUT = ROOT / 'reports/inputs/generated/soil_depth'
+sys.path.insert(0, str(ROOT / "scripts/pipeline"))
+import pipeline_config as cfg
+
+MAPS = Path(cfg.DIR_MAPS)
+OUT = Path(cfg.DIR_PLOTS) / 'soil_depth'
 OUT.mkdir(parents=True, exist_ok=True)
 
 def read(path):
@@ -66,7 +70,7 @@ for ax, arr, title, subtitle in zip(axes,[old,new],
     ax.set_xlabel('UTM easting (km)')
     ax.tick_params(labelsize=9)
     for spine in ax.spines.values(): spine.set_color('#cbd5e1')
-axes[0].set_ylabel('UTM northing (km) · zone 45N')
+axes[0].set_ylabel('UTM northing (km)')
 fig.subplots_adjust(left=.08,right=.94,bottom=.28,top=.85,wspace=.16)
 cax=fig.add_axes([.18,.20,.64,.025])
 cb=fig.colorbar(im,cax=cax,orientation='horizontal',ticks=levels,spacing='uniform')

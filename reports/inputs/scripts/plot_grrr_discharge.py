@@ -10,10 +10,13 @@ signal riding under the spikes), and direct-labels the single record peak.
 
 Run from the repo root:
     python scripts/calibration/plot_grrr_discharge.py \
-        --input shapefiles/grrr_discharge_roi_lev6_4060027940.csv
+        --input regions/lev6_4061001260_single/GRRR/grrr_discharge_roi_lev6_4060027940.csv
 """
 import argparse
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts/pipeline"))
+from pipeline_config import region_for_path
 import os
 
 import matplotlib
@@ -35,7 +38,7 @@ def parse_args():
     p.add_argument("--roll", type=int, default=30, help="rolling-mean window in days (default 30)")
     p.add_argument("--start", default=None, help="YYYY-MM-DD zoom start")
     p.add_argument("--end", default=None, help="YYYY-MM-DD zoom end")
-    p.add_argument("--out", default=None, help="output PNG (default: reports/inputs/generated/discharge/<input stem>.png)")
+    p.add_argument("--out", default=None, help="output PNG (default: regional plots/discharge/<input stem>.png)")
     return p.parse_args()
 
 
@@ -98,7 +101,7 @@ def main():
              f"·   units not declared in the GRRR store (m³/s inferred)",
              fontsize=8.5, color=MUTED, ha="left", va="top")
 
-    out = args.out or str(Path(__file__).resolve().parents[1] / "generated/discharge" / f"{stem}.png")
+    out = args.out or str(region_for_path(args.input) / "plots/discharge" / f"{stem}.png")
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     fig.subplots_adjust(left=0.075, right=0.98, top=0.90, bottom=0.075, hspace=0.30)
     fig.savefig(out, dpi=200)

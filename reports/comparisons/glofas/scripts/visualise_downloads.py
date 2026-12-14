@@ -22,8 +22,9 @@ BASE = Path(__file__).resolve().parents[1]
 ROOT = Path(__file__).resolve().parents[4]
 DATA_ROOT = ROOT / 'glofas_parameter_comparision'
 DATA = DATA_ROOT / 'data/v2.1.1_OS-LISFLOOD-v5.x'
-FOOTPRINT = DATA_ROOT / 'footprint'
-OUT = BASE / 'generated/downloaded_maps'
+REGION = ROOT / 'regions/lev6_4061001260_single'
+FOOTPRINT = REGION / 'roi/calibration_footprint'
+OUT = REGION / 'reports/glofas/downloaded_maps'
 PARAMS = [
     ('UpperZoneTimeConstant', 'Upper groundwater time constant', 'days'),
     ('LowerZoneTimeConstant', 'Lower groundwater time constant', 'days'),

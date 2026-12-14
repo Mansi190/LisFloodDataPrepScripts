@@ -102,11 +102,11 @@ def upstream_ids(basins, target_id, main_bas):
 # What: Make a preview of the exported study area.
 # How: Add the project folder to Python's search path and call the plotting script.
 # Where needed: main() calls this after downloading the shapefile.
-def visualize(shp_path, level, mode):
+def visualize(shp_path, level, mode, plot_dir):
     project_folder = Path(__file__).resolve().parents[2]
     sys.path.insert(0, str(project_folder))
     from reports.inputs.scripts.plot_roi import visualize as render
-    return render(shp_path, level, mode, POINT_LONLAT)
+    return render(shp_path, level, mode, POINT_LONLAT, plot_dir=plot_dir)
 
 
 # What: Choose the output path and check whether the boundary is already saved.
@@ -138,7 +138,7 @@ def main():
     parser.add_argument('--level', type=int, choices=range(1, 13), default=LEVEL)
     parser.add_argument('--extent', choices=['single', 'catchment'], default=EXTENT)
     parser.add_argument('--project', default=GEE_PROJECT)
-    parser.add_argument('--output-dir', default=OUTPUT_DIR)
+    parser.add_argument('--output-dir', help='Override the regional ROI directory')
     parser.add_argument('--force', action='store_true', help='Download again even if files exist')
     args = parser.parse_args()
     LEVEL = args.level
@@ -150,7 +150,7 @@ def main():
     if POINT_LONLAT is not None:
         HYBAS_ID = None
     GEE_PROJECT = args.project
-    OUTPUT_DIR = args.output_dir
+    OUTPUT_DIR = args.output_dir or os.path.join(cfg.region_directory(HYBAS_ID, LEVEL, EXTENT), "roi")
     if not 1 <= LEVEL <= 12:
         parser.error('BASIN_LEVEL must be between 1 and 12.')
     if EXTENT not in ['single', 'catchment']:
@@ -162,21 +162,31 @@ def main():
         if not (-180 <= longitude <= 180 and -90 <= latitude <= 90):
             parser.error('Point must be a valid longitude and latitude in degrees.')
 
+    def preview(path, target_id):
+        regional_plots = Path(cfg.region_directory(target_id, LEVEL, EXTENT)) / "plots"
+        plot_dir = Path(args.output_dir) / "plots" if args.output_dir else regional_plots
+        png = plot_dir / (Path(path).stem + ".png")
+        if args.force or not png.is_file():
+            visualize(path, LEVEL, EXTENT, plot_dir)
+
     # With an ID, we can reuse the boundary without contacting Earth Engine.
     if HYBAS_ID is not None:
         out_shp, complete = boundary_path(HYBAS_ID)
         if complete and not args.force:
+            preview(out_shp, HYBAS_ID)
             print('Using existing boundary:', out_shp)
             return
-    os.makedirs(OUTPUT_DIR, exist_ok=True)
     ee.Initialize(project=GEE_PROJECT)
     basins = basins_fc(LEVEL)
 
     target_id, main_bas = find_target(basins)
+    if args.output_dir is None:
+        OUTPUT_DIR = os.path.join(cfg.region_directory(target_id, LEVEL, EXTENT), "roi")
     print(f"target HYBAS_ID={target_id}  MAIN_BAS={main_bas}  level={LEVEL}")
 
     out_shp, complete = boundary_path(target_id)
     if complete and not args.force:
+        preview(out_shp, target_id)
         print('Using existing boundary:', out_shp)
         return
     os.makedirs(os.path.dirname(out_shp), exist_ok=True)
@@ -200,7 +210,7 @@ def main():
         raise SystemExit('Boundary download is incomplete. Check the Earth Engine export messages.')
 
     try:
-        visualize(out_shp, LEVEL, EXTENT)
+        preview(out_shp, target_id)
     except Exception as error:
         print(f"(visualization skipped: {error})")
 

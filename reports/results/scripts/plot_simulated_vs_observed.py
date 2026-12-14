@@ -4,23 +4,26 @@ Run with the lisflood environment's Python from the repository root.
 """
 from pathlib import Path
 import os
+import sys
 
 ROOT = Path(__file__).resolve().parents[3]
-import sys
-sys.path.insert(0, str(ROOT / "Calibration"))
+sys.path.insert(0, str(ROOT / "scripts/calibration"))
 from run_workspace import script_run_dir
+sys.path.insert(0, str(ROOT / "scripts/pipeline"))
+from pipeline_config import region_for_path
 import pandas as pd
 
 
 def read_series(path):
     frame = pd.read_csv(path)
-    frame.index = pd.to_datetime(frame.pop("Timestamp"), format="%d/%m/%Y %H:%M")
+    date_column = "Timestamp" if "Timestamp" in frame else "date"
+    frame.index = pd.to_datetime(frame.pop(date_column), format="%d/%m/%Y %H:%M")
     return frame.apply(pd.to_numeric, errors="coerce")
 
 
 def main():
     CAL = script_run_dir()
-    OUT = ROOT / "reports/archive/calibration" / CAL.name / "discharge_comparison"
+    OUT = region_for_path(CAL) / "plots" / CAL.name / "discharge_comparison"
     OUT.mkdir(parents=True, exist_ok=True)
     os.environ["MPLCONFIGDIR"] = str(CAL / "cache/matplotlib")
     import matplotlib

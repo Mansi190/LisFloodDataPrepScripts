@@ -6,6 +6,9 @@ import numpy as np
 import pandas as pd
 
 ROOT=Path(__file__).resolve().parents[3]
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts/pipeline"))
+from pipeline_config import region_for_path
 
 def metrics(s,o):
     p=pd.concat([s.rename('s'),o.rename('o')],axis=1).dropna();s,o=p.s,p.o
@@ -37,7 +40,7 @@ def lag_table(s,o,maxlag=30):
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('run',type=Path);args=ap.parse_args();run=args.run.resolve()
-    out=ROOT/'reports/results/generated'/run.name/'diagnosis';out.mkdir(parents=True,exist_ok=True)
+    out=region_for_path(run)/'reports'/run.name/'diagnosis';out.mkdir(parents=True,exist_ok=True)
     os.environ['MPLCONFIGDIR']=str(out/'mplcache')
     import matplotlib;matplotlib.use('Agg')
     import matplotlib.pyplot as plt

@@ -10,8 +10,8 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[3]
-EXPERIMENT = ROOT / "Calibration/study_areas/4061001260/experiments/single_gauge_4120998630_20261012_v2"
-OUT = ROOT / 'reports/results/generated/single_gauge_4120998630_20261012_v2/diagnosis/optimizer'
+EXPERIMENT = ROOT / "regions/lev6_4061001260_single/calibration/experiments/single_gauge_4120998630_20261012_v2"
+OUT = ROOT / 'regions/lev6_4061001260_single/reports/single_gauge_4120998630_20261012_v2/diagnosis/optimizer'
 CATCHMENT = EXPERIMENT / "catchments/1"
 history_text = (CATCHMENT / "paramsHistory.csv").read_text()
 history = pd.read_csv(StringIO(history_text)).iloc[3:].reset_index(drop=True)

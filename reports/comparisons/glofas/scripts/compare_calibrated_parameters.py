@@ -22,9 +22,9 @@ from pyproj import Transformer
 from shapely.geometry import box
 from shapely.ops import transform
 
-from visualise_downloads import BASE, DATA, FOOTPRINT, PARAMS
+from visualise_downloads import REGION, DATA, FOOTPRINT, PARAMS
 
-OUT = BASE / 'generated/corestack50_4120998630_20261103'
+OUT = REGION / 'reports/glofas/corestack50_4120998630_20261103'
 METHOD_SOURCE = ('https://confluence.ecmwf.int/spaces/CEMS/pages/673567680/'
                  'GloFAS+v5+calibration+methodology+and+parameters')
 MODEL_SOURCE = ('https://confluence.ecmwf.int/spaces/CEMS/pages/673567675/'

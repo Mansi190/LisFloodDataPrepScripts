@@ -18,8 +18,8 @@ from channels import load_upstream_area
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--inputs', type=Path, default=ROOT/'inputs_to_lisflood')
-    parser.add_argument('--study-area', type=Path, default=ROOT/'Calibration/study_areas/4061001260')
+    parser.add_argument('--inputs', type=Path, default=ROOT/'regions/lev6_4061001260_single/inputs')
+    parser.add_argument('--study-area', type=Path, default=ROOT/'regions/lev6_4061001260_single/calibration')
     parser.add_argument('--stations', type=Path)
     parser.add_argument('--reference', type=Path)
     parser.add_argument('--out', type=Path)

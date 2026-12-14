@@ -88,7 +88,7 @@ def settings(target, parameters, stage, end=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--out', type=Path, default=ROOT/'Calibration/study_areas/4061001260/experiments/channel_inputs_fixed_4061001260_20261011')
+    parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--add-fraction-case', action='store_true', help='Add an isolated case removing duplicated irrigation/rice fractions')
     args = parser.parse_args()
     dest = args.out.resolve()
@@ -108,7 +108,7 @@ def main():
     # This archived network differs from today's master grid: use the shared
     # calculation, without changing archived maps or substituting today's area.
     area_km2 = calculate_upstream_area(ldd, abs(transform.a * transform.e))
-    raw = ROOT/'inputs_to_lisflood/raw/channels_raw_gee.tif'
+    raw = ROOT/'regions/lev6_4061001260_single/inputs/raw/channels_raw_gee.tif'
     arrays = {}
     with rasterio.open(raw) as src:
         for band, name in enumerate(['changrad', 'chanman', 'chanleng', 'chans'], 1):

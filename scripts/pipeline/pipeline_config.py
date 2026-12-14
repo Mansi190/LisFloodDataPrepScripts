@@ -6,6 +6,7 @@ Run topographyMapsScript.py first to create the grid and elevation maps.
 """
 
 import os
+from pathlib import Path
 
 # Google Earth Engine project: used by topography, land-cover, soil, channel,
 # weather, LAI, and inflow scripts when downloading data.
@@ -20,10 +21,31 @@ REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 # Choose the basin here. The downloader and pipeline use these same settings.
 # Use the ID for the chosen HydroBASINS level (1 to 12).
 # "single" downloads one polygon; "catchment" includes all upstream basins.
-BASIN_ID = 4061001260
-BASIN_LEVEL = 6
-BASIN_EXTENT = "single"
-BASIN_OUTPUT_DIR = os.path.join(REPO_ROOT, "shapefiles")
+BASIN_ID = int(os.environ.get("LISFLOOD_BASIN_ID", "4061001260"))
+BASIN_LEVEL = int(os.environ.get("LISFLOOD_BASIN_LEVEL", "6"))
+BASIN_EXTENT = os.environ.get("LISFLOOD_BASIN_EXTENT", "single")
+
+
+def region_directory(basin_id, level, extent):
+    """Each HydroBASINS selection owns its inputs, boundary and plots."""
+    return os.path.join(REPO_ROOT, "regions", f"lev{level}_{basin_id}_{extent}")
+
+
+REGION_DIR = region_directory(BASIN_ID, BASIN_LEVEL, BASIN_EXTENT)
+
+
+def region_for_path(path):
+    """Use the ROI owning a file, or the configured ROI for external files."""
+    regions = Path(REPO_ROOT) / "regions"
+    source = Path(path).resolve()
+    for parent in (source, *source.parents):
+        if parent.parent == regions:
+            return parent
+    return Path(REGION_DIR)
+
+
+BASIN_OUTPUT_DIR = os.path.join(REGION_DIR, "roi")
+DIR_PLOTS = os.path.join(REGION_DIR, "plots")
 
 # Build the boundary path automatically. Keep catchment downloads separate
 # because their boundary can differ from the single-basin boundary.
@@ -57,7 +79,7 @@ TARGET_CRS = None
 # Each comment below also names the scripts that use that path.
 # Parent input folder: used by make_outlets.py and both inflow preparers,
 # as well as the folder definitions below.
-BASE_DIR = os.path.join(REPO_ROOT, "inputs_to_lisflood")
+BASE_DIR = os.environ.get("LISFLOOD_INPUT_DIR", os.path.join(REGION_DIR, "inputs"))
 # Grid and terrain maps: used by topography, channel, outlet,
 # and latitude-map scripts.
 DIR_MAPS = os.path.join(BASE_DIR, "maps")
