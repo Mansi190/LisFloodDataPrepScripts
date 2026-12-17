@@ -62,6 +62,7 @@ __pycache__/
 /regions/*/reports/*
 !/regions/*/reports/calibration_dashboard/
 !/regions/*/reports/calibration_dashboard/**/*.png
+!/regions/*/reports/calibration_dashboard/dist/runs/**/glofas/parameter_comparison.pdf
 !/regions/*/reports/atlas/
 !/regions/*/reports/glofas_comparision/
 /glofas_parameter_comparision/gunupur_inputs

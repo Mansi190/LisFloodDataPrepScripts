@@ -156,6 +156,18 @@ def main():
                    if p.name.split('_')[0].isdigit() and '_' in p.name]
     started = workflow.get('started_at')
     ended = workflow.get('updated_at') if workflow.get('status') == 'completed' else None
+    log = run/'logs/calibration.log'
+    if workflow_path.name == 'launch.json' and started and log.is_file():
+        # Direct LisCal launches finish without a workflow completion marker.
+        output = log.read_text(errors='replace').rstrip()
+        front = run/'catchments/1/pareto_front.csv'
+        if output.endswith('==================== END ====================') and front.is_file():
+            selected_kge = pd.read_csv(front)['effover(KGE)'].iloc[0]
+            if not np.isclose(selected_kge, kge, rtol=0, atol=1e-6):
+                raise ValueError('Selected KGE differs from the best scored trial')
+            completed = True
+            ended = dt.datetime.fromtimestamp(log.stat().st_mtime, dt.timezone.utc).isoformat()
+            workflow['status'] = 'completed'
     elapsed_end = dt.datetime.fromisoformat(ended) if ended else captured
     elapsed = (elapsed_end-dt.datetime.fromisoformat(started)).total_seconds() if started else None
     progress = dict(currentGeneration=max(generations, default=int(history.generation.max())),
@@ -202,8 +214,12 @@ def main():
         previous_dir = out/prior['path']
         published = json.loads((previous_dir/'snapshot.json').read_text())
         same_fit = bool(published.get('candidates')) and published['candidates'][0]['parameters'] == candidates[0]['parameters']
-        if same_fit and published.get('maps'):
+        if same_fit and published.get('maps') and not args.maps_dir:
             data['maps'] = published['maps']
+            if published.get('comparisonFiles'):
+                data['comparisonFiles'] = published['comparisonFiles']
+                for name in data['comparisonFiles']:
+                    assets['glofas/'+name] = (previous_dir/'glofas'/name).read_bytes()
             for name in data['maps']:
                 path = 'glofas/'+name+'.png'
                 assets[path] = (previous_dir/path).read_bytes()
@@ -219,11 +235,30 @@ def main():
             date=comparison['days'], grrr_m3_s=comparison['referenceDaily'],
             previous_m3_s=comparison['previousDaily'], current_m3_s=comparison['currentDaily']
         )).to_csv(index=False).encode()
-    if args.maps_dir:
+    if args.maps_dir and (args.maps_dir/'provenance.json').is_file() and (args.maps_dir/'parameter_comparison.csv').is_file():
+        provenance = json.loads((args.maps_dir/'provenance.json').read_text())
+        if Path(provenance['source_run']).resolve() != run or provenance['trial'] != trial:
+            raise ValueError('GloFAS comparison belongs to another run or trial')
+        comparison_values = pd.read_csv(args.maps_dir/'parameter_comparison.csv').set_index('parameter')
+        data['maps'] = list(candidates[0]['parameters'])
+        for name, value in candidates[0]['parameters'].items():
+            if not np.isclose(comparison_values.loc[name, 'our_value'], value, rtol=1e-12, atol=1e-12):
+                raise ValueError(f'GloFAS comparison has a different fitted value for {name}')
+            assets[f'glofas/{name}.png'] = (args.maps_dir/f'{name}_comparison.png').read_bytes()
+        data['comparisonFiles'] = ['parameter_comparison.pdf', 'parameter_comparison.csv']
+        for name in data['comparisonFiles']:
+            assets['glofas/'+name] = (args.maps_dir/name).read_bytes()
+    elif args.maps_dir:
         assets.update(parameter_maps(args.maps_dir, data))
     assets['daily_comparison.csv'] = pd.DataFrame(dict(date=dates, grrr_m3_s=ref.values,
                                                        best_m3_s=candidates[0]['daily'])).to_csv(index=False).encode()
     data['timing'] = single_gauge_timing(run)
+    if completed and ended and workflow_path.name == 'launch.json':
+        progress['completedAt'] = ended
+        data['timing'] = dict(seconds=elapsed, workers=progress['workers'],
+                              interval='Launch to completion including interruptions',
+                              source='launch.json and logs/calibration.log',
+                              attempts=[data['timing']] if data['timing'] else [])
     publish(out, data, args.title or prior.get('title') or run.name, date, history=history, assets=assets)
     print(json.dumps(dict(evaluations=len(history),best=best.randId,kge=float(best[metric]),daily_days=len(ref),out=str(out)),indent=2))
 

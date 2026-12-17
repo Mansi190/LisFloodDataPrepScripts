@@ -78,3 +78,12 @@ main{max-width:1320px;padding:26px 4vw 64px}
   .scores strong { font-size: 1.65rem; }
 
 }
+
+.watershed-comparison { margin: 1.5rem 0; }
+/* Show the map and legend from the original 2210 × 1700 study figure. */
+.watershed-map, .watershed-legend { position: relative; overflow: hidden; margin: 0.75rem auto 0; }
+.watershed-comparison img { position: absolute; max-width: none; height: auto; }
+.watershed-map { max-width: 610px; aspect-ratio: 500 / 458; }
+.watershed-map img { width: 221%; left: -12.4%; top: -27.29%; }
+.watershed-legend { max-width: 780px; aspect-ratio: 650 / 20; }
+.watershed-legend img { width: 170%; left: -35%; top: -2910%; }

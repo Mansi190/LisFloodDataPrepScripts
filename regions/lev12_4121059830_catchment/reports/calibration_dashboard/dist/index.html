@@ -42,7 +42,16 @@
 </div>
 <div id="calibrationSummary" class="panel table-wrap"><h3>Calibration summary</h3>
 <table><thead><tr><th scope="col">Station</th><th scope="col">Gauge ID</th><th scope="col">Locally calibrated area (km²)</th><th scope="col">Status</th><th scope="col">Time required by calibration</th><th scope="col">Median time per trial</th><th scope="col">Workers</th><th scope="col">Scored trials</th><th scope="col">Best KGE</th></tr></thead><tbody id="calibrationSummaryRows"></tbody></table>
-<p id="calibrationSummaryNote" class="caption">Median trial time uses the timestamps of the prerun settings and discharge files. Trials run in parallel.</p></div></section>
+<p id="calibrationSummaryNote" class="caption">Elapsed time includes the interruption in generation 8. The run started with 14 workers and resumed with 12. Median trial time is estimated from prerun settings and discharge timestamps.</p></div>
+<figure class="panel watershed-comparison">
+  <h3>Overlap between Gunupur and GloFAS region 17720</h3>
+  <div class="watershed-map">
+    <img src="geography/gunupur_site_analysis.png" alt="Overlap between the Gunupur HydroBASINS catchment and GloFAS region 17720 near the Vamsadhara River">
+  </div>
+  <div class="watershed-legend">
+    <img src="geography/gunupur_site_analysis.png" alt="Green shows shared land, purple GloFAS only and orange HydroBASINS only. Blue lines show GloFAS routing and dark lines show local 300 m routing.">
+  </div>
+</figure></section>
 <section id="overview" class="view"><h2>Discharge performance</h2><p id="flowMissing" hidden></p><div class="panel"><div class="chart-head"><div><h3>Discharge against GRRR</h3><p class="legend"><i class="ref"></i> GRRR reference <i class="sim"></i> LISFLOOD</p></div><div class="controls"><label>Evaluation period<select id="flowPeriod"></select></label><label>Period<select id="year"><option value="all">All calibration years</option></select></label><label>Resolution<select id="resolution"><option value="monthly">Monthly mean</option><option value="daily">Daily</option></select></label></div></div><div aria-label="Simulated and reference discharge" class="chart" id="hydro" role="img"></div><p class="caption">Monthly values are means of paired daily flows. Choose a year to inspect individual events.</p></div>
 <div class="panel table-wrap"><h3>Calibration and validation at a glance</h3><table><thead><tr><th>Evaluation period</th><th>Daily pairs</th><th>KGE</th><th>Correlation</th><th>Mean bias</th><th>CV ratio</th></tr></thead><tbody id="periodRows"></tbody></table><p class="caption">KGE combines correlation, mean-flow ratio and relative variability. An ideal fit has KGE, correlation and CV ratio of 1 and mean bias of 0%.</p></div></section>
 <section id="diagnostics" class="view"><h2>Calibration fit diagnostics</h2><p id="fitMissing" hidden></p><div id="metrics" class="metrics"></div><div class="panel"><div class="chart-head"><div><h3>How does the fit change from year to year?</h3><p class="caption" id="kgeTrendExplain"></p></div><div class="controls"><label>Measure<select id="kgeMeasure"><option value="kge">KGE · overall fit</option><option value="r">r · correlation</option><option value="beta">β · mean-flow ratio</option><option value="gamma">γ · relative variability</option></select></label></div></div><p class="legend"><i class="sim"></i> Annual score <i class="ideal"></i> Ideal = 1</p><div aria-label="Annual calibration fit" class="chart" id="kgeTrend" role="img"></div><p class="caption">Each point is recalculated from that year’s paired daily flows. Hover or focus the graph and use the arrow keys for values. Annual scores are diagnostics; the full-period KGE above is calculated from all daily pairs together.</p><p class="component-result" id="kgeTrendSummary"></p></div><h3>KGE components</h3><div class="component-grid">
@@ -69,7 +78,11 @@
 <h2>GloFAS parameter comparison</h2>
 <p id="mapStatus">Gunupur comparison maps are pending. The current fitted values are in <a href="#search">Parameter search</a>.</p>
 <div class="panel" id="mapBody" hidden>
-  <label>Parameter <select id="glofasParameter"></select></label>
+  <div class="chart-head">
+    <label>Parameter <select id="glofasParameter"></select></label>
+    <div id="comparisonDownloads" class="downloads"></div>
+  </div>
   <a id="glofasFull" href="#"><img id="glofasMap" alt=""></a>
+  <p class="caption">Each GloFAS pixel contributes in proportion to its overlap with the modelled catchment. Red shows where the Gunupur value is higher and blue where it is lower. Select the map to view it full size.</p>
 </div>
 </section></main><div id="tooltip" role="status"></div></body></html>

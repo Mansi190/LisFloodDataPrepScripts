@@ -44,10 +44,6 @@ function hydro(){
  const flow=flowData();
  datedHydro('hydro',flow.days,[{values:flow.referenceDaily,label:'GRRR',color:teal},{values:flow.daily,label:'LISFLOOD',color:orange}],$('year').value,$('resolution').value);
 }
-function metricCards(id,c){
- const rows=[['KGE',c.kge,'Ideal 1'],['Correlation r',c.r,'Ideal 1'],['Mean ratio β',c.beta,'Ideal 1'],['CV ratio γ',c.gamma,'Ideal 1'],['Mean bias',fmt(c.biasPercent,1)+'%','(sim − ref) / ref'],['RMSE',fmt(c.rmse,1),'m³/s · ideal 0']];
- $(id).replaceChildren();rows.forEach(([label,v,hint])=>{const box=document.createElement('div');box.className='metric';const b=document.createElement('b');b.textContent=typeof v==='number'?fmt(v):v;const span=document.createElement('span');span.textContent=label;const sm=document.createElement('small');sm.textContent=hint;box.append(b,span,sm);$(id).append(box);});
-}
 function datedHydro(id,days,series,year='all',resolution='monthly'){
  let rows=days.map((date,i)=>({date,values:series.map(s=>s.values[i])})).filter(row=>year==='all'||row.date.startsWith(year));
  if(resolution==='monthly'){const groups={};rows.forEach(row=>(groups[row.date.slice(0,7)]??=[]).push(row));rows=Object.entries(groups).map(([date,a])=>({date:date+'-01',values:series.map((_,i)=>a.reduce((sum,row)=>sum+row.values[i],0)/a.length)}));}
@@ -106,7 +102,7 @@ const parameterGuide={
  CalChanMan1:{label:'River-channel resistance',unit:'multiplier',meaning:'Scales the riverbed roughness that resists water movement.',effect:'Higher → more resistance and slower routing; 1 keeps the base roughness.'}
 };
 function diagnostics(){const c=selected();
- const metrics=[['KGE',c.kge,'Ideal 1'],['Correlation r',c.r,'Ideal 1'],['Mean ratio β',c.beta,'Ideal 1'],['CV ratio γ',c.gamma,'Ideal 1'],['Mean bias',fmt(c.biasPercent,1)+'%','(sim − ref) / ref'],['RMSE',fmt(c.rmse,1),'m³/s · ideal 0']];
+ const metrics=[['KGE',fmt(c.kge,4),'Ideal 1'],['NSE',fmt(c.nse,4),'Ideal 1'],['Correlation r',fmt(c.r,4),'Ideal 1'],['CV ratio γ',fmt(c.gamma,4),'Ideal 1'],['Mean bias',fmt(c.biasPercent,2)+'%','(sim − ref) / ref'],['RMSE',fmt(c.rmse,1),'m³/s · ideal 0']];
  $('metrics').replaceChildren();metrics.forEach(([label,v,hint])=>{const box=document.createElement('div');box.className='metric';const b=document.createElement('b');b.textContent=typeof v==='number'?fmt(v):v;const s=document.createElement('span');s.textContent=label;const sm=document.createElement('small');sm.textContent=hint;box.append(b,s,sm);$('metrics').append(box);});
  hydro();
  kgeComponents(c);
@@ -164,7 +160,16 @@ function renderCalibrationSummary() {
 
 function renderGlofas() {
   if (!D.maps?.length) return;
-  $('mapStatus').textContent = 'Gunupur · Trial ' + selected().id;
+  $('mapStatus').textContent = 'Gunupur · Trial ' + selected().id + ' · Calibration KGE ' + fmt(selected().kge, 4);
+  const downloads = $('comparisonDownloads');
+  downloads.replaceChildren();
+  for (const file of D.comparisonFiles || []) {
+    const link = document.createElement('a');
+    link.href = activeEntry.path + '/glofas/' + file;
+    link.textContent = file.endsWith('.pdf') ? 'Comparison report (PDF)' : 'Parameter values (CSV)';
+    link.download = file;
+    downloads.append(link);
+  }
   $('mapBody').hidden = false;
   const picker = $('glofasParameter');
   picker.replaceChildren(...D.maps.map(name => new Option(parameterGuide[name]?.label || name, name)));
@@ -206,7 +211,9 @@ function render() {
  $('provenance').textContent=D.provenance||D.run;
  renderDownloads();
  $('currentCandidate').textContent=`${best ? 'Selected simulation · '+best.id : 'No scored candidate'}`;
- $('stamp').textContent=D.run+' · Snapshot · '+new Date(D.capturedAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST';
+ const finished = D.progress.completedAt;
+ const stampLabel = finished ? 'Completed' : 'Snapshot';
+ $('stamp').textContent=D.run+' · '+stampLabel+' · '+new Date(finished || D.capturedAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST';
  $('headline').textContent=best?fmt(best.kge,4):'—';
  const validation=D.validation;
  const years=period=>D.dates[period]?.map(day=>day.slice(0,4)).join('–')||'';
@@ -243,7 +250,7 @@ function render() {
  let progressText=`${D.history.length} completed evaluations · latest completed candidate generation ${last}`;
  if(progress){
   progressText=`${D.history.length} completed evaluations · generation ${progress.currentGeneration}${D.calibrationComplete?' finished':' underway'}`;
-  if(progress.elapsedHours!==null&&Number.isFinite(progress.elapsedHours)){const minutes=Math.floor(progress.elapsedHours*60);progressText+=` · runtime ${Math.floor(minutes/60)}h ${minutes%60}m at snapshot`;}
+  if (Number.isFinite(progress.elapsedHours)) progressText += ' · elapsed time ' + formatCalibrationDuration(progress.elapsedHours * 60);
   if(progress.workers)progressText+=` · ${progress.workers} configured workers`;
  }
  $('progressText').textContent=progressText;
