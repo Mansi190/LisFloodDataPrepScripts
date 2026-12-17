@@ -1,5 +1,6 @@
 """Compare the completed catchment calibration with native-grid GloFAS values."""
 from pathlib import Path
+import argparse
 import hashlib
 import json
 import os
@@ -22,7 +23,7 @@ from pyproj import Transformer
 from shapely.geometry import box
 from shapely.ops import transform
 
-from visualise_downloads import REGION, DATA, FOOTPRINT, PARAMS
+from visualise_downloads import REGION, DATA, PARAMS
 
 OUT = REGION / 'reports/glofas/corestack50_4120998630_20261103'
 METHOD_SOURCE = ('https://confluence.ecmwf.int/spaces/CEMS/pages/673567680/'
@@ -46,16 +47,26 @@ def weighted_quantiles(values, weights, probabilities):
 
 
 # Intersect native pixel polygons with the verified 300 m catchment footprint.
-def load_comparison():
-    footprint = json.loads((FOOTPRINT/'footprint_provenance.json').read_text())
+def load_comparison(footprint_dir):
+    footprint = json.loads((footprint_dir/'footprint_provenance.json').read_text())
     run = Path(footprint['source_run'])
-    manifest = json.loads((run/'manifest.json').read_text())
-    assert (run/'.calibration_completed').exists(), 'Calibration must be complete'
+    metadata = run/'manifest.json'
+    if metadata.exists():
+        manifest = json.loads(metadata.read_text())
+        assert (run/'.calibration_completed').exists(), 'Calibration must be complete'
+    else:
+        metadata = run/'preparation.json'
+        manifest = json.loads(metadata.read_text())
+        manifest['dates'] = dict(calibration=manifest['calibration'], validation=manifest['held_out'])
+        if not (run/'logs/calibration.log').read_text().rstrip().endswith('==================== END ===================='):
+            raise ValueError('LisCal has not completed')
+    assert manifest['gauge'].removeprefix('hybas_') == footprint['gauge_id']
+    crs = footprint['projected_crs']
     mask = run/'catchments/1/maps/masksmall.map'
     assert sha256(mask) == footprint['source_sha256'], 'Catchment mask changed'
-    gpkg = FOOTPRINT/'calibration_4120998630_utm45n.gpkg'
+    gpkg = footprint_dir / next(name for name in footprint['files'] if name.endswith('.gpkg'))
     assert sha256(gpkg) == footprint['files'][gpkg.name]['sha256']
-    roi = gpd.read_file(gpkg).to_crs(32645).geometry.union_all()
+    roi = gpd.read_file(gpkg).to_crs(crs).geometry.union_all()
     assert abs(roi.area-footprint['area_m2']) < 1
     history_path = run/'catchments/1/paramsHistory.csv'
     history = pd.read_csv(history_path).iloc[3:]
@@ -77,16 +88,16 @@ def load_comparison():
         assert np.isclose(float(xml_value), best[key], rtol=1e-12)
     download = json.loads((DATA/'download_manifest.json').read_text())
     # The existing downloader stores file entries under "files".
-    sources = [Path(__file__), mask, gpkg, history_path, settings, run/'param_ranges.csv', run/'manifest.json']
+    sources = [Path(__file__), mask, gpkg, history_path, settings, run/'param_ranges.csv', metadata, run/'catchments/1/pareto_front.csv']
     with netCDF4.Dataset(DATA/'parameters/UpperZoneTimeConstant_GloFASv5.nc') as ds:
         lon, lat = np.asarray(ds['lon'][:]), np.asarray(ds['lat'][:])
     assert np.allclose(np.diff(lon), .05) and np.allclose(np.diff(lat), -.05)
-    roi_geo = gpd.GeoSeries([roi], crs=32645).to_crs(4326)
+    roi_geo = gpd.GeoSeries([roi], crs=crs).to_crs(4326)
     xmin, ymin, xmax, ymax = roi_geo.total_bounds
     cols = np.where((lon >= xmin-.05) & (lon <= xmax+.05))[0]
     rows = np.where((lat >= ymin-.05) & (lat <= ymax+.05))[0]
     xs, ys = slice(cols[0], cols[-1]+1), slice(rows[0], rows[-1]+1)
-    project = Transformer.from_crs(4326, 32645, always_xy=True).transform
+    project = Transformer.from_crs(4326, crs, always_xy=True).transform
     cells, indices, areas = [], [], []
     for r, yy in enumerate(lat[ys]):
         for c, xx in enumerate(lon[xs]):
@@ -95,7 +106,7 @@ def load_comparison():
                 cells.append(clipped)
                 indices.append((r, c))
                 areas.append(clipped.area)
-    cells = gpd.GeoDataFrame({'area_m2': areas}, geometry=cells, crs=32645)
+    cells = gpd.GeoDataFrame({'area_m2': areas}, geometry=cells, crs=crs)
     assert abs(cells.area_m2.sum()-roi.area) < 10
     rr, cc = np.asarray(indices).T
     for key, _, _ in PARAMS:
@@ -147,11 +158,11 @@ def make_tables(cells, best, bounds):
 
 
 # Give every parameter its own raw-unit axis and show both search bounds.
-def plot_overview(summary, trial, kge):
+def plot_overview(summary, trial, kge, gauge, area):
     fig, axes = plt.subplots(7, 1, figsize=(12, 13))
     fig.subplots_adjust(top=.88, bottom=.075, left=.30, right=.94, hspace=1.05)
     fig.suptitle('Our fitted parameters compared with GloFAS v5', fontsize=20, weight='bold', y=.975)
-    fig.text(.5,.94,f'Catchment 4120998630 · 4,828.86 km² · selected trial {trial} · calibration KGE {kge:.4f}',ha='center',fontsize=11)
+    fig.text(.5,.94,f'Catchment {gauge} · {area:,.2f} km² · selected trial {trial} · calibration KGE {kge:.4f}',ha='center',fontsize=11)
     legend = [Line2D([],[],color=BLUE,lw=7,label='GloFAS middle 50% of area'),
               Line2D([],[],color=BLUE,lw=2,label='GloFAS 5th–95th percentiles'),
               Line2D([],[],color=BLUE,marker='D',ls='',label='GloFAS median'),
@@ -211,7 +222,7 @@ def plot_maps(geo, cells_geo, row, title):
     return fig
 
 
-# Keep all six region assignments visible and identify the two dominant overlaps.
+# Keep all region assignments visible and identify the two dominant overlaps.
 def plot_regions(regional, summary):
     regions=regional[['region_id','catchment_percent']].drop_duplicates().sort_values('catchment_percent',ascending=False)
     columns=['Parameter','Our value']+[f"ID {int(r.region_id)}\n{r.catchment_percent:.2f}% of area" for r in regions.itertuples()]
@@ -226,14 +237,14 @@ def plot_regions(regional, summary):
     fig,ax=plt.subplots(figsize=(17,7.5));ax.axis('off')
     fig.suptitle('Compare with each overlapping GloFAS parameter region',fontsize=20,weight='bold',y=.95)
     fig.text(.5,.87,'Values are area-weighted medians within the overlap; brackets show minimum–maximum where values differ.',ha='center',fontsize=11)
-    table=ax.table(cellText=rows,colLabels=columns,cellLoc='center',bbox=[0,.16,1,.68],colWidths=[.21,.09]+[.1167]*6)
+    table=ax.table(cellText=rows,colLabels=columns,cellLoc='center',bbox=[0,.16,1,.68],colWidths=[.21,.09]+[.70/len(regions)]*len(regions))
     table.auto_set_font_size(False);table.set_fontsize(10)
     for (r,c),cell in table.get_celld().items():
         cell.set_edgecolor('#dbe2e7')
         if r==0:cell.set_facecolor('#e9eff3');cell.set_text_props(weight='bold')
         elif c==1:cell.set_facecolor('#fff0e9');cell.set_text_props(color=ORANGE)
         elif c in (2,3):cell.set_facecolor('#edf6f7')
-    fig.text(.5,.065,'Regions 18032 and 17712 cover 98.76% of the catchment overlap. Small edge overlaps are retained.\nCalChanMan1 is a raw multiplier comparison; active-routing and effective-roughness comparisons remain unavailable.',ha='center',fontsize=11)
+    fig.text(.5,.065,'Regions are ordered by overlap area. Small edge overlaps are retained.\nCalChanMan1 is a raw multiplier comparison; active-routing and effective-roughness comparisons remain unavailable.',ha='center',fontsize=11)
     return fig
 
 
@@ -260,39 +271,48 @@ def plot_limitations():
 
 # Write a self-contained report and provenance next to the comparison figures.
 def main():
-    run,manifest,geo,cells,best,bounds,trial,sources,options=load_comparison()
-    OUT.mkdir(parents=True,exist_ok=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--region', type=Path, help='Regional directory with an exported calibration footprint')
+    args = parser.parse_args()
+    region = args.region.resolve() if args.region else REGION
+    footprint_dir = region/'roi/calibration_footprint'
+    command_args = '--region regions/' + region.name if args.region else ''
+    run,manifest,geo,cells,best,bounds,trial,sources,options=load_comparison(footprint_dir)
+    out = region/'reports/glofas'/run.name if args.region else OUT
+    gauge = manifest['gauge'].removeprefix('hybas_')
+    area = cells.area_m2.sum()/1e6
+    out.mkdir(parents=True,exist_ok=True)
     plt.rcParams.update({'font.family':'DejaVu Sans','font.size':10,'axes.spines.top':False,'axes.spines.right':False})
     summary,regional=make_tables(cells,best,bounds)
-    summary.to_csv(OUT/'parameter_comparison.csv',index=False)
-    regional.to_csv(OUT/'regional_parameter_comparison.csv',index=False)
+    summary.to_csv(out/'parameter_comparison.csv',index=False)
+    regional.to_csv(out/'regional_parameter_comparison.csv',index=False)
     for key,_,_ in PARAMS:
         cells[f'{key}_ours']=float(best[key])
         cells[f'{key}_difference']=float(best[key])-cells[key]
-    cells.drop(columns='geometry').to_csv(OUT/'native_pixel_values_and_weights.csv',index=False)
-    cells.to_file(OUT/'comparison_native_pixels.gpkg',layer='clipped_glofas_pixels',driver='GPKG')
+    cells.drop(columns='geometry').to_csv(out/'native_pixel_values_and_weights.csv',index=False)
+    cells.to_file(out/'comparison_native_pixels.gpkg',layer='clipped_glofas_pixels',driver='GPKG')
     cells_geo=cells.to_crs(4326)
-    with PdfPages(OUT/'parameter_comparison.pdf') as pdf:
-        fig=plot_overview(summary,trial,float(best['Kling Gupta Efficiency']))
-        fig.savefig(OUT/'parameter_overview.png',dpi=160);pdf.savefig(fig);plt.close(fig)
+    with PdfPages(out/'parameter_comparison.pdf') as pdf:
+        fig=plot_overview(summary,trial,float(best['Kling Gupta Efficiency']), gauge, area)
+        fig.savefig(out/'parameter_overview.png',dpi=160);pdf.savefig(fig);plt.close(fig)
         for row,(_,title,_) in zip(summary.to_dict('records'),PARAMS):
             fig=plot_maps(geo,cells_geo,row,title)
-            fig.savefig(OUT/f"{row['parameter']}_comparison.png",dpi=160)
+            fig.savefig(out/f"{row['parameter']}_comparison.png",dpi=160)
             pdf.savefig(fig);plt.close(fig)
         fig=plot_regions(regional,summary)
-        fig.savefig(OUT/'regional_parameter_comparison.png',dpi=160);pdf.savefig(fig);plt.close(fig)
+        fig.savefig(out/'regional_parameter_comparison.png',dpi=160);pdf.savefig(fig);plt.close(fig)
         fig=plot_limitations()
         pdf.savefig(fig);plt.close(fig)
     provenance=dict(created_at=datetime.now(timezone.utc).isoformat(),source_run=str(run),trial=trial,
         selection='Maximum full-precision calibration-period KGE; agrees with LisCal combined-ranked selection',
         calibration_kge=float(best['Kling Gupta Efficiency']),dates=manifest['dates'],
         area_km2=float(cells.area_m2.sum()/1e6),native_cells=len(cells),
-        method='Intersect native 0.05 degree pixel polygons projected to EPSG:32645 with exact model-cell catchment. No parameter resampling. Weighted empirical inverse-CDF quantiles.',
+        method=f'Intersect native 0.05 degree pixel polygons projected to {cells.crs} with exact model-cell catchment. No parameter resampling. Weighted empirical inverse-CDF quantiles.',
         sources={str(p):sha256(p) for p in sources},documentation=[METHOD_SOURCE,MODEL_SOURCE],
         documented_glofas_channel_multiplier_bounds=[.5,5],our_routing_options=options,
         channel_comparison='Raw CalChanMan1 only. GloFAS base roughness, channel mask and MCT routing mask are not downloaded. Active-routing applicability and effective roughness are not established.',
         uncertainty='Spatial distributions are not confidence intervals. No claim of predictive skill or parameter correctness.')
-    (OUT/'provenance.json').write_text(json.dumps(provenance,indent=2)+'\n')
+    (out/'provenance.json').write_text(json.dumps(provenance,indent=2)+'\n')
     lines=['# Our calibration compared with GloFAS v5','',
         f'Experiment: `{run.name}`. Selected trial: `{trial}`; calibration KGE: {best["Kling Gupta Efficiency"]:.8f}.',
         '', '[Open the complete ten-page PDF](parameter_comparison.pdf), including methods and limitations.', '',
@@ -305,18 +325,18 @@ def main():
         '## How to read the figures','',
         'The overview uses a separate raw-unit axis per parameter. Teal bands describe the area-weighted spatial distribution of GloFAS values, not statistical uncertainty. The dot is our one fitted catchment-wide value. Grey shading shows our allowed calibration range. Hatching extends the channel-multiplier range to the GloFAS v5 upper bound of 5.', '',
         'Each map row shows our uniform assignment, the original GloFAS pixels clipped to our catchment, and ours minus GloFAS. Left and middle share a value scale. Differences have a symmetric scale centred on zero. These are comparison graphics constructed after calibration, not parameter maps written by LisCal.', '',
-        'Weights are exact pixel/catchment intersections in UTM 45N. Quantiles use the inverse weighted empirical CDF. Regional tables retain all overlapping IDs; medians and ranges describe only each overlap. A spatial average is not an equivalent calibrated parameter vector.', '',
+        f'Weights are pixel/catchment intersections in {cells.crs}. Quantiles use the inverse weighted empirical CDF. Regional tables retain all overlapping IDs; medians and ranges describe only each overlap. A spatial average is not an equivalent calibrated parameter vector.', '',
         '## Interpretation and limitations','',
-        'Our upper-zone time constant and lower-zone threshold exceed the GloFAS range inside this catchment; our preferential-flow exponent is below it. Our percolation is just above the local GloFAS maximum and at its own allowed maximum. Our lower-zone time constant and Xinanjiang exponent fall inside the local ranges. Being inside a range does not imply agreement with the dominant region.', '',
+        'The comparison table reports the local minimum, median, maximum and fitted value for each parameter.', '',
         'Our 300 m setup fits GRRR modelled discharge. GloFAS uses a 0.05 degree setup, different input data and a calibration procedure based on gauge observations. Soil, channel geometry, forcing, model options and parameter interactions differ. Different parameter sets can reproduce similar discharge. Similarity is descriptive and does not establish physical correctness or predictive skill.', '',
         '### Channel roughness requires a separate interpretation','',
         'Our CalChanMan1 bounds are 0.5–2; GloFAS v5 allows 0.5–5. Our MCTRouting option is off. GloFAS uses both kinematic and diffusive routing, with different multipliers. The downloaded CalChanMan1 field does not establish where it is active. The GloFAS base roughness, channel and MCT masks are not in the downloaded subset, so this report does not compare effective Manning roughness or claim routing-equivalent values. Those require additional inputs and channel-network matching.', '',
         f'[Official GloFAS parameter definitions and bounds]({METHOD_SOURCE}); [model configuration]({MODEL_SOURCE}). Documentation checked 2026-11-10.', '',
         '## Parameter maps','']
     lines += [f'- [{key}]({key}_comparison.png)' for key,_,_ in PARAMS]
-    lines += ['', '## Reproduce','', 'Run `python reports/comparisons/glofas/scripts/compare_calibrated_parameters.py` in the project plotting environment. Requires numpy, pandas, geopandas, shapely, pyproj, netCDF4 and matplotlib. Reads the completed run and verified downloads; writes only to this comparison directory.', '']
-    (OUT/'METHODS.md').write_text('\n'.join(lines))
-    print(f'Created comparison: {OUT}')
+    lines += ['', '## Reproduce','', 'Run `python reports/comparisons/glofas/scripts/compare_calibrated_parameters.py '+command_args+'` in the project plotting environment. Requires numpy, pandas, geopandas, shapely, pyproj, netCDF4 and matplotlib. Reads the completed run and verified downloads; writes only to this comparison directory.', '']
+    (out/'METHODS.md').write_text('\n'.join(lines))
+    print(f'Created comparison: {out}')
     print(f'{len(cells)} native pixels; {cells.area_m2.sum()/1e6:.2f} km²; trial {trial}')
 
 

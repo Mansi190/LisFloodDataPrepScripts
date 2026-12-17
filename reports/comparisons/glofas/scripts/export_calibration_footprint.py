@@ -36,13 +36,19 @@ def main():
     args = parser.parse_args()
     run, out = args.run.resolve(), args.out.resolve()
     mask_path = run/'catchments/1/maps/masksmall.map'
-    master_path = ROOT/'regions/lev6_4061001260_single/inputs/maps/area.tif'
+    region = next((parent for parent in run.parents if parent.parent == ROOT/'regions'), DEFAULT_RUN.parents[2])
+    master_path = region/'inputs/maps/area.tif'
     coordinate_path = run/'catchments/1/maps/chan.nc'
     source_hash = sha(mask_path)
-    manifest = json.loads((run/'manifest.json').read_text())
-    expected = manifest['input_sha256']['catchments/1/maps/masksmall.map']
-    if source_hash != expected:
-        raise ValueError('Calibration mask differs from its frozen input hash')
+    frozen = (run/'manifest.json').exists()
+    if frozen:
+        manifest = json.loads((run/'manifest.json').read_text())
+        expected = manifest['input_sha256']['catchments/1/maps/masksmall.map']
+        if source_hash != expected:
+            raise ValueError('Calibration mask differs from its frozen input hash')
+    else:
+        manifest = json.loads((run/'preparation.json').read_text())
+    gauge = manifest['gauge'].removeprefix('hybas_')
     with rasterio.open(mask_path) as src:
         active = src.read(1, masked=True).filled(0) > 0
         transform = src.transform
@@ -88,10 +94,13 @@ def main():
     if not np.isclose(footprint.area, expected_area, rtol=0, atol=.001):
         raise ValueError('Vector footprint area differs from active-cell area')
     out.mkdir(parents=True, exist_ok=True)
-    projected = out/'calibration_4120998630_utm45n.gpkg'
-    geographic = out/'calibration_4120998630_wgs84.geojson'
-    tif = out/'calibration_4120998630_mask.tif'
-    gdf = gpd.GeoDataFrame(dict(gauge_id=['4120998630'], active_cells=[cells],
+    if not frozen and (cells != manifest['active_cells'] or not np.isclose(expected_area/1e6, manifest['area_km2'])):
+        raise ValueError('Active calibration area differs from preparation record')
+    zone = crs.to_epsg() - 32600
+    projected = out/f'calibration_{gauge}_utm{zone}n.gpkg'
+    geographic = out/f'calibration_{gauge}_wgs84.geojson'
+    tif = out/f'calibration_{gauge}_mask.tif'
+    gdf = gpd.GeoDataFrame(dict(gauge_id=[gauge], active_cells=[cells],
                                area_km2=[expected_area/1e6]), geometry=[footprint], crs=crs)
     gdf.to_file(projected, layer='calibration_footprint', driver='GPKG', index=False)
     # RFC 7946 GeoJSON is longitude/latitude; retain precision for cell edges.
@@ -119,9 +128,9 @@ def main():
                                      symmetric_difference_m2=difference_area)
     if sha(mask_path) != source_hash:
         raise ValueError('Source mask changed during export')
-    report = dict(created_at=datetime.now(timezone.utc).isoformat(), gauge_id='4120998630',
+    report = dict(created_at=datetime.now(timezone.utc).isoformat(), gauge_id=gauge,
                   source_run=str(run), source_mask=str(mask_path), source_sha256=source_hash,
-                  source_hash_matches_calibration_manifest=True, active_cells=cells,
+                  source_hash_matches_calibration_manifest=True if frozen else None, active_cells=cells,
                   grid_shape=list(active.shape), cell_size_m=[transform.a, abs(transform.e)],
                   area_m2=expected_area, area_km2=expected_area/1e6,
                   projected_crs=str(crs), projected_bounds=list(footprint.bounds),
@@ -138,12 +147,12 @@ def main():
     report_path = out/'footprint_provenance.json'
     report_path.write_text(json.dumps(report, indent=2)+'\n')
     args.preview.parent.mkdir(parents=True, exist_ok=True)
-    preview(master_active, master_bounds, active, transform, args.preview)
+    preview(master_active, master_bounds, active, transform, args.preview, gauge, zone)
     print(json.dumps(dict(area_km2=report['area_km2'], active_cells=cells,
                          crs=str(crs), validations=validations, output=str(out)), indent=2))
 
 
-def preview(master, bounds, active, transform, path):
+def preview(master, bounds, active, transform, path, gauge, zone):
     os.environ.setdefault('MPLCONFIGDIR', '/tmp/glofas-comparison-matplotlib')
     import matplotlib
     matplotlib.use('Agg')
@@ -160,8 +169,8 @@ def preview(master, bounds, active, transform, path):
     ax.imshow(np.ma.masked_where(~active, active), extent=extent2, origin='upper',
               cmap=ListedColormap(['#14858b']), vmin=0, vmax=1, interpolation='nearest')
     ax.set_xlim(extent[:2]); ax.set_ylim(extent[2:])
-    ax.set_title('Footprint for GloFAS parameter comparison\nGauge catchment 4120998630', fontweight='bold')
-    ax.set_xlabel('UTM zone 45N easting (km)'); ax.set_ylabel('Northing (km)')
+    ax.set_title(f'Footprint for GloFAS parameter comparison\nGauge catchment {gauge}', fontweight='bold')
+    ax.set_xlabel(f'UTM zone {zone}N easting (km)'); ax.set_ylabel('Northing (km)')
     ax.legend(handles=[Patch(facecolor='#14858b', label=f'Calibration: {active.sum():,} cells · {active.sum()*.09:,.2f} km²'),
                        Patch(facecolor='#d9e0e5', label='Full study-area model domain')], loc='lower left', fontsize=9)
     fig.text(.5,.025,'Exact union of active 300 m cells; no smoothed boundary.', ha='center', fontsize=10)
