@@ -1,9 +1,8 @@
-# Regenerate inputs on another machine
+# Regenerate LISFLOOD inputs on Linux
 
-The clone contains the code, not the large inputs. Regeneration needs internet
-access, an Earth Engine account and enabled project, Docker for LISVAP, and a
-compatible Conda installation. Linux or macOS is expected; on Windows use a
-Linux environment with PCRaster support. Allocate disk space for downloaded raw
+Git excludes the large model inputs. Regeneration needs internet access,
+an Earth Engine account and enabled project, Docker for LISVAP, and Conda.
+The environment specifications below target Linux x86-64. Allocate disk space for downloaded raw
 data, aligned forcing, cropped forcing, and calibration outputs. These remain
 outside Git even when they are stored under this checkout.
 
@@ -25,26 +24,81 @@ Select an ROI for the pipeline with `LISFLOOD_BASIN_LEVEL`,
 use the Sankh single-gauge profile. The shared model-output reference accepts
 `?region=lev12_4121059830_catchment` to display Gunupur's generated plots.
 
-## 1. Clone and install
+## 1. Set up the two environments
+
+Both YAMLs pin direct dependencies for Python 3.13.18. The
+[compatibility review](COMPATIBILITY_REVIEW.md) records the Linux resolution
+checks and remaining runtime tests. The YAMLs do not lock transitive builds.
+
+### Preparation
+
+Skip the first two commands if you are already in the repository root.
+Use this environment for basin inputs and the optional GRRR refresh.
 
 ```sh
 git clone --depth 1 https://github.com/Mansi190/LisFloodDataPrepScripts.git
 cd LisFloodDataPrepScripts
 conda env create -f environment-preparation.yml
 conda activate lisflood-preparation
-git clone https://github.com/ec-jrc/lisflood-calibration.git ../lisflood-calibration
-git -C ../lisflood-calibration checkout 141e1767d9b3d8b04a5d74804e1b71b2c4775b6c
-python -m pip install --no-deps -e ../lisflood-calibration
-python -c 'import lisflood, liscal, pcraster, rasterio, netCDF4; print("Imports OK")'
+python -c 'import ee, geemap, pcraster, rasterio, netCDF4, pysheds, zarr, gcsfs; print("Preparation imports OK")'
+gdal_rasterize --version
+gdalwarp --version
 ```
 
-`environment-preparation.yml` specifies the scientific versions used by this workflow; it
-now targets LISFLOOD 5.0.0; see the [upgrade notes](../LISFLOOD5_UPGRADE.md) for
-initialization settings and the version-4 backup. The environment file
-is a setup specification, not a lockfile validated on every platform. A complete
-fresh environment solve and remote regeneration have not been tested as part of
-the repository cleanup. Do not silently upgrade LISFLOOD or pandas to resolve an
-installation issue: model compatibility and the calibration reference matter.
+### Calibration
+
+Use this environment from catchment preparation through validation. The pip
+section installs LISFLOOD Model 5.1.0, LISFLOOD Utilities 1.1.0 and LisCal 2.0.0.
+Utilities builds from source and needs the environment's `gdal-config`.
+
+```sh
+conda env create -f environment-calibration.yml
+conda activate lisflood-calibration
+gdal-config --version
+python -m pip check
+```
+
+LisCal imports `lisf1`. The published model wheel omits the
+[official 5.1.0 wrapper](https://github.com/ec-jrc/lisflood-code/blob/v5.1.0/src/lisf1.py).
+Run the following once in the active calibration environment. It verifies the
+release file, preserves its original bytes, and refuses to replace a different
+file. Repeat this step after recreating the environment.
+
+```sh
+python - <<'PY'
+import hashlib
+import os
+import sys
+import sysconfig
+from importlib.metadata import version
+from pathlib import Path
+from urllib.request import urlopen
+
+prefix = Path(sys.prefix).resolve()
+if prefix.name != "lisflood-calibration" or prefix != Path(os.environ["CONDA_PREFIX"]).resolve():
+    raise SystemExit("Activate lisflood-calibration first")
+if version("lisflood-model") != "5.1.0" or version("liscal") != "2.0.0":
+    raise SystemExit("Check the model and LisCal versions before adding the wrapper")
+target = Path(sysconfig.get_path("purelib")) / "lisf1.py"
+if not target.resolve().is_relative_to(prefix) or target.is_symlink():
+    raise SystemExit("Unexpected wrapper location")
+url = "https://raw.githubusercontent.com/ec-jrc/lisflood-code/v5.1.0/src/lisf1.py"
+expected = "5b093172a8ee5e8b1557b876cd7a1cce84ade70aca230dfe580ef9d0a5b4f346"
+if target.exists():
+    data = target.read_bytes()
+else:
+    with urlopen(url, timeout=30) as response:
+        data = response.read()
+if hashlib.sha256(data).hexdigest() != expected:
+    raise SystemExit("Unexpected lisf1.py checksum. No file written.")
+if not target.exists():
+    with target.open("xb") as stream:
+        stream.write(data)
+print(target)
+PY
+python -c 'import lisf1, lisflood.main, liscal.hydro_model; assert lisf1.main is lisflood.main.main; print(lisf1.__file__)'
+conda activate lisflood-preparation
+```
 
 ## 2. Authorize sources and download the basin
 
@@ -65,7 +119,7 @@ silently moving the gauge.
 The LULC source is
 `projects/corestack-datasets/assets/datasets/LULC_v3_river_basin/pan_india_lulc_v3_2024_2025`.
 Your Earth Engine account must be able to read it. Other sources include SRTM,
-SoilGrids, CHIRPS, ERA5-Land, and MODIS; see [pipeline documentation](../../../scripts/README.md).
+SoilGrids, CHIRPS, ERA5-Land, and MODIS. See the [pipeline](../../../scripts/pipeline/pipeline.py).
 Remote assets and APIs can change, so a regenerated dataset is not guaranteed
 to be byte-identical to the inputs used in the earlier experiment.
 
@@ -89,7 +143,12 @@ Git does not carry copies of the downloaded data.
 
 ## 4. Prepare the full upstream catchment
 
+This workflow uses the installed LisCal 2.0.0 scripts in the active environment.
+Choose a new output name for each fresh preparation. For an existing experiment,
+skip preparation and use the `inputs` check below.
+
 ```sh
+conda activate lisflood-calibration
 python scripts/calibration/prepare_regenerated_single_gauge.py \
   --reference regions/lev6_4061001260_single/GRRR/grrr_selected_2003_2020.csv \
   --out regions/lev6_4061001260_single/calibration/experiments/single_gauge_new_run
@@ -102,22 +161,43 @@ method. There are no nested inflows and no dependency on an archived calibration
 or local worktree. The channel geometry extension is an extrapolation, not a
 survey. Review drainage area and placement if regenerated drainage differs.
 
-The fresh preparation normalizes the four land-cover classes, binds separate
+The fresh preparation verifies the four land-cover fractions, binds separate
 rice/irrigation fractions to zero, and checks grid alignment, forcing dates,
 channel connectivity, and reference coverage. It creates a new parameter
 population configuration and excludes previous optimizer history. Keep the
 adjacent `single_gauge_new_run_inputs/` folder: the experiment links to its
 large forcing files. Existing destination folders are never overwritten.
 
+Preparation writes a 90,000 m² pixel-area map and runs the installed
+`CAL_5c_FORCING_STATS.py` before hashing the inputs. The precipitation and
+potential evaporation totals and minimum snow-adjusted temperature use
+2003–2015, including warm-up. LisCal uses the complete forcing record for
+minimum aridity. The default setup retains end-state initialization with
+`ColdStart=0` and enables the Budyko evapotranspiration time series.
+
+To verify the hashes, prerun inputs, station file, parameter filtering and
+reporting settings without starting LISFLOOD, run
+
+```sh
+conda activate lisflood-calibration
+python scripts/calibration/run_fresh_single_gauge.py \
+  regions/lev6_4061001260_single/calibration/experiments/single_gauge_new_run inputs
+```
+
 ## 5. Preflight, calibration, and validation
+
+The `preflight` action runs only the water-balance simulations. Review their
+results with `check` before starting the optimizer separately with `calibrate`.
+The single-gauge setup uses 14 parallel calibration workers by default.
+The combined command below also launches calibration if the screen passes.
 
 ```sh
 python scripts/calibration/run_fresh_single_gauge.py \
-  regions/lev6_4061001260_single/calibration/experiments/single_gauge_new_run start --workers 9
+  regions/lev6_4061001260_single/calibration/experiments/single_gauge_new_run start
 ```
 
 `start` runs the full-period water-balance preflight and only starts calibration
-if it passes. Choose a worker count appropriate to available RAM and CPU. Run
+if it passes. Use `--workers` to override the configured count on other hosts. Run
 inside a persistent terminal session such as tmux on a remote machine. On macOS,
 prefix the command with `caffeinate -is` to prevent idle sleep while it runs.
 

@@ -1,28 +1,38 @@
+# Linux x86-64. See reports/documentation/workflow/REGENERATE.md.
 name: lisflood-preparation
 channels:
   - conda-forge
   - nodefaults
 dependencies:
-  - python=3.10
-  - pip
-  - numpy=2.2.6
-  - pandas=2.3.3
-  - pcraster=4.4.2
-  - gdal=3.12.4
-  - netcdf4=1.7.4
-  - numexpr=2.14.1
-  - numba
-  - xarray>=2025.6.1
-  - geopandas
-  - scipy
-  - matplotlib
-  - earthengine-api
-  - geemap
-  - pysheds
-  - zarr<3
-  - gcsfs
-  - deap
-  - pip:
-      - rasterio>=1.4.4
-      - lisflood-utilities==1.0.1
-      - lisflood-model==5.0.0
+  - python==3.13.18
+  - pip==26.3.1
+
+  # Keep the compiled GIS libraries together on conda-forge.
+  - pcraster==4.4.3
+  - gdal==3.13.4
+  - rasterio==1.5.2
+  - pyproj==3.8.0
+  - geopandas==1.2.1
+  - pyogrio==0.13.0
+  - shapely==2.2.0
+
+  # Numerical libraries and NetCDF I/O
+  - numpy==2.5.5
+  - pandas==2.3.3
+  - netcdf4==1.7.5
+  - cftime==1.6.6
+  - numexpr==2.14.2
+  - numba==0.68.1
+  - scipy==1.18.1
+  - xarray==2026.7.0
+  - matplotlib-base==3.11.2
+
+  # Basin inputs, Earth Engine and GRRR discharge
+  - affine==3.0.1
+  - requests==2.34.2
+  - earthengine-api==1.7.56
+  - geemap==0.39.1
+  - pysheds==0.5
+  - zarr==2.18.7
+  - gcsfs==2026.10.1
+  - numcodecs==0.15.2

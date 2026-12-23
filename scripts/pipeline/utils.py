@@ -199,7 +199,14 @@ def condition_dem(dem_tif, dirmap=(64, 128, 1, 2, 4, 8, 16, 32)):
     dem = grid.fill_depressions(dem)
     dem = grid.resolve_flats(dem)
     fdir = grid.flowdir(dem, dirmap=dirmap)
-    acc = grid.accumulation(fdir, dirmap=dirmap)
+    if hasattr(np, "in1d"):
+        acc = grid.accumulation(fdir, dirmap=dirmap)
+    else:
+        # PySheds 0.5 calls in1d on fdir.ravel(). For that 1-D input,
+        # isin returns the same mask. Restore NumPy when the call finishes.
+        from unittest.mock import patch
+        with patch.object(np, "in1d", np.isin, create=True):
+            acc = grid.accumulation(fdir, dirmap=dirmap)
     return fdir, acc, dem
 
 

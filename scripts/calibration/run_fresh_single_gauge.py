@@ -14,6 +14,8 @@ import subprocess
 import sys
 import tempfile
 import time
+from importlib.metadata import version
+from liscal_v2 import installed_script
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -28,16 +30,64 @@ def write_status(run, **values):
 
 
 def check_inputs(run, manifest):
-    for relative, expected in manifest.get('liscal_sha256', {}).items():
-        path = Path(manifest['liscal_path'])/relative
-        if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
-            raise ValueError(f'Private calibration code changed: {relative}')
+    if manifest.get('liscal_version') != '2.0.0' or version('lisflood-model') != manifest['lisflood_version']:
+        raise ValueError('Use the calibration environment and a run prepared with LisCal 2.0.0')
+    launcher = installed_script('CAL_6_CALIBRATION.py')
+    if hashlib.sha256(launcher.read_bytes()).hexdigest() != manifest['liscal_launcher_sha256']:
+        raise ValueError('Installed CAL_6 changed since preparation')
     for relative, expected in manifest['input_sha256'].items():
         path = run/relative
-        if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+        with path.open('rb') as stream:
+            actual = hashlib.file_digest(stream, 'sha256').hexdigest()
+        if actual != expected:
             raise ValueError(f'Prepared input changed; review and regenerate preflight: {relative}')
     assert manifest['previous_calibration_values_used'] is False
     assert (run/'CatchmentsToProcess.txt').read_text().split() == ['1']
+    return launcher
+
+
+def verify_preparation(run, manifest):
+    """Check the installed readers, with no model initialization or optimization."""
+    from types import SimpleNamespace
+    import pandas as pd
+    from liscal import config, objective, subcatchment
+    from lisflood.global_modules.checkers import ModulesInputs
+    from lisflood.global_modules.settings import LisSettings
+
+    cfg = config.ConfigCalibration(str(run/'settings_calibration.txt'))
+    sub = subcatchment.SubCatchment(cfg, 1, create_links=False)
+    obj = objective.create_objective(cfg, sub)
+    dates = pd.to_datetime(obj.observed_streamflow.index, format='%d/%m/%Y %H:%M')
+    if not dates.equals(pd.date_range('2003-01-01', '2015-12-31')):
+        raise ValueError('Expected complete training discharge through December 2015 only')
+    if cfg.deap_param.objectives_list != ['KGE'] or sub.inflowflag != '0':
+        raise ValueError('Expected KGE and a single catchment without upstream inflows')
+    for key, expected in manifest['station_statistics'].items():
+        if float(sub.data[key]) != expected:
+            raise ValueError(f'Station statistic differs from manifest: {key}')
+    prerun = LisSettings(str(run/'preflight/settings/prerun.xml'))
+    ModulesInputs.check(prerun)
+    if not prerun.options['InitLisflood'] or prerun.options['ColdStart']:
+        raise ValueError('Unexpected prerun initialization')
+    for path, end in [
+        (run/'preflight/settings/run.xml', '31/12/2020 00:00'),
+        (run/'catchments/1/settings/settings_lisfloodRunDEFAULT_PREVIEW.xml', '31/12/2015 00:00'),
+    ]:
+        settings = LisSettings(str(path))
+        if (settings.binding['StepEnd'] != end or settings.options['InitLisflood']
+                or settings.options['ColdStart'] != manifest['cold_start']):
+            raise ValueError(f'Unexpected dates or initialization in {path}')
+        for key in ('DisTS', 'actETPBUDYKOUpsTS'):
+            if key not in settings.report_timeseries or not settings.binding.get(key):
+                raise ValueError(f'Missing {key} in {path}')
+    # This profile has no active lake or reservoir parameter maps. LisCal
+    # only needs the parsed settings and station file to filter its parameters.
+    cfg.filter_param_ranges_after_init(SimpleNamespace(lissettings=settings, subcatch=sub),
+                                       cfg.deap_param.split_lake_params)
+    if list(cfg.param_ranges.index) != list(manifest['diagnostic_parameters']):
+        raise ValueError('LisCal filtered the intended calibration parameters')
+    print(f"Verified {len(manifest['input_sha256'])} inputs, {len(dates)} reference days, "
+          f"{len(cfg.param_ranges)} parameters. No simulation started.")
 
 
 def budget_report(case, expected_start, expected_end):
@@ -143,20 +193,23 @@ def prepare_selected(run, manifest):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('run', type=Path)
-    parser.add_argument('action', choices=['check', 'preflight', 'calibrate', 'validate', 'start'])
+    parser.add_argument('action', choices=['inputs', 'check', 'preflight', 'calibrate', 'validate', 'start'])
     parser.add_argument('--workers', type=int, help='Parallel calibration workers (one computation thread each)')
     parser.add_argument('--adopt-preflight-run', action='store_true',
                         help='Continue a running preflight after its previous controller has been stopped')
     args = parser.parse_args()
     # Keep the whole workflow awake, including preflight and optimizer children.
     # The assertion ends automatically when this controller exits.
-    if sys.platform == 'darwin' and args.action != 'check':
+    if sys.platform == 'darwin' and args.action not in ('inputs', 'check'):
         subprocess.Popen(['/usr/bin/caffeinate', '-is', '-w', str(os.getpid())],
                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                          stderr=subprocess.DEVNULL)
     run = args.run.resolve()
     manifest = json.loads((run/'manifest.json').read_text())
-    check_inputs(run, manifest)
+    launcher = check_inputs(run, manifest)
+    if args.action == 'inputs':
+        verify_preparation(run, manifest)
+        return
     cfg = configparser.ConfigParser(interpolation=None)
     cfg.read(run/'settings_calibration.txt')
     workers = args.workers if args.workers is not None else cfg.getint('DEAP', 'numCPUs')
@@ -190,7 +243,6 @@ def main():
         (run/'manifest.json').write_text(json.dumps(manifest, indent=2)+'\n')
     write_status(run, status='running', action=args.action, pid=os.getpid(), workers=workers,
                  started_at=datetime.now(timezone.utc).isoformat(), phase='checking_inputs')
-    liscal = Path(manifest.get('liscal_path') or os.environ.get('LISCAL', ROOT.parent/'lisflood-calibration'))
     # macOS AF_UNIX socket paths are limited to roughly 104 bytes. Python's
     # multiprocessing manager places its socket under TMPDIR, so a deeply
     # nested experiment directory cannot serve as the process temporary root.
@@ -198,14 +250,14 @@ def main():
     process_temp = temp_root/('lfcal-' + hashlib.sha256(str(run).encode()).hexdigest()[:12])
     process_temp.mkdir(mode=0o700, exist_ok=True)
     env = os.environ.copy()
-    env.update(PYTHONPATH=str(liscal), PYTHONDONTWRITEBYTECODE='1',
+    env.pop('PYTHONPATH', None)
+    env.update(PYTHONDONTWRITEBYTECODE='1',
                MPLCONFIGDIR=str(run/'cache/matplotlib'), NUMBA_CACHE_DIR=str(run/'cache/numba'),
                EARTHKIT_DATA_CONFIG_FILE=str(run/'cache/config/earthkit-data.yaml'),
                XDG_CACHE_HOME=str(run/'cache/xdg'), TMPDIR=str(process_temp), TMP=str(process_temp), TEMP=str(process_temp),
                OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1', NUMBA_NUM_THREADS='1',
                VECLIB_MAXIMUM_THREADS='1', NUMEXPR_NUM_THREADS='1')
     env['PATH'] = str(Path(sys.executable).parent)+os.pathsep+env.get('PATH','')
-    sys.path.insert(0, str(liscal))
     os.environ.update(env)
     preflight = run/'preflight'
     if args.action in ['preflight', 'start']:
@@ -218,6 +270,10 @@ def main():
         if not report['passed']:
             raise RuntimeError('Water-balance screening failed; calibration cannot start')
     if args.action in ['calibrate', 'start']:
+        # LisCal forks after loading the forcing data. A threaded Dask pool
+        # inherited from the parent can hang on the first NetCDF read.
+        # Each trial reads synchronously, with parallelism across trials.
+        env['DASK_SCHEDULER'] = 'synchronous'
         forbidden = ['paramsHistory.csv', 'pareto_front.csv', 'runs_log.csv']
         assert not any((run/'catchments/1'/name).exists() for name in forbidden), 'Existing optimizer history'
         assert not list((run/'catchments/1/out').iterdir()), 'Calibration output must be empty'
@@ -225,7 +281,7 @@ def main():
             pass
         manifest['status'] = 'calibration_running'
         (run/'manifest.json').write_text(json.dumps(manifest, indent=2)+'\n')
-        execute([sys.executable, '-u', liscal/'bin/CAL_6_CALIBRATION.py',
+        execute([sys.executable, '-u', launcher,
                  run/'settings_calibration.txt', '1', str(workers), '--seed', manifest['seed']], run, env, run/'logs/calibration.log')
         (run/'.calibration_completed').touch(exist_ok=False)
         manifest['status'] = 'calibration_completed_validation_pending'

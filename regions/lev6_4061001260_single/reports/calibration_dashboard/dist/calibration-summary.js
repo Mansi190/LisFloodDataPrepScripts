@@ -79,5 +79,14 @@ window.CALIBRATION_SUMMARIES = {
     "4121001150": {
       "status": "Waiting for station 1 at capture"
     }
+  },
+  "regenerated_4120998630": {
+    "4120998630": {
+      "kge": 0.6931292428984173,
+      "medianMinutes": 114.90670818090439,
+      "recordedSpanMinutes": 2976.9871376196543,
+      "timedTrials": 307,
+      "trials": 307
+    }
   }
 };

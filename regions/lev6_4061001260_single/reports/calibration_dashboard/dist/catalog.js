@@ -1,5 +1,27 @@
 window.CALIBRATION_CATALOG = [
   {
+    "run": "regenerated_4120998630",
+    "gauge": "4120998630",
+    "title": "Sankh single-gauge calibration \u00b7 Regenerated inputs",
+    "date": "2026-12-15",
+    "path": "runs/regenerated_4120998630/4120998630/6303b2ba8140a6b0",
+    "flow": true,
+    "kge": 0.7060507957065689,
+    "timing": {
+      "seconds": 301858.80184841156,
+      "interval": "First calibration start to completion (includes interruptions)",
+      "source": "attempts/stopped_20261215_121909/.calibration_started \u2192 .calibration_completed",
+      "attempts": [
+        {
+          "workers": 14,
+          "seconds": 301549.84,
+          "interval": "Optimizer attempt",
+          "source": "logs/calibration.log"
+        }
+      ]
+    }
+  },
+  {
     "run": "five_gauges_liscal_20261201",
     "gauge": "4120998630",
     "title": "Nested five-gauge calibration",

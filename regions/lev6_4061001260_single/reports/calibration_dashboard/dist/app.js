@@ -135,6 +135,7 @@ function parameters(c){
  $('parameterRows').replaceChildren();D.parameters.forEach(p=>{const tr=document.createElement('tr'),value=c.parameters[p.ParameterName];const guide=parameterGuide[p.ParameterName],name=document.createElement('td');name.className='parameter-name';const title=document.createElement('strong'),code=document.createElement('small');title.textContent=guide?.label||p.ParameterName;code.textContent=p.ParameterName;name.append(title,code);tr.append(name);const description=document.createElement('td');description.className='parameter-description';const meaning=document.createElement('span'),effect=document.createElement('small');meaning.textContent=guide?.meaning||'Description not available for this parameter.';effect.textContent=guide?.effect||'';description.append(meaning,effect);tr.append(description);[guide?.unit||'—',`${p.MinValue} – ${p.MaxValue}`,p.DefaultValue,fmt(value,4)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td);});const td=document.createElement('td'),bar=document.createElement('div'),dot=document.createElement('i');bar.className='range';dot.style.left=(100*(value-p.MinValue)/(p.MaxValue-p.MinValue))+'%';bar.append(dot);td.append(bar);tr.append(td);$('parameterRows').append(tr);});
 }
 const studyAreaByRun={
+ regenerated_4120998630:'single',
  five_gauges_liscal_20261201:'nested',
  calibration_4061001260_2:'nested',
  calibration_4120998630_20261123_runtime2:'single',
@@ -205,13 +206,16 @@ async function renderCalibrationSummary(){
  for(const [index,entry] of entries.entries()){
    const data=snapshots[index].value;
    const station=stationFor(entry);
-   const report=summaries?.[entry.gauge];
+   const archived=summaries?.[entry.gauge];
+   // A refreshed single-gauge snapshot may have more trials than the summary.
+   const report=!nested && archived?.trials < data?.history.length ? undefined : archived;
    const timing=data?.timing || entry.timing;
    const workflow=data?.progress;
    const preflight=timing?.interval?.includes('preflight failure');
    const complete=data?.calibrationComplete || workflow?.reportedStatus==='completed' ||
      Number.isFinite(timing?.seconds) && !preflight;
    const status=report?.status || (preflight ? 'Preflight failed' : complete ? 'Complete' :
+     workflow?.reportedStatus==='running' ? `Generation ${workflow.currentGeneration} in progress` :
      data?.history.length ? 'Scored trials archived' : 'Status unavailable');
    const loggedMinutes=Number.isFinite(timing?.seconds) ? timing.seconds/60 : workflow?.elapsedHours*60;
    const estimatedSpan=!Number.isFinite(loggedMinutes) && Number.isFinite(report?.recordedSpanMinutes);
@@ -240,6 +244,10 @@ function render(){const best=D.candidates[0],last=Math.max(...D.history.map(x=>x
  renderCalibrationSummary();
  renderStudyArea();
  const entry = activeEntry;
+ const interim=D.calibrationComplete===false && D.progress?.reportedStatus==='running';
+ const captured=new Date(D.capturedAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST';
+ document.querySelector('.hero .overline').textContent=interim?'Interim snapshot · '+captured:'Calibration experiment';
+ document.querySelector('.scores span').textContent=interim?'Best calibration KGE so far':'Calibration KGE';
  document.querySelector('.hero .lead').textContent=entry.title;
  document.querySelector('.hero-meta').textContent=[entry.date, D.reference, 'Gauge '+D.basin, D.areaKm2 && D.areaKm2.toLocaleString()+' km²'].filter(Boolean).join(' · ');
  $('historicalNotes').hidden=!D.historicalNotes;
@@ -266,14 +274,16 @@ function render(){const best=D.candidates[0],last=Math.max(...D.history.map(x=>x
  }
  renderDownloads();
  prepareComparison();
- $('currentCandidate').textContent=`${best ? 'Selected simulation · '+best.id : 'No scored candidate'}`;
- $('stamp').textContent=D.run+' · Snapshot · '+new Date(D.capturedAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST';
+ $('currentCandidate').textContent=best ? (interim?'Best trial so far · ':'Selected simulation · ')+best.id : 'No scored candidate';
+ $('stamp').textContent=D.run+' · Snapshot · '+captured;
  $('headline').textContent=best?fmt(best.kge,4):'—';
  const validation=D.validation;
  const years=period=>D.dates[period]?.map(day=>day.slice(0,4)).join('–')||'';
  $('fitPeriod').textContent=years('calibration');
- $('testPeriod').textContent=[years('validation'),validation?'Held out':D.validationStatus||'No archived result'].filter(Boolean).join(' · ');
- $('validationScore').textContent=validation?fmt(validation.kge_components[0],4):(D.validationStatus==='Pending'?'Pending':'—');
+ const pending=!validation && D.validationStatus==='Pending';
+ const testLabel=validation?'Held out':D.validationStatus||'No archived result';
+ $('testPeriod').textContent=pending?years('validation'):[years('validation'),testLabel].filter(Boolean).join(' · ');
+ $('validationScore').textContent=validation?fmt(validation.kge_components[0],4):(pending?'Pending':'—');
  const validationBias=validation ? 100*(validation.kge_components[2]-1) : null;
  const rows=available?[['Calibration',D.days.length,best.kge,best.r,best.biasPercent,best.gamma]]:[];
  if(validation){
@@ -304,7 +314,7 @@ function render(){const best=D.candidates[0],last=Math.max(...D.history.map(x=>x
  let progressText=`${D.history.length} completed evaluations · latest completed candidate generation ${last}`;
  if(progress){
   progressText=`${D.history.length} completed evaluations · generation ${progress.currentGeneration}${D.calibrationComplete?' finished':' underway'}`;
-  if(progress.elapsedHours!==null&&Number.isFinite(progress.elapsedHours)){const minutes=Math.floor(progress.elapsedHours*60);progressText+=` · runtime ${Math.floor(minutes/60)}h ${minutes%60}m at snapshot`;}
+  if(Number.isFinite(progress.elapsedHours))progressText+=' · runtime '+formatCalibrationDuration(progress.elapsedHours*60)+' at snapshot';
   if(progress.workers)progressText+=` · ${progress.workers} configured workers`;
  }
  $('progressText').textContent=progressText;

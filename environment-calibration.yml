@@ -1,19 +1,47 @@
+# Linux x86-64. See reports/documentation/workflow/REGENERATE.md.
 name: lisflood-calibration
 channels:
   - conda-forge
   - nodefaults
 dependencies:
-  - python=3.10
-  - numpy=2.2.6
-  - pcraster=4.4.2
-  - gdal=3.12.4
-  - netcdf4=1.7.4
-  - numexpr=2.14.1
-  - pandas=2.3.3
-  - tbb=2023.0.0
-  - tbb4py=2023.0.0
-  - pip
+  - python==3.13.18
+  - pip==26.3.1
+
+  # Keep the compiled GIS libraries together on conda-forge.
+  - pcraster==4.4.3
+  - gdal==3.13.4
+  - rasterio==1.5.2
+  - pyproj==3.8.0
+  - geopandas==1.2.1
+  - pyogrio==0.13.0
+  - shapely==2.2.0
+
+  # Numerical libraries and NetCDF I/O
+  - numpy==2.5.5
+  - pandas==2.3.3
+  - netcdf4==1.7.5
+  - cftime==1.6.6
+  - numexpr==2.14.2
+  - numba==0.68.1
+  - scipy==1.18.1
+  - xarray==2026.12.0
+  - matplotlib-base==3.11.2
+
+  # Optimization, parallel execution and model dependencies
+  - tbb==2023.2.0
+  - tbb4py==2023.2.0
+  - deap==1.4.4
+  - scikit-learn==1.10.0
+  - scikit-image==0.26.0
+  - rioxarray==0.25.2
+
+  # LISFLOOD Utilities 1.1.0 requires setuptools below 82.
+  - setuptools==81.0.0
+  - wheel==0.48.0
+  - openpyxl==3.1.5
+
+  # The official lisf1.py wrapper is a separate setup step in REGENERATE.md.
   - pip:
-      - lisflood-model==5.0.0
-      - lisflood-utilities==1.0.1
+      - lisflood-model==5.1.0
+      - lisflood-utilities==1.1.0
       - liscal==2.0.0

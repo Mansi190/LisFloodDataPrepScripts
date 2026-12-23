@@ -1,16 +1,18 @@
 """Prepare a new calibration from corrected maps, without reading past parameters.
 
-Run with the lisflood environment. Existing destinations are never overwritten.
+Run with the lisflood-calibration environment. Existing destinations are never overwritten.
 Only input/configuration files are written; this script runs no simulations.
 """
 import argparse
 import configparser
 from datetime import datetime
 import hashlib
+from importlib.metadata import version
 import json
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import sys
 from types import SimpleNamespace
 import xml.etree.ElementTree as ET
@@ -20,15 +22,17 @@ import lisflood
 import numpy as np
 import pandas as pd
 import pcraster as pcr
-from liscal import config, templates
+from liscal import config
+from liscal_v2 import installed_script, write_settings
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts/pipeline'))
-from corestack_classes import (FRACTION_CLASSES, LULC_YEARS, annual_source,
+from corestack_classes import (FRACTION_CLASSES, ZERO_FRACTIONS, LULC_YEARS, annual_source,
                                validate_fractions, provenance, validate_annual_maps)
 PARAMETER_SOURCE = 'https://ec-jrc.github.io/lisflood-code/5_annex_parameters/'
 FRACTION_SOURCE = 'https://ec-jrc.github.io/lisflood-code/4_Static-Maps_land-use/'
 INITIALIZATION_SOURCE = 'https://ec-jrc.github.io/lisflood-code/3_step4_model-initialisation/'
+CALIBRATION_WORKERS = 14
 # Documented ranges/defaults, independent of any previous calibration output.
 PARAMETERS = [
     ('UpperZoneTimeConstant', .01, 40, 10),
@@ -50,7 +54,7 @@ def read_nc(path):
         return np.ma.filled(v[:].astype(float), np.nan)
 
 
-def write_fraction(path, values, x, y, active):
+def write_static(path, values, x, y, active, units='1'):
     with netCDF4.Dataset(path, 'w') as ds:
         for name, coordinates in [('y', y), ('x', x)]:
             ds.createDimension(name, len(coordinates))
@@ -60,8 +64,24 @@ def write_fraction(path, values, x, y, active):
             variable.axis = name.upper()
         variable = ds.createVariable('Band1', 'f4', ('y', 'x'), fill_value=-9999., zlib=True)
         variable[:] = np.where(active, values, -9999.)
-        variable.units = '1'
-        ds.description = 'Four-class land cover; separate irrigation/rice fractions are zero.'
+        variable.units = units
+        ds.description = 'Projected cell area' if units == 'm2' else 'Land cover fraction'
+
+
+def station_statistics(dest, station):
+    """Run the installed preprocessing step before freezing station_data.csv."""
+    script = installed_script('CAL_5c_FORCING_STATS.py')
+    subprocess.run([sys.executable, str(script), str(dest/'settings_calibration.txt'), '1'],
+                   cwd=dest, check=True)
+    # init_settings creates this empty output folder for its settings preview.
+    # The launcher requires a clean output directory before optimization.
+    (station/'out/0').rmdir()
+    data = pd.read_csv(station/'station/station_data.csv', index_col=0)['1']
+    stats = {key: float(data[key]) for key in
+             ('precip_budyko', 'PET_budyko', 'min_TAvgS', 'min_AridIdx')}
+    if not all(np.isfinite(list(stats.values()))) or min(stats['precip_budyko'], stats['PET_budyko']) <= 0:
+        raise ValueError(f'Invalid LisCal forcing statistics: {stats}')
+    return stats
 
 
 def change_xml(path, values=None, options=None):
@@ -69,7 +89,7 @@ def change_xml(path, values=None, options=None):
     for name, value in (values or {}).items():
         nodes = [e for e in tree.iter('textvar') if e.get('name') == name]
         if not nodes:
-            nodes = [ET.SubElement(tree.getroot().find('binding'), 'textvar', name=name)]
+            nodes = [ET.SubElement(tree.getroot().find('lfbinding'), 'textvar', name=name)]
         for e in nodes:
             # Retain references from binding to uservariables, avoiding recursion.
             if e.get('value') != '$(' + name + ')':
@@ -96,9 +116,9 @@ def main():
     args.stations = args.stations or args.study_area/'stations_data.csv'
     args.reference = args.reference or args.study_area/'grrr_selected_2003_2020.csv'
     args.out = args.out or args.study_area/'experiments'/datetime.now().strftime('calibration_4120998630_%Y%m%d_%H%M%S')
-    if args.v5_cold_start:
-        if not lisflood.__version__.startswith('5.') or not getattr(templates, 'V5_COLD_START_SUPPORTED', False):
-            parser.error('--v5-cold-start requires LISFLOOD 5 and a private LisCal copy prepared by stage_liscal_v5.py')
+    launcher = installed_script('CAL_6_CALIBRATION.py')
+    if version('lisflood-model') != '5.1.0':
+        parser.error('This profile requires LISFLOOD 5.1.0')
     dest = args.out.resolve()
     dest.mkdir(parents=True, exist_ok=False)
     source = args.source_maps.resolve()
@@ -142,17 +162,22 @@ def main():
     validate_annual_maps(maps, x, y, active, dict(zip(FRACTIONS, original)))
     total = sum(original)
     assert all(np.isfinite(a[active]).all() and (a[active] >= 0).all() and (a[active] <= 1).all() for a in original)
-    validate_fractions(dict(zip(FRACTIONS, original)), active)
+    separate = {name: read_nc(source/f'{name}.nc') for name in ZERO_FRACTIONS}
+    validate_fractions({**dict(zip(FRACTIONS, original)), **separate}, active, require_zero=True)
+    original_six = total + sum(separate.values())
     for name, array in zip(FRACTIONS, original):
-        write_fraction(maps/f'{name}.nc', array, x, y, active)
-    write_fraction(maps/'fraczero.nc', np.zeros(active.shape), x, y, active)
+        write_static(maps/f'{name}.nc', array, x, y, active)
+    write_static(maps/'fraczero.nc', np.zeros(active.shape), x, y, active)
+    if not (np.all(np.diff(x) == 300) and np.all(np.diff(y) == -300)):
+        raise ValueError('Expected the projected 300 m grid for pixel area')
+    write_static(maps/'pixarea.nc', np.full(active.shape, 300**2), x, y, active, 'm2')
     corrected_sum = sum(read_nc(maps/f'{name}.nc') for name in FRACTIONS)
     assert np.allclose(corrected_sum[active], 1., rtol=0, atol=1e-4)
     fraction_audit = dict(active_cells=int(active.sum()),
         original_four_sum_min=float(total[active].min()), original_four_sum_max=float(total[active].max()),
         cells_four_sum_error_above_1e_6=int(np.sum(np.abs(total[active]-1) > 1e-6)),
-        original_six_sum_mean=float(np.mean((total+2*original[FRACTIONS.index('fracother')])[active])),
-        original_six_sum_max=float(np.max((total+2*original[FRACTIONS.index('fracother')])[active])),
+        original_six_sum_mean=float(np.mean(original_six[active])),
+        original_six_sum_max=float(np.max(original_six[active])),
         corrected_six_sum_min=float(corrected_sum[active].min()), corrected_six_sum_max=float(corrected_sum[active].max()),
         assumption='Agriculture remains within other land. No separate irrigated/rice class or irrigation water use is represented.',
         method='Preserve validated forest/other/sealed/water fractions; bind irrigation/rice to a zero raster.',
@@ -209,13 +234,13 @@ def main():
     overrides = {name: '$(PathMaps)/fraczero.nc' for name in ['IrrigationFraction','RiceFraction']}
     overrides.update(proj4_params='+proj=utm +zone=45 +datum=WGS84 +units=m +no_defs',
                      MBErrorStorageRatioTSS='$(PathOut)/mb_storage_ratio.tss', AverageFractionsCatchmentTSS='$(PathOut)/fraction_sum.tss',
-                     LZInitValue='-9999')
+                     actETPBUDYKOUpsTS='$(PathOut)/actETPBUDYKOUps.tss', LZInitValue='-9999')
     # Mixed standard/proleptic Gregorian metadata is equivalent for 2003-2020;
     # actual decoded daily coordinates were checked above. Preserve source files.
     assert {v['calendar'] for v in forcing_audit.values()} <= {'standard', 'gregorian', 'proleptic_gregorian'}
     overrides['CalendarConvention'] = 'proleptic_gregorian'
     change_xml(template, overrides, dict(repMBTs=1, repBal1=0, repRateUpsGauges=0, repStateUpsGauges=0, repMeteoUpsGauges=0,
-                                       InitLisfloodwithoutsplit='%InitLisflood'))
+                                       repEtactBudykoTs=1, ColdStart=0, InitLisfloodwithoutsplit='%InitLisflood'))
     if args.v5_cold_start:
         change_xml(template, {'NumDaysSpinUp': 1096}, {'ColdStart': '%ColdStart'})
     cfg = configparser.ConfigParser(interpolation=None)
@@ -227,25 +252,23 @@ def main():
         'Path': dict(PYTHONCMD=sys.executable, param_ranges=str(dest/'param_ranges.csv'), subcatchment_path=str(dest/'catchments'), summary_path=str(dest/'summary'), Temp=str(dest/'temp'),
                      gauges_path=str(maps/'outletsmall.map'), interstation_regions=str(maps/'masksmall.map'), inlets=str(station/'inflow/inflow.map')),
         'Templates': dict(LISFLOODSettings=str(template)),
-        'DEAP': dict(numCPUs='2', pop='48', mu='16', lambda_='32', min_gen='6', max_gen='16', gen_offset='3', effmax_tol='0.003')
+        'DEAP': dict(objectives='KGE', numCPUs=str(CALIBRATION_WORKERS), pop='48', mu='16', lambda_='32', min_gen='6', max_gen='16', gen_offset='3', effmax_tol='0.003')
     }.items():
         for key, value in values.items():
             cfg.set(section, key, value)
     with (dest/'settings_calibration.txt').open('w') as f:
         cfg.write(f)
-    loaded = config.ConfigCalibration(str(dest/'settings_calibration.txt'), n_cpus=2, seed='20261012')
+    loaded = config.ConfigCalibration(str(dest/'settings_calibration.txt'), n_cpus=CALIBRATION_WORKERS, seed='20261012')
     defaults = loaded.param_ranges.DefaultValue.values
     sub = SimpleNamespace(obsid=1, path=str(station), gaugeloc='242850.0 2473350.0', inflowflag='0')
-    tpl = templates.LisfloodSettingsTemplate(loaded, sub)
-    previews = tpl.write_template('DEFAULT_PREVIEW', '01/01/2003 00:00', '31/12/2020 00:00', '01/01/2003 00:00', '31/12/2015 00:00', loaded.param_ranges, defaults)
+    write_settings(loaded, sub, 'DEFAULT_PREVIEW', '31/12/2015 00:00', defaults)
     # A separate default-parameter diagnostic spans training and validation.
     preflight = dest/'preflight'
     for directory in ['settings', 'out/prerun', 'out/run']:
         (preflight/directory).mkdir(parents=True, exist_ok=True)
     (preflight/'maps').symlink_to(maps, target_is_directory=True)
     sub.path = str(preflight)
-    tpl = templates.LisfloodSettingsTemplate(loaded, sub)
-    files = tpl.write_template('DEFAULT', '01/01/2003 00:00', '31/12/2020 00:00', '01/01/2003 00:00', '31/12/2020 00:00', loaded.param_ranges, defaults)
+    files = write_settings(loaded, sub, 'DEFAULT', '31/12/2020 00:00', defaults)
     for stage, file in zip(['prerun','run'], files):
         target = preflight/'settings'/f'{stage}.xml'
         Path(file).rename(target)
@@ -265,12 +288,20 @@ def main():
     (smoke/'out/prerun').symlink_to(preflight/'out/prerun', target_is_directory=True)
     (smoke/'settings/run.xml').write_text((preflight/'settings/run.xml').read_text().replace(str(preflight), str(smoke)))
     change_xml(smoke/'settings/run.xml', {'StepEnd': '31/12/2003 00:00'})
+    stats = station_statistics(dest, station)
     for path in list(station.glob('settings/*.xml')) + list(preflight.glob('settings/*.xml')) + list(smoke.glob('settings/*.xml')):
-        assert not any(re.search(r'%[A-Za-z_]', e.get('value','')) for e in ET.parse(path).iter('textvar')), path
-    hashes = {str(p.relative_to(dest)): hashlib.sha256(p.read_bytes()).hexdigest()
-              for p in dest.rglob('*') if p.is_file() and not p.is_symlink() and 'cache' not in p.parts}
+        if any(re.search(r'%[A-Za-z_]', value) for e in ET.parse(path).iter() for value in e.attrib.values()):
+            raise ValueError(f'Unresolved template variable in {path}')
+    hashes = {}
+    for path in dest.rglob('*'):
+        relative = path.relative_to(dest)
+        if path.is_file() and 'cache' not in relative.parts:
+            with path.open('rb') as stream:
+                hashes[str(relative)] = hashlib.file_digest(stream, 'sha256').hexdigest()
     manifest = dict(status='prepared_pending_water_balance', gauge='hybas_4120998630', station_id=1,
-        lisflood_version=lisflood.__version__,
+        lisflood_version=lisflood.__version__, liscal_version=version('liscal'),
+        liscal_launcher_sha256=hashlib.sha256(launcher.read_bytes()).hexdigest(),
+        station_statistics=stats, cold_start=args.v5_cold_start, calibration_workers=CALIBRATION_WORKERS,
         seed='20261012', previous_calibration_values_used=False, previous_history_copied=False,
         parameter_source=PARAMETER_SOURCE, diagnostic_parameters=dict(zip(loaded.param_ranges.index, defaults)), fixed_parameters=FIXED,
         fixed_reason='Split routing/reservoirs disabled; groundwater loss fixed at zero absent evidence of an external loss.',
@@ -288,11 +319,7 @@ def main():
                  'Forcing accuracy has not been established against independent observations.'],
         input_sha256=hashes)
     if args.v5_cold_start:
-        liscal_path = Path(templates.__file__).resolve().parents[1]
-        manifest.update(liscal_path=str(liscal_path),
-                        liscal_sha256=json.loads((liscal_path/'provenance.json').read_text())['sha256'],
-                        initialization_method='Per-trial climatological prerun with ColdStart=0; exclude 1096 days from average fluxes. Normal simulation uses ColdStart=1 with its own prerun seepage maps and end states; discard 2003–2005 before KGE.',
-                        cold_start=True)
+        manifest['initialization_method'] = 'Per-trial climatological prerun with ColdStart=0; exclude 1096 days from average fluxes. Normal simulation uses ColdStart=1 with its own prerun seepage maps and end states; discard 2003–2005 before KGE.'
         manifest['caveats'] = [v for v in manifest['caveats'] if not v.startswith('Analytical layer-3')]
     (dest/'manifest.json').write_text(json.dumps(manifest, indent=2)+'\n')
     print(f'Prepared {dest}; no optimizer or simulation started.')

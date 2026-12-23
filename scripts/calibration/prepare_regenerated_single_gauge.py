@@ -23,6 +23,8 @@ def main():
     parser.add_argument('--stations', type=Path)
     parser.add_argument('--reference', type=Path)
     parser.add_argument('--out', type=Path)
+    parser.add_argument('--stage-only', action='store_true',
+                        help='Stop after cropping maps and stations, before creating LisCal settings.')
     args = parser.parse_args()
     args.study_area = args.study_area.resolve()
     args.stations = args.stations or args.study_area/'stations.csv'
@@ -119,11 +121,13 @@ def main():
     write_nc(maps/'chan.nc', np.where(cropped, 1., np.nan), cx, cy, '1')
     station['DrainingArea.km2.LDD'] = float(cropped.sum()*.09)
     station.to_csv(staged/'stations.csv', index=False)
+    print(f'Regenerated upstream catchment: {cropped.sum()} cells. Keep {staged}: forcing is linked there.')
+    if args.stage_only:
+        return
     subprocess.run([sys.executable, str(ROOT/'scripts/calibration/prepare_fresh_single_gauge.py'),
                     '--study-area', str(args.study_area),
                     '--source-maps', str(maps), '--stations', str(staged/'stations.csv'),
                     '--reference', str(args.reference.resolve()), '--out', str(dest)], check=True)
-    print(f'Regenerated upstream catchment: {cropped.sum()} cells. Keep {staged}: forcing is linked there.')
 
 
 if __name__ == '__main__':
